@@ -1,0 +1,38 @@
+name: Deploy Container to AWS
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci && npm run test:unit # 1. Quality Gate
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build, Tag & Push Image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ecrstack-astrorepository95765926-ivcxzvwrcpm6
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          IMAGE_URI="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+          docker build -t "$IMAGE_URI" .
+          docker push "$IMAGE_URI"
+      - name: Build site
+        run: npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy to ECS
+        working-directory: cdk
+        run: |
+          npm ci
+          npx cdk deploy EcsStack --require-approval never --parameters EcsStack:ImageTag=${{ github.sha }}

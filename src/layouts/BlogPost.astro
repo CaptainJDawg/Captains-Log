@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+
+type Author = CollectionEntry<'authors'>['data'];
+
+type Props = Omit<CollectionEntry<'blog'>['data'], 'author'> & { authorProfile?: Author };
+
+const { title, description, pubDate, updatedDate, heroImage, authorProfile } = Astro.props;
+---
+
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} />
+		<style>
+			main {
+				width: calc(100% - 2em);
+				max-width: 100%;
+				margin: 0;
+			}
+			.hero-image {
+				width: 100%;
+			}
+			.hero-image img {
+				display: block;
+				margin: 0 auto;
+				border-radius: 12px;
+				box-shadow: var(--box-shadow);
+			}
+			.prose {
+				width: 720px;
+				max-width: calc(100% - 2em);
+				margin: auto;
+				padding: 1em;
+				color: rgb(var(--gray-dark));
+			}
+			.author-profile {
+				border-top: 1px solid rgb(var(--gray-light));
+				margin-top: 3em;
+				padding-top: 2em;
+				display: grid;
+				grid-template-columns: 80px 1fr;
+				gap: 1em;
+			}
+			.author-avatar {
+				width: 80px;
+				height: 80px;
+				border-radius: 50%;
+			}
+			.author-name {
+				margin-bottom: 0.25em;
+				font-size: 1.25em;
+			}
+			.author-bio {
+				margin: 0 0 0.5em;
+			}
+			.author-social-links {
+				display: flex;
+				gap: 1em;
+				flex-wrap: wrap;
+			}
+			.author-social-links a {
+				font-size: 0.9em;
+			}
+			.title {
+				margin-bottom: 1em;
+				padding: 1em 0;
+				text-align: center;
+				line-height: 1;
+			}
+			.title h1 {
+				margin: 0 0 0.5em 0;
+			}
+			.date {
+				margin-bottom: 0.5em;
+				color: rgb(var(--gray));
+			}
+			.last-updated-on {
+				font-style: italic;
+			}
+		</style>
+	</head>
+
+	<body>
+		<Header />
+		<main>
+			<article>
+				<div class="hero-image">
+					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+				</div>
+				<div class="prose">
+					<div class="title">
+						<div class="date">
+							<FormattedDate date={pubDate} />
+							{
+								updatedDate && (
+									<div class="last-updated-on">
+										Last updated on <FormattedDate date={updatedDate} />
+									</div>
+								)
+							}
+						</div>
+						<h1>{title}</h1>
+						<hr />
+					</div>
+					<slot />
+					{authorProfile && <section class="author-profile" aria-labelledby="author-heading">
+						<img class="author-avatar" src={authorProfile.avatar} alt={`Avatar of ${authorProfile.name}`} />
+						<div>
+							<h2 class="author-name" id="author-heading">About {authorProfile.name}</h2>
+							<p class="author-bio">{authorProfile.bio}</p>
+							<nav class="author-social-links" aria-label={`${authorProfile.name}'s social links`}>
+								{authorProfile.socialLinks.map((link) => <a href={link.url}>{link.label}</a>)}
+							</nav>
+						</div>
+					</section>}
+				</div>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
