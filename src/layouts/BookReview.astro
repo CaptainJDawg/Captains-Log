@@ -4,6 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { withBase } from '../utils/url';
 
 type Review = CollectionEntry<'books'>['data'];
 
@@ -290,7 +291,7 @@ const coverUrl = cover?.src ?? googleCover;
 						<p class="favourite">{favouriteCharacter}</p>
 					</section>
 				)}
-				<a class="back-to-shelves" href="/#shelves">Back to shelves</a>
+				<a class="back-to-shelves" href={withBase('/#shelves')}>Back to shelves</a>
 			</article>
 		</main>
 		<Footer />

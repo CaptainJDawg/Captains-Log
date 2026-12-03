@@ -1,15 +1,14 @@
 // @ts-check
 
-import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
-import node from '@astrojs/node';
-
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://example.com',
-  integrations: [mdx(), sitemap()],
+  // GitHub Pages serves this repo from https://captainjdawg.github.io/Captains-Log/
+  site: 'https://captainjdawg.github.io',
+  base: '/Captains-Log',
+  integrations: [sitemap()],
 
   fonts: [
       {
@@ -35,8 +34,4 @@ export default defineConfig({
           },
       },
 	],
-
-  adapter: node({
-    mode: 'standalone',
-  }),
 });
