@@ -1,0 +1,30 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import Evidence from './Evidence.astro';
+import FormattedDate from './FormattedDate.astro';
+
+type Props = {
+	talks: CollectionEntry<'talks'>[];
+	// Heading level for each item: 2 on its own page, 3 on the print page.
+	level?: 2 | 3;
+};
+
+const Heading = `h${Astro.props.level ?? 2}` as 'h2' | 'h3';
+
+const rendered = await Promise.all(
+	Astro.props.talks.map(async (talk) => ({ talk, Content: (await render(talk)).Content })),
+);
+---
+
+{
+	rendered.map(({ talk, Content }) => (
+		<article class="card" aria-labelledby={`talk-${talk.id}`}>
+			<Heading id={`talk-${talk.id}`}>{talk.data.event}</Heading>
+			<p class="meta">
+				{talk.data.speaker} · <FormattedDate date={talk.data.date} />
+			</p>
+			<Content />
+			<Evidence items={talk.data.evidence} />
+		</article>
+	))
+}

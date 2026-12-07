@@ -23,6 +23,9 @@ const sections = (await getCollection('sections'))
 			))
 		}
 	</ol>
+	<p class="print-link">
+		<a href={withBase('/portfolio-print')}>View all sections on one page (printable / save as PDF) →</a>
+	</p>
 </Page>
 
 <style>
@@ -61,6 +64,14 @@ const sections = (await getCollection('sections'))
 	}
 	.summary {
 		color: #5c3d22;
+	}
+	.print-link {
+		margin-top: 2rem;
+		font-weight: 700;
+	}
+	.print-link a {
+		color: #70452c;
+		text-underline-offset: 0.2em;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.hub .card {

@@ -11,6 +11,7 @@ export async function getProfile() {
 		name: author.data.name,
 		bio: author.data.bio,
 		email: author.data.email,
+		photo: author.data.photo,
 		// The schema guarantees a LinkedIn link exists.
 		linkedin: findLink('LinkedIn') as string,
 		github: findLink('GitHub'),

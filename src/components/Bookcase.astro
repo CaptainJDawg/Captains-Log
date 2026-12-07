@@ -28,12 +28,12 @@ const { books, genres } = Astro.props;
 								<a
 									class="book-card"
 									href={withBase(`/reviews/${book.id}/`)}
-									aria-label={`Read the review of ${book.data.title}`}
 								>
 									<span class="book-object">
 										<span class="book-spine">
 											<span class="book-spine-author">{book.data.author}</span>
 											<span>{book.data.title}</span>
+											<span class="sr-only">: read the review</span>
 										</span>
 										<span class="book-cover" aria-hidden="true">
 											{book.coverUrl ? (

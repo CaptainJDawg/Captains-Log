@@ -12,7 +12,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
-    "test:unit": "vitest"
+    "test:unit": "vitest",
+    "portfolio:check": "node scripts/portfolio-check.mjs",
+    "audit:site": "node scripts/site-audit.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -26,9 +28,12 @@
     "esbuild": true
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@typescript-eslint/parser": "^8.70.0",
     "eslint": "^10.11.0",
     "eslint-plugin-astro": "^3.2.1",
-    "vitest": "^5.0.3"
+    "playwright": "1.63.0",
+    "vitest": "^5.0.3",
+    "yaml": "^2.9.1"
   }
 }

@@ -1,56 +1,12 @@
 ---
-import Evidence from '../components/Evidence.astro';
-import FormattedDate from '../components/FormattedDate.astro';
+import ActivityList from '../components/ActivityList.astro';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import { getPortfolioContent, getSection } from '../utils/portfolio';
 
 const section = await getSection('development');
 const { activities } = await getPortfolioContent();
-
-const steps = [
-	['situation', 'Situation'],
-	['learning', 'Learning'],
-	['application', 'Application'],
-	['nextStep', 'Next step'],
-] as const;
 ---
 
 <PortfolioSection section={section}>
-	{
-		activities.map((activity) => (
-			<article class="card" aria-labelledby={`activity-${activity.id}`}>
-				<h2 id={`activity-${activity.id}`}>{activity.data.title}</h2>
-				{activity.data.date && (
-					<p class="meta">
-						<FormattedDate date={activity.data.date} />
-					</p>
-				)}
-				<dl class="steps">
-					{steps.map(([key, label]) => (
-						<>
-							<dt>{label}</dt>
-							<dd>{activity.data[key]}</dd>
-						</>
-					))}
-				</dl>
-				<Evidence items={activity.data.evidence} />
-			</article>
-		))
-	}
+	<ActivityList activities={activities} />
 </PortfolioSection>
-
-<style>
-	.steps dt {
-		margin-top: 0.9rem;
-		color: #28533d;
-		font-family: var(--font-atkinson);
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-	.steps dd {
-		margin: 0.2rem 0 0;
-		line-height: 1.65;
-	}
-</style>

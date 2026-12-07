@@ -1,63 +1,64 @@
 # Captain's Log
 
-```sh
-npm create astro@latest -- --template blog
+Jonathan Murphy's professional portfolio and bookshelf, built with [Astro](https://astro.build) and hosted on GitHub Pages.
+
+**Live site:** https://captainjdawg.github.io/Captains-Log/
+
+Every push to `main` builds and deploys the site (`.github/workflows/deploy-pages.yml`). Pull requests run tests, lint and type-check (`.github/workflows/ci.yml`).
+
+## Where to edit the portfolio
+
+All portfolio text is Markdown in `src/content/`. Placeholders start with `TODO:`.
+
+| Section | File(s) |
+| :-- | :-- |
+| Profile: name, email, LinkedIn, photo | `src/content/authors/jonathan-murphy.md` |
+| 1. About me (homepage) | `src/content/sections/about-me.md` |
+| 2. Learn more | `src/content/sections/learn-more.md` |
+| 3. What I learned from others | `src/content/sections/learned-from-others.md` + one file per talk in `src/content/talks/` (at least 4) |
+| 4. Professional & industry | `src/content/sections/professional-industry.md` |
+| 5. Beyond the classroom | `src/content/sections/beyond-the-classroom.md` |
+| 6. How I developed this year | `src/content/sections/development.md` + `src/content/activities/` (must include `library-skills` and `assignment-toolkit`) |
+| 7. Where am I going next | `src/content/sections/next.md` + `src/content/goals/` (3–5) + `src/content/resources/` (5–10) |
+| Projects | `src/content/projects/` (`featured: true` shows a project on the homepage) |
+| Declarations | `src/content/sections/declarations.md` |
+| CV | `public/cv.pdf` (a download button appears on the homepage once it exists) |
+| Book reviews | `src/content/books/` |
+
+Images (photo, evidence, project screenshots) go in `src/assets/`. Every evidence image needs `alt` text. The placeholder files show the format.
+
+The build fails with a clear message if a rule from the brief is broken: no LinkedIn link, fewer than 4 talks, goals outside 3–5, resources outside 5–10, or a missing Library Skills / Assignment Toolkit activity.
+
+## Commands
+
+Run from the project root (PowerShell or any terminal):
+
+| Command | Action |
+| :-- | :-- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Start the dev server at `localhost:4321/Captains-Log/` (shows each section's word range) |
+| `npm run build` | Build the site to `./dist/` |
+| `npm run preview` | Preview the build locally |
+| `npm run test:unit` | Run unit tests |
+| `npm run lint` | Lint the code |
+| `npm run check` | Type-check Astro and TypeScript files |
+| `npm run portfolio:check` | Word counts per section, leftover placeholders, missing evidence/CV/photo |
+| `npm run audit:site` | After `npm run build`: crawl every page for broken links, run an accessibility scan, save screenshots to `audit-screenshots/` |
+
+The first time you run `audit:site` on your own computer, install its browser once:
+
+```powershell
+npx playwright install chromium
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Before submitting
 
-Features:
-
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+1. `npm run portfolio:check` reports nothing to fix.
+2. `npm run build`, then `npm run audit:site`, reports no problems.
+3. Push to `main` and check the live site.
+4. Open `/portfolio-print` on the live site, then **Print → Save as PDF** for the Brightspace copy.
+5. Submit the live URL via the Microsoft Form.
 
 ## Credit
 
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+The original theme is based on [Bear Blog](https://github.com/HermanMartinus/bearblog/).
