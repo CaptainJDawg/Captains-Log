@@ -7,83 +7,56 @@ const { name, email, linkedin, github } = await getProfile();
 ---
 
 <footer>
-	<div class="lantern" aria-hidden="true">✦</div>
-	<p class="signoff">Fair winds and following seas</p>
-	<nav class="footer-links" aria-label="Contact and site links">
-		<a href={linkedin} rel="me noopener">LinkedIn</a>
-		{github && <a href={github} rel="me noopener">GitHub</a>}
-		<a href={`mailto:${email}`}>Email</a>
-		<a href={withBase('/declarations')}>Declarations</a>
-	</nav>
-	<p class="copyright">&copy; {today.getFullYear()} {name}. All rights reserved.</p>
+	<div class="inner">
+		<p class="name">{name}</p>
+		<nav class="links" aria-label="Contact and site links">
+			<a href={linkedin} rel="me noopener">LinkedIn</a>
+			{github && <a href={github} rel="me noopener">GitHub</a>}
+			<a href={`mailto:${email}`}>Email</a>
+			<a href={withBase('/declarations')}>Declarations</a>
+		</nav>
+		<p class="copyright">&copy; {today.getFullYear()} {name}</p>
+	</div>
 </footer>
 
 <style>
 	footer {
-		position: relative;
-		padding: 2.8rem 1rem 3.5rem;
-		overflow: hidden;
-		background:
-			radial-gradient(circle at 50% 0, rgba(235, 177, 69, 0.2), transparent 8rem),
-			repeating-linear-gradient(0deg, rgba(255, 221, 145, 0.04) 0 1px, transparent 1px 0.75rem),
-			linear-gradient(180deg, #2c1a12, #160c09);
-		border-top: 4px solid #b98635;
-		color: #ead3a0;
+		background: var(--brand);
+		border-top: 3px solid var(--gold);
+		color: var(--brand-text);
+	}
+	.inner {
+		display: grid;
+		width: min(100% - 2.5rem, 1180px);
+		margin: 0 auto;
+		padding: 2rem 0 2.25rem;
+		justify-items: center;
+		gap: 0.75rem;
 		text-align: center;
 	}
-	footer::before {
-		position: absolute;
-		top: -0.45rem;
-		right: 0;
-		left: 0;
-		height: 0.35rem;
-		background: repeating-linear-gradient(135deg, #caa154 0 0.45rem, #6e4b24 0.45rem 0.9rem);
-		content: '';
-	}
-	.lantern {
-		display: grid;
-		width: 2.4rem;
-		height: 2.4rem;
-		place-items: center;
-		margin: 0 auto 0.8rem;
-		border: 2px solid #c99a43;
-		border-radius: 45% 45% 50% 50%;
-		background: #8d5a1b;
-		color: #ffe39a;
-		box-shadow: 0 0 1.8rem rgba(236, 170, 54, 0.65), inset 0 0 0.7rem #ffe5a2;
-		animation: lantern-glow 4s ease-in-out infinite;
-	}
-	.signoff {
+	.name {
 		margin: 0;
-		color: #f0cf82;
-		font-family: Cinzel, 'Trajan Pro', Georgia, serif;
-		font-size: 1.05rem;
-		font-style: italic;
+		color: #ffffff;
+		font-family: var(--font-heading);
+		font-size: 1.1rem;
+		font-weight: 700;
 	}
-	.footer-links {
+	.links {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.5rem 1.25rem;
-		margin-top: 1rem;
+		gap: 0.4rem 1.5rem;
 	}
-	.footer-links a {
-		color: #f0cf82;
-		text-underline-offset: 0.2em;
+	.links a {
+		color: var(--brand-text);
+		font-size: 0.95rem;
 	}
-	.footer-links a:hover,
-	.footer-links a:focus-visible {
-		color: #fff3cc;
+	.links a:hover {
+		color: #ffffff;
 	}
 	.copyright {
-		margin: 0.8rem 0 0;
-		color: #bda77c;
-		font-size: 0.8rem;
-	}
-	@keyframes lantern-glow {
-		50% { box-shadow: 0 0 2.2rem rgba(236, 170, 54, 0.8), inset 0 0 0.7rem #ffe5a2; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.lantern { animation: none; }
+		margin: 0;
+		color: #c9b48f;
+		font-size: 0.85rem;
 	}
 </style>

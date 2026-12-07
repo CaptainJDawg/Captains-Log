@@ -27,36 +27,15 @@ const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 		<BaseHead title={`Bookshelf | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
 			main {
-				width: min(100% - 2rem, 1180px);
-				box-sizing: border-box;
-				margin: 0 auto;
-				padding: clamp(3.5rem, 8vw, 7rem) 0 clamp(5rem, 10vw, 9rem);
-			}
-			:global(body) {
-				background:
-					radial-gradient(circle at 50% 0, rgba(255, 248, 232, 0.7), transparent 40rem),
-					#e8d4b8;
+				--content-width: 1180px;
 			}
 			.intro {
 				max-width: 620px;
 				margin: 0 auto 3.5rem;
 				text-align: center;
 			}
-			.eyebrow {
-				margin: 0 0 0.75rem;
-				color: #28533d;
-				font-size: 0.78rem;
-				font-weight: 700;
-				letter-spacing: 0.18em;
-				text-transform: uppercase;
-			}
 			.intro h1 {
-				margin-bottom: 1rem;
-				color: #3e241b;
-				font-family: Cinzel, 'Trajan Pro', Georgia, 'Times New Roman', serif;
-				font-size: clamp(2.5rem, 7vw, 4.8rem);
-				font-variant: small-caps;
-				letter-spacing: -0.045em;
+				margin-bottom: 0.75rem;
 			}
 			.log-stats {
 				display: flex;
@@ -65,19 +44,19 @@ const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 				gap: 0.4rem 0.9rem;
 				margin: 1.25rem 0 0;
 				padding: 0;
-				color: #70452c;
+				color: var(--accent);
 				font-size: 0.95rem;
 				font-weight: 700;
 				list-style: none;
 			}
 			.log-stats li + li::before {
 				margin-right: 0.9rem;
-				color: #bd8a35;
+				color: var(--gold);
 				content: '·';
 			}
-			.intro p {
+			.intro p:not(.eyebrow) {
 				margin: 0;
-				color: #73584c;
+				color: var(--ink-muted);
 				font-size: clamp(1rem, 2vw, 1.15rem);
 			}
 		</style>
@@ -86,7 +65,7 @@ const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 		<Header />
 		<main id="main">
 			<section class="intro" aria-labelledby="page-title">
-				<p class="eyebrow">A well-kept captain's log</p>
+				<p class="eyebrow">The Captain's Log</p>
 				<h1 id="page-title">The bookshelf</h1>
 				<p>Pick a book off the shelf to read its review.</p>
 				<ul class="log-stats" aria-label="Log statistics">

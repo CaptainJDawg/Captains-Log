@@ -23,8 +23,22 @@ const rendered = await Promise.all(
 			<p class="meta">
 				{talk.data.speaker} · <FormattedDate date={talk.data.date} />
 			</p>
-			<Content />
+			<div class="reflection">
+				<Content />
+			</div>
 			<Evidence items={talk.data.evidence} />
 		</article>
 	))
 }
+
+<style>
+	/* Subheadings inside a reflection sit below the talk's own title. */
+	.reflection :global(h2) {
+		margin: 1.25rem 0 0.3rem;
+		color: var(--eyebrow);
+		font-family: var(--font-body);
+		font-size: 0.85rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+</style>

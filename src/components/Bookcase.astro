@@ -32,8 +32,7 @@ const { books, genres } = Astro.props;
 									<span class="book-object">
 										<span class="book-spine">
 											<span class="book-spine-author">{book.data.author}</span>
-											<span>{book.data.title}</span>
-											<span class="sr-only">: read the review</span>
+											<span class="book-spine-title">{book.data.title}</span>
 										</span>
 										<span class="book-cover" aria-hidden="true">
 											{book.coverUrl ? (
@@ -43,6 +42,7 @@ const { books, genres } = Astro.props;
 											)}
 										</span>
 									</span>
+									<span class="sr-only">: read the review</span>
 								</a>
 							))}
 						</div>
@@ -309,7 +309,7 @@ const { books, genres } = Astro.props;
 		letter-spacing: 0.04em;
 		transform: translateY(-50%);
 	}
-	.book-spine > span:last-child {
+	.book-spine-title {
 		right: 18%;
 		color: #e1b955;
 		line-height: 1.15;

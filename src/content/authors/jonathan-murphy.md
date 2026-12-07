@@ -1,5 +1,7 @@
 ---
 name: 'Jonathan Murphy'
+# Shown under your name on the homepage. Edit to suit.
+headline: 'Software Development & Criminology Student'
 bio: 'Jonathan is a software development and criminology student in Ireland, bound for Immersive Software Engineering at the University of Limerick.'
 # TODO: add a professional photo to src/assets/ and point to it, e.g.
 # photo: '../../assets/profile-photo.jpg'
