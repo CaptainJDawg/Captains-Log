@@ -9,19 +9,29 @@ const { books } = Astro.props;
 ---
 
 <form class="shelf-controls" id="shelf-controls" aria-label="Arrange and filter the bookcase" hidden>
-	<div class="arrange">
-	<div class="control">
-		<label for="shelf-group">Arrange shelves by</label>
-		<select id="shelf-group" name="shelves">
-			{GROUP_OPTIONS.map((option) => <option value={option.value} selected={option.value === DEFAULT_GROUP}>{option.label}</option>)}
-		</select>
-	</div>
-	<div class="control">
-		<label for="shelf-sort">Sort books by</label>
-		<select id="shelf-sort" name="sort">
-			{SORT_OPTIONS.map((option) => <option value={option.value} selected={option.value === DEFAULT_SORT}>{option.label}</option>)}
-		</select>
-	</div>
+	<div class="bar">
+		<div class="control">
+			<label for="shelf-group">Arrange by</label>
+			<select id="shelf-group" name="shelves">
+				{GROUP_OPTIONS.map((option) => <option value={option.value} selected={option.value === DEFAULT_GROUP}>{option.label}</option>)}
+			</select>
+		</div>
+		<div class="control">
+			<label for="shelf-sort">Sort by</label>
+			<select id="shelf-sort" name="sort">
+				{SORT_OPTIONS.map((option) => <option value={option.value} selected={option.value === DEFAULT_SORT}>{option.label}</option>)}
+			</select>
+		</div>
+		<!-- A disclosure button: aria-expanded tells screen readers whether the panel below is open. -->
+		<button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filter-panel">
+			Filters
+			<span class="badge" id="filter-badge" hidden><span id="filter-badge-count">0</span><span class="sr-only"> on</span></span>
+			<svg class="chevron" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+		</button>
+		<div class="summary">
+			<p class="filter-count" id="filter-count">Showing all {books.length} books</p>
+			<button type="button" class="button secondary clear" id="filter-clear" disabled>Clear filters</button>
+		</div>
 	</div>
 	<ShelfFilters books={books} />
 	<p class="sr-only" id="shelf-status" aria-live="polite"></p>
@@ -32,17 +42,81 @@ const { books } = Astro.props;
 		display: grid;
 		gap: 1rem;
 		margin: 0 auto 2.5rem;
-		padding: 1rem 1.25rem;
+		padding: 0.9rem 1.25rem;
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
 		background: var(--surface);
 		box-shadow: var(--shadow);
 		max-width: 60rem;
 	}
-	.arrange {
+	.bar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem 1.5rem;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
+	}
+	.filters-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.45rem 0.85rem;
+		border: 1px solid var(--accent);
+		border-radius: var(--radius);
+		background: var(--surface);
+		color: var(--accent);
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.filters-toggle:hover,
+	.filters-toggle[aria-expanded='true'] {
+		background: var(--tag-bg);
+		color: var(--accent-strong);
+	}
+	.badge {
+		min-width: 1.4rem;
+		padding: 0 0.4rem;
+		border-radius: 999px;
+		background: var(--accent);
+		color: #ffffff;
+		font-size: 0.8rem;
+		line-height: 1.4rem;
+		text-align: center;
+	}
+	.badge[hidden] {
+		display: none;
+	}
+	.chevron {
+		transition: transform 0.15s ease;
+	}
+	.filters-toggle[aria-expanded='true'] .chevron {
+		transform: rotate(180deg);
+	}
+	.summary {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin-left: auto;
+	}
+	.filter-count {
+		margin: 0;
+		color: var(--ink-muted);
+		font-size: 0.92rem;
+		font-weight: 700;
+	}
+	.clear {
+		padding: 0.4rem 0.9rem;
+		font-size: 0.9rem;
+	}
+	.clear:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.clear:disabled:hover {
+		background: transparent;
+		color: var(--accent);
 	}
 	.shelf-controls[hidden] {
 		display: none;
@@ -60,7 +134,7 @@ const { books } = Astro.props;
 	}
 	/* :global so the author dropdown in ShelfFilters matches. */
 	.shelf-controls :global(select) {
-		min-width: 10rem;
+		min-width: 9.5rem;
 		padding: 0.45rem 2rem 0.45rem 0.7rem;
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
@@ -75,5 +149,36 @@ const { books } = Astro.props;
 	}
 	.shelf-controls :global(select:hover) {
 		border-color: var(--gold);
+	}
+	/* Phones: labels above their dropdowns, arrange and sort side by side, so the closed bar stays short. */
+	@media (max-width: 640px) {
+		.bar {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 0.75rem;
+		}
+		.bar > .control {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.25rem;
+		}
+		.shelf-controls :global(select) {
+			width: 100%;
+			min-width: 0;
+		}
+		/* Filters and Clear share a row; the count gets its own line underneath. */
+		.summary {
+			display: contents;
+		}
+		.filters-toggle,
+		.clear {
+			justify-content: center;
+			align-self: stretch;
+		}
+		.filter-count {
+			grid-column: 1 / -1;
+			order: 1;
+			text-align: center;
+		}
 	}
 </style>
