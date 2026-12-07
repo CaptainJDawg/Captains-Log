@@ -188,6 +188,7 @@ describe('filter options', () => {
 	it('makes address-friendly slugs', () => {
 		expect(slugify('Science Fiction')).toBe('science-fiction');
 		expect(slugify('Acemoglu & Robinson')).toBe('acemoglu-robinson');
+		expect(slugify("Carl's Doomsday Scenario")).toBe('carls-doomsday-scenario');
 	});
 
 	it('reads and writes filters in the address, ignoring junk', () => {

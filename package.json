@@ -15,7 +15,8 @@
     "test:unit": "vitest",
     "portfolio:check": "node scripts/portfolio-check.mjs",
     "audit:site": "node scripts/site-audit.mjs",
-    "brand:images": "node scripts/brand-images.mjs"
+    "brand:images": "node scripts/brand-images.mjs",
+    "new": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/new-content.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -30,9 +31,11 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@inquirer/prompts": "^9.0.0",
     "@typescript-eslint/parser": "^8.70.0",
     "eslint": "^10.11.0",
     "eslint-plugin-astro": "^3.2.1",
+    "js-yaml": "^4.3.2",
     "playwright": "1.63.0",
     "vitest": "^5.0.3",
     "yaml": "^2.9.1"
