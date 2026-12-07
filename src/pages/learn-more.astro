@@ -1,0 +1,8 @@
+---
+import PortfolioSection from '../layouts/PortfolioSection.astro';
+import { getSection } from '../utils/portfolio';
+
+const section = await getSection('learn-more');
+---
+
+<PortfolioSection section={section} />

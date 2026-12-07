@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import Evidence from '../components/Evidence.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import PortfolioSection from '../layouts/PortfolioSection.astro';
+import { getPortfolioContent, getSection } from '../utils/portfolio';
+
+const section = await getSection('learned-from-others');
+const { talks } = await getPortfolioContent();
+const renderedTalks = await Promise.all(talks.map(async (talk) => ({ talk, Content: (await render(talk)).Content })));
+---
+
+<PortfolioSection section={section}>
+	{
+		renderedTalks.map(({ talk, Content }) => (
+			<article class="card" aria-labelledby={`talk-${talk.id}`}>
+				<h2 id={`talk-${talk.id}`}>{talk.data.event}</h2>
+				<p class="meta">
+					{talk.data.speaker} · <FormattedDate date={talk.data.date} />
+				</p>
+				<Content />
+				<Evidence items={talk.data.evidence} />
+			</article>
+		))
+	}
+</PortfolioSection>

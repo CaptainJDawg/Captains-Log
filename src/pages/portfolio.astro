@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import Page from '../layouts/Page.astro';
+import { inSequence, sectionHref } from '../utils/sections';
+import { withBase } from '../utils/url';
+
+const sections = (await getCollection('sections'))
+	.filter((section) => inSequence(section.id))
+	.sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+---
+
+<Page title="Portfolio" eyebrow="Professional portfolio" description="An overview of my professional portfolio sections.">
+	<ol class="hub">
+		{
+			sections.map((section) => (
+				<li>
+					<a class="card" href={withBase(sectionHref(section.id))}>
+						<span class="number">Section {section.data.order}</span>
+						<span class="title">{section.data.title}</span>
+						{section.data.summary && <span class="summary">{section.data.summary}</span>}
+					</a>
+				</li>
+			))
+		}
+	</ol>
+</Page>
+
+<style>
+	.hub {
+		display: grid;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.hub .card {
+		display: grid;
+		gap: 0.3rem;
+		margin-top: 0;
+		text-decoration: none;
+		transition: border-color 0.2s ease, transform 0.2s ease;
+	}
+	.hub .card:hover,
+	.hub .card:focus-visible {
+		border-color: #bd8a35;
+		transform: translateY(-2px);
+	}
+	.number {
+		color: #28533d;
+		font-family: var(--font-atkinson);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+	}
+	.title {
+		color: #3e241b;
+		font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+		font-size: 1.35rem;
+		font-weight: 700;
+	}
+	.summary {
+		color: #5c3d22;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.hub .card {
+			transition: none;
+		}
+	}
+</style>
