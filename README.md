@@ -35,7 +35,7 @@ npm run new
 
 Pick what you're adding and answer the questions: use the arrow keys to choose, the space bar to tick tags, and Enter to confirm. It creates a correctly formatted file in the right folder, with today's date filled in. Anything you leave blank becomes a `TODO:` placeholder to write later. It warns you before adding more goals or resources than the brief allows. Press Ctrl+C at any point to cancel without creating anything.
 
-New tags go in `TAGS` in `src/utils/shelving.ts`, and new activity kinds go in `src/utils/contentOptions.ts`. The command and the build both read those lists.
+Books can use any tags: tick existing ones or type new ones in `npm run new`, or edit a book's `tags:` line. Each tag becomes a filter chip on the bookshelf, and capitals don't matter (`pirates` and `Pirates` are the same tag). The tags in `SUGGESTED_TAGS` (`src/utils/shelving.ts`) show as chips even before a book uses them. New activity kinds go in `src/utils/contentOptions.ts`.
 
 The build fails with a clear message if a rule from the brief is broken: no LinkedIn link, fewer than 4 talks, goals outside 3–5, resources outside 5–10, or a missing Library Skills / Assignment Toolkit activity.
 

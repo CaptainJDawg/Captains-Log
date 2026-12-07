@@ -10,6 +10,8 @@ import {
 	isDateKey,
 	isUrl,
 	splitList,
+	tagChoices,
+	tagsInFile,
 	uniqueFileName,
 	yamlString,
 } from './new-content-lib.mjs';
@@ -108,6 +110,19 @@ describe('other builders', () => {
 			url: 'https://developer.mozilla.org/',
 			annotation: 'Docs',
 		});
+	});
+});
+
+describe('tags', () => {
+	it('reads the tags from a book file', () => {
+		expect(tagsInFile(buildBook(book).content)).toEqual(['LitRPG', 'Comedy']);
+		expect(tagsInFile('no front matter')).toEqual([]);
+	});
+
+	it('offers used tags first, then unused suggestions, without repeats', () => {
+		const choices = tagChoices(['Pirates', 'comedy', 'Comedy']);
+		expect(choices.slice(0, 2)).toEqual(['comedy', 'Pirates']);
+		expect(choices.filter((tag) => tag.toLowerCase() === 'comedy')).toHaveLength(1);
 	});
 });
 

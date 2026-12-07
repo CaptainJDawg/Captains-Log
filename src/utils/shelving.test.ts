@@ -14,7 +14,8 @@ import {
 	slugify,
 	sortBooks,
 	tagOptions,
-	TAGS,
+	normaliseTags,
+	SUGGESTED_TAGS,
 	titleSortKey,
 	toDateKey,
 	writeFilterParams,
@@ -167,9 +168,9 @@ describe('filtering', () => {
 });
 
 describe('filter options', () => {
-	it('lists every allowed tag, used tags first', () => {
+	it('lists every suggested tag, used tags first', () => {
 		const options = tagOptions(books);
-		expect(options).toHaveLength(TAGS.length);
+		expect(options).toHaveLength(SUGGESTED_TAGS.length);
 		expect(options.slice(0, 6).map((o) => [o.label, o.count])).toEqual([
 			['Comedy', 3],
 			['Economics', 2],
@@ -179,6 +180,22 @@ describe('filter options', () => {
 			['Politics', 1],
 		]);
 		expect(options.at(-1)?.count).toBe(0);
+	});
+
+	it('adds a chip for tags that are not suggested, merging different capitals', () => {
+		const withNew = [...books, book({ id: 'tress', tags: ['Pirates', 'Comedy'] }), book({ id: 'pirate2', tags: ['pirates'] })];
+		const options = tagOptions(withNew);
+		expect(options).toHaveLength(SUGGESTED_TAGS.length + 1);
+		expect(options.find((o) => o.value === 'pirates')).toEqual({ value: 'pirates', label: 'Pirates', count: 2 });
+		expect(filterBooks(withNew, { ...NO_FILTERS, tags: ['pirates'] }).map((b) => b.id)).toEqual(['tress', 'pirate2']);
+	});
+
+	it('tidies typed tags, reusing known spellings', () => {
+		expect(normaliseTags([' pirates ', 'High fantasy', 'PIRATES', '', 'Swashbuckling'], ['Pirates', 'High Fantasy'])).toEqual([
+			'Pirates',
+			'High Fantasy',
+			'Swashbuckling',
+		]);
 	});
 
 	it('lists authors A-Z with slugs', () => {
