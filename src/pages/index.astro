@@ -1,77 +1,194 @@
 ---
-import { getCollection } from 'astro:content';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { Image } from 'astro:assets';
+import placeholderPhoto from '../assets/captain-headshot.svg';
 import BaseHead from '../components/BaseHead.astro';
-import Bookcase from '../components/Bookcase.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { getBookCover } from '../utils/googleBooks';
+import Todo from '../components/Todo.astro';
+import { getProfile } from '../utils/profile';
+import { withBase } from '../utils/url';
 
-const reviews = (await getCollection('books')).sort(
-	(first, second) => first.data.reviewDate.getTime() - second.data.reviewDate.getTime(),
-);
-const books = await Promise.all(
-	reviews.map(async (book) => ({
-		...book,
-		coverUrl: await getBookCover(book.data),
-	})),
-);
-const genres = ['Fiction', 'Non-Fiction', 'Fantasy'] as const;
+const { name, email, linkedin, github } = await getProfile();
+
+// The CV button appears once public/cv.pdf exists.
+const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`About me | ${name}`} description={`${name}: about me, skills and contact details.`} />
 		<style>
-			main {
-				width: min(100% - 2rem, 1180px);
-				box-sizing: border-box;
-				margin: 0 auto;
-				padding: clamp(3.5rem, 8vw, 7rem) 0 clamp(5rem, 10vw, 9rem);
-			}
 			:global(body) {
 				background:
 					radial-gradient(circle at 50% 0, rgba(255, 248, 232, 0.7), transparent 40rem),
 					#e8d4b8;
 			}
-			.intro {
-				max-width: 620px;
-				margin: 0 auto 3.5rem;
-				text-align: center;
+			main {
+				width: min(100% - 2rem, 900px);
+				box-sizing: border-box;
+				margin: 0 auto;
+				padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(4rem, 9vw, 7rem);
+				color: #3c2a20;
+				font-family: Georgia, 'Times New Roman', serif;
+			}
+			.hero {
+				display: grid;
+				grid-template-columns: auto 1fr;
+				align-items: center;
+				gap: clamp(1.5rem, 4vw, 3rem);
+			}
+			.photo {
+				width: clamp(8.5rem, 28vw, 12rem);
+				height: auto;
+				border: 4px solid #bd8a35;
+				border-radius: 50%;
+				background: #f6ead2;
 			}
 			.eyebrow {
-				margin: 0 0 0.75rem;
+				margin: 0 0 0.4rem;
 				color: #28533d;
+				font-family: var(--font-atkinson);
 				font-size: 0.78rem;
 				font-weight: 700;
 				letter-spacing: 0.18em;
 				text-transform: uppercase;
 			}
-			.intro h1 {
-				margin-bottom: 1rem;
+			h1 {
+				margin: 0 0 1rem;
 				color: #3e241b;
-				font-family: Cinzel, 'Trajan Pro', Georgia, 'Times New Roman', serif;
-				font-size: clamp(2.5rem, 7vw, 4.8rem);
+				font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+				font-size: clamp(2.2rem, 6vw, 3.6rem);
 				font-variant: small-caps;
-				letter-spacing: -0.045em;
+				line-height: 1.1;
 			}
-			.intro p {
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.6rem;
+				margin-top: 1.25rem;
+			}
+			.button {
+				display: inline-block;
+				padding: 0.6rem 1.1rem;
+				border: 1px solid #9d7432;
+				border-radius: 0.25rem;
+				background: linear-gradient(180deg, #87652f, #4b351d);
+				color: #f7dfaa;
+				font-weight: 700;
+				text-decoration: none;
+				text-shadow: 0 1px #38220f;
+			}
+			.button.linkedin {
+				border-color: #6fa3d8;
+				background: linear-gradient(180deg, #2f6aa8, #17406b);
+				color: #ffffff;
+				text-shadow: 0 1px #0d2740;
+			}
+			.button:hover,
+			.button:focus-visible {
+				filter: brightness(1.15);
+			}
+			section.panel {
+				margin-top: 2.5rem;
+				padding: clamp(1.25rem, 3vw, 2rem);
+				border: 1px solid #d8bf94;
+				border-radius: 0.4rem;
+				background: rgba(255, 250, 238, 0.85);
+				box-shadow: 0 0.4rem 1.2rem rgba(62, 36, 27, 0.08);
+			}
+			h2 {
+				margin: 0 0 0.75rem;
+				color: #3e241b;
+				font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+				font-size: clamp(1.3rem, 3vw, 1.7rem);
+			}
+			.columns {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+				gap: 0 2rem;
+			}
+			.contact {
 				margin: 0;
-				color: #73584c;
-				font-size: clamp(1rem, 2vw, 1.15rem);
+				padding: 0;
+				list-style: none;
+			}
+			.contact li + li {
+				margin-top: 0.4rem;
+			}
+			.contact a,
+			.bookshelf-link {
+				color: #70452c;
+				font-weight: 700;
+				text-underline-offset: 0.2em;
+			}
+			@media (max-width: 600px) {
+				.hero {
+					grid-template-columns: 1fr;
+					justify-items: center;
+					text-align: center;
+				}
+				.actions {
+					justify-content: center;
+				}
 			}
 		</style>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section class="intro" aria-labelledby="page-title">
-				<p class="eyebrow">A well-kept captain's log</p>
-				<h1 id="page-title">The captain's cabin</h1>
-				<p>Stories, ideas, and discoveries charted for the next voyage.</p>
+		<main id="main">
+			<section class="hero" aria-labelledby="page-title">
+				<Image class="photo" src={placeholderPhoto} alt={`Placeholder profile image for ${name}`} />
+				<div>
+					<p class="eyebrow">{name}</p>
+					<h1 id="page-title">About me</h1>
+					<Todo>Add a professional photo (replace the placeholder image).</Todo>
+					<Todo>Write your "About me" introduction here (150–250 words).</Todo>
+					<div class="actions">
+						<a class="button linkedin" href={linkedin} rel="me noopener">Connect on LinkedIn</a>
+						{hasCv && (
+							<a class="button" href={withBase('/cv.pdf')} download>
+								Download my CV
+							</a>
+						)}
+					</div>
+					{!hasCv && <Todo>Add your CV as <code>public/cv.pdf</code> and a download button will appear.</Todo>}
+				</div>
 			</section>
-			<Bookcase books={books} genres={genres} />
+
+			<div class="columns">
+				<section class="panel" aria-labelledby="skills-heading">
+					<h2 id="skills-heading">Key skills</h2>
+					<Todo>List your key skills.</Todo>
+				</section>
+				<section class="panel" aria-labelledby="interests-heading">
+					<h2 id="interests-heading">Career interests</h2>
+					<Todo>Describe your career interests.</Todo>
+				</section>
+			</div>
+
+			<section class="panel" aria-labelledby="projects-heading">
+				<h2 id="projects-heading">Featured projects</h2>
+				<Todo>Your 2–3 featured projects will appear here once the projects showcase is built.</Todo>
+			</section>
+
+			<section class="panel" aria-labelledby="contact-heading">
+				<h2 id="contact-heading">Contact</h2>
+				<ul class="contact">
+					<li>Email: <a href={`mailto:${email}`}>{email}</a></li>
+					<li>LinkedIn: <a href={linkedin} rel="me noopener">{linkedin.replace(/^https?:\/\/(www\.)?/, '')}</a></li>
+					{github && <li>GitHub: <a href={github} rel="me noopener">{github.replace(/^https?:\/\//, '')}</a></li>}
+				</ul>
+			</section>
+
+			<section class="panel" aria-labelledby="bookshelf-heading">
+				<h2 id="bookshelf-heading">Off duty</h2>
+				<p>
+					<a class="bookshelf-link" href={withBase('/bookshelf')}>Browse my bookshelf and book reviews →</a>
+				</p>
+			</section>
 		</main>
 		<Footer />
 	</body>

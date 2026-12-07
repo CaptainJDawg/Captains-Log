@@ -23,17 +23,23 @@ const books = defineCollection({
 });
 
 const authors = defineCollection({
-		loader: glob({ base: './src/content/authors', pattern: '**/*.md' }),
-		schema: z.object({
+	loader: glob({ base: './src/content/authors', pattern: '**/*.md' }),
+	schema: z
+		.object({
 			name: z.string(),
 			bio: z.string(),
-			avatar: z.string(),
+			email: z.email(),
 			socialLinks: z.array(
 				z.object({
 					label: z.string(),
 					url: z.url(),
 				}),
 			),
+		})
+		// The brief requires a clearly visible LinkedIn link, so refuse to build without one.
+		.refine((author) => author.socialLinks.some((link) => link.label === 'LinkedIn'), {
+			message: 'The author needs a socialLinks entry labelled "LinkedIn" (the portfolio brief requires it).',
+			path: ['socialLinks'],
 		}),
 });
 

@@ -1,19 +1,29 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
+
+const { linkedin } = await getProfile();
 ---
+
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header>
 	<nav aria-label="Main navigation">
-		<a class="brand" href={withBase('/')} aria-label="Captain's Log home">
+		<a class="brand" href={withBase('/')} aria-label="Captain's Log, home">
 			<span class="ship-wheel" aria-hidden="true">✦</span>
 			<span>{SITE_TITLE}</span>
 		</a>
 		<div class="internal-links">
-			<HeaderLink href="/">Cabin</HeaderLink>
-			<HeaderLink href="/blog">Logbook</HeaderLink>
-			<HeaderLink href="/about">About the Captain</HeaderLink>
+			<HeaderLink href="/">Home</HeaderLink>
+			<HeaderLink href="/learn-more">Learn more</HeaderLink>
+			<HeaderLink href="/portfolio">Portfolio</HeaderLink>
+			<HeaderLink href="/projects">Projects</HeaderLink>
+			<HeaderLink href="/bookshelf">Bookshelf</HeaderLink>
+			<a class="linkedin" href={linkedin} rel="me noopener" target="_blank">
+				LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+			</a>
 		</div>
 	</nav>
 </header>
@@ -93,6 +103,13 @@ import { withBase } from '../utils/url';
 		border-color: #f5d47f;
 		color: #fff3cc;
 		filter: brightness(1.15);
+	}
+	nav a.linkedin {
+		border-color: #6fa3d8;
+		background: linear-gradient(180deg, #2f6aa8, #17406b);
+		color: #ffffff;
+		font-weight: 700;
+		text-shadow: 0 1px #0d2740;
 	}
 	@media (max-width: 650px) {
 		nav { gap: 0.75rem; }

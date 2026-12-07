@@ -139,3 +139,24 @@ hr {
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
+
+/* Accessibility helpers */
+.skip-link {
+	position: absolute;
+	top: 0.5rem;
+	left: 0.5rem;
+	z-index: 100;
+	padding: 0.6rem 1rem;
+	border-radius: 0.25rem;
+	background: #fff3cc;
+	color: #3e241b;
+	font-weight: 700;
+	transform: translateY(-200%);
+}
+.skip-link:focus {
+	transform: none;
+}
+:focus-visible {
+	outline: 3px solid #bd8a35;
+	outline-offset: 2px;
+}
