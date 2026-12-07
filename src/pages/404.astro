@@ -1,0 +1,58 @@
+---
+// GitHub Pages shows this page (built as 404.html) for any address on the site that does not exist.
+import Page from '../layouts/Page.astro';
+import { withBase } from '../utils/url';
+
+const destinations = [
+	{ href: '/', label: 'Home', note: 'About me, skills and contact details' },
+	{ href: '/portfolio', label: 'Portfolio', note: 'Every section of my professional portfolio' },
+	{ href: '/projects', label: 'Projects', note: 'Things I have built' },
+	{ href: '/bookshelf', label: 'Bookshelf', note: 'Book reviews from the Captain’s Log' },
+];
+---
+
+<Page title="Off the charts" eyebrow="Error 404" description="This page could not be found.">
+	<p class="lead">There’s nothing at this address. The link may be out of date, or the address may have a typo.</p>
+
+	<nav class="card" aria-labelledby="destinations-heading">
+		<h2 id="destinations-heading">Set a new course</h2>
+		<ul class="destinations">
+			{
+				destinations.map(({ href, label, note }) => (
+					<li>
+						<a href={withBase(href)}>{label}</a>
+						<span>{note}</span>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+</Page>
+
+<style>
+	.lead {
+		color: var(--ink-muted);
+		font-size: 1.15rem;
+	}
+	.destinations {
+		display: grid;
+		gap: 0.9rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.destinations li {
+		display: grid;
+		gap: 0.1rem;
+		padding-left: 1rem;
+		border-left: 3px solid var(--gold);
+	}
+	.destinations a {
+		font-weight: 700;
+		font-size: 1.1rem;
+	}
+	.destinations span {
+		color: var(--ink-muted);
+		font-size: 0.95rem;
+	}
+</style>

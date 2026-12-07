@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "test:unit": "vitest",
     "portfolio:check": "node scripts/portfolio-check.mjs",
-    "audit:site": "node scripts/site-audit.mjs"
+    "audit:site": "node scripts/site-audit.mjs",
+    "brand:images": "node scripts/brand-images.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

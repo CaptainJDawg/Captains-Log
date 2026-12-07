@@ -44,6 +44,7 @@ Run from the project root (PowerShell or any terminal):
 | `npm run check` | Type-check Astro and TypeScript files |
 | `npm run portfolio:check` | Word counts per section, leftover placeholders, missing evidence/CV/photo |
 | `npm run audit:site` | After `npm run build`: crawl every page for broken links, run an accessibility scan, save screenshots to `audit-screenshots/` |
+| `npm run brand:images` | Remake the "JM" favicon and the link-preview card from your name and headline. Run it after changing either, then rebuild |
 
 The first time you run `audit:site` on your own computer, install its browser once:
 
