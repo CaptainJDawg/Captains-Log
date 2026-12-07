@@ -1,12 +1,12 @@
 // `npm run new`: answer a few questions and get a correctly formatted content file.
 // The choices (genres, tags, read scores, activity kinds) come from the same files the build checks,
 // so a file made here always passes the content rules. Leave text blank to get a TODO placeholder.
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { checkbox, confirm, editor, input, number, select } from '@inquirer/prompts';
 import { ACTIVITY_KINDS, RESOURCE_TYPES } from '../src/utils/contentOptions.ts';
 import { LIMITS } from '../src/utils/portfolioRules.ts';
-import { GENRES, READ_SCORES, TAGS } from '../src/utils/shelving.ts';
+import { GENRES, normaliseTags, READ_SCORES } from '../src/utils/shelving.ts';
 import {
 	buildActivity,
 	buildBook,
@@ -17,6 +17,8 @@ import {
 	isDateKey,
 	isUrl,
 	splitList,
+	tagChoices,
+	tagsInFile,
 	today,
 	uniqueFileName,
 } from './new-content-lib.mjs';
@@ -44,17 +46,30 @@ async function longText(message) {
 	return now ? editor({ message: `${message}: save and close the editor when done` }) : '';
 }
 
+/** Tick existing or suggested tags, then type any new ones. */
+async function askTags() {
+	const booksDir = join(contentDir, 'books');
+	const used = readdirSync(booksDir)
+		.filter((file) => file.endsWith('.md'))
+		.flatMap((file) => tagsInFile(readFileSync(join(booksDir, file), 'utf8')));
+	const choices = tagChoices(used);
+	const ticked = await checkbox({
+		message: 'Tags (space to tick, enter when done)',
+		choices: choices.map((value) => ({ value })),
+		pageSize: 12,
+	});
+	const typed = splitList(await input({ message: 'Any new tags? Separate with commas (optional)' }));
+	// Reuse existing spellings, so 'pirates' joins an existing 'Pirates' rather than making a second tag.
+	return normaliseTags([...ticked, ...typed], choices);
+}
+
 const askers = {
 	book: async () =>
 		buildBook({
 			title: await input({ message: 'Book title', validate: required }),
 			author: await input({ message: 'Author', validate: required }),
 			genre: await select({ message: 'Genre', choices: GENRES.map((value) => ({ value })) }),
-			tags: await checkbox({
-				message: 'Tags (space to tick, enter when done)',
-				choices: TAGS.map((value) => ({ value })),
-				pageSize: 12,
-			}),
+			tags: await askTags(),
 			isbn: (await input({ message: 'ISBN, used to find the cover (optional)' })).replace(/[^0-9Xx]/g, ''),
 			rating: await number({ message: 'Star rating (0-5, halves allowed)', min: 0, max: 5, step: 0.5, required: true }),
 			readScore: await select({ message: 'Read score', choices: READ_SCORES.map((value) => ({ value })) }),

@@ -2,7 +2,8 @@
 // No questions are asked here, so every function can be unit tested.
 // Anything left blank becomes a "TODO:" placeholder, which `npm run portfolio:check` lists until it is written.
 
-import { slugify, toDateKey } from '../src/utils/shelving.ts';
+import { load } from 'js-yaml';
+import { normaliseTags, slugify, SUGGESTED_TAGS, toDateKey } from '../src/utils/shelving.ts';
 
 /** Today's date as YYYY-MM-DD. */
 export const today = () => toDateKey(new Date());
@@ -51,6 +52,24 @@ export function splitList(value) {
 		.split(',')
 		.map((item) => item.trim())
 		.filter(Boolean);
+}
+
+/** The tags listed in a book file's front matter (empty if it has none or cannot be read). */
+export function tagsInFile(content) {
+	try {
+		const tags = load(content.split(/^---\s*$/m)[1] ?? '')?.tags;
+		return Array.isArray(tags) ? tags.map(String) : [];
+	} catch {
+		return [];
+	}
+}
+
+/** Tags to offer as tick boxes: ones books already use (A–Z), then unused suggestions (A–Z). */
+export function tagChoices(usedTags) {
+	const used = normaliseTags(usedTags, []).sort((a, b) => a.localeCompare(b, 'en'));
+	const usedSlugs = new Set(used.map(slugify));
+	const suggested = SUGGESTED_TAGS.filter((tag) => !usedSlugs.has(slugify(tag))).sort((a, b) => a.localeCompare(b, 'en'));
+	return [...used, ...suggested];
 }
 
 /** A file name that is not taken yet: name.md, then name-2.md, name-3.md... */

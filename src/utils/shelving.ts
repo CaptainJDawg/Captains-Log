@@ -5,10 +5,12 @@
 export const GENRES = ['Fiction', 'Non-Fiction', 'Fantasy'] as const;
 export const READ_SCORES = ['Must Read', 'Worth Reading', 'If you have time', 'Skip'] as const; // best first
 
-// Every tag a book may use. A tag here with no books yet still gets a filter chip, ready for
-// future reviews. Add new tags to this list first: a misspelt tag in a book file fails the build.
+// Suggested tags. A book can use any tag: the bookshelf makes a filter chip for every tag
+// the books use. These suggestions also get a chip (with a count of 0) before any book uses
+// them, and `npm run new` offers them as tick boxes. Tags match whatever their capitals,
+// so 'pirates' and 'Pirates' are one tag.
 // ("Fantasy" is a genre, so it is filtered by genre rather than repeated as a tag.)
-export const TAGS = [
+export const SUGGESTED_TAGS = [
 	'Comedy',
 	'Crime',
 	'Dystopian',
@@ -35,7 +37,6 @@ export const TAGS = [
 
 export type Genre = (typeof GENRES)[number];
 export type ReadScore = (typeof READ_SCORES)[number];
-export type Tag = (typeof TAGS)[number];
 
 // The fields the bookcase needs, as plain data the browser can read from JSON.
 export type ShelfBook = {
@@ -46,7 +47,7 @@ export type ShelfBook = {
 	rating: number;
 	readScore: ReadScore;
 	reviewDate: string; // YYYY-MM-DD
-	tags: Tag[];
+	tags: string[];
 };
 
 export const GROUP_OPTIONS = [
@@ -233,10 +234,32 @@ export function filterBooks(books: ShelfBook[], filters: Filters): ShelfBook[] {
 
 export type FilterOption = { value: string; label: string; count: number };
 
-/** Every allowed tag with its book count: tags in use first, then the rest, each A–Z. */
+/**
+ * Every tag the books use plus every suggested tag, each with its book count:
+ * tags in use first, then the rest, each A–Z. Tags differing only in capitals are merged.
+ */
 export function tagOptions(books: ShelfBook[]): FilterOption[] {
-	return TAGS.map((tag) => ({ value: slugify(tag), label: tag, count: books.filter((book) => book.tags.includes(tag)).length }))
+	const labels = new Map<string, string>(); // slug -> how the tag is shown
+	for (const tag of [...SUGGESTED_TAGS, ...books.flatMap((book) => book.tags)]) {
+		if (!labels.has(slugify(tag))) labels.set(slugify(tag), tag.trim());
+	}
+	return [...labels]
+		.map(([value, label]) => ({ value, label, count: books.filter((book) => book.tags.some((tag) => slugify(tag) === value)).length }))
 		.sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.label.localeCompare(b.label, 'en'));
+}
+
+/**
+ * Tidies tags typed for a book: trims them, drops blanks and repeats, and reuses the spelling of a
+ * tag that already exists ('pirates' becomes 'Pirates' if a book already uses 'Pirates').
+ */
+export function normaliseTags(tags: string[], knownTags: readonly string[]): string[] {
+	const known = new Map(knownTags.map((tag) => [slugify(tag), tag.trim()]));
+	const result = new Map<string, string>();
+	for (const raw of tags) {
+		const slug = slugify(raw);
+		if (slug && !result.has(slug)) result.set(slug, known.get(slug) ?? raw.trim());
+	}
+	return [...result.values()];
 }
 
 export function genreOptions(books: ShelfBook[]): FilterOption[] {

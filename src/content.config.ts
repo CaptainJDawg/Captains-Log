@@ -2,7 +2,7 @@ import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { ACTIVITY_KINDS } from './utils/contentOptions';
-import { GENRES, READ_SCORES, TAGS } from './utils/shelving';
+import { GENRES, READ_SCORES } from './utils/shelving';
 
 const books = defineCollection({
 	loader: glob({ base: './src/content/books', pattern: '**/*.md' }),
@@ -11,8 +11,8 @@ const books = defineCollection({
 			title: z.string(),
 			author: z.string(),
 			genre: z.enum(GENRES),
-			// Pick from TAGS in src/utils/shelving.ts; visitors filter the bookshelf by these.
-			tags: z.array(z.enum(TAGS)).default([]),
+			// Any tags; each becomes a filter chip on the bookshelf. Suggestions: SUGGESTED_TAGS in src/utils/shelving.ts.
+			tags: z.array(z.string().trim().min(1)).default([]),
 			isbn: z.string().optional(),
 			cover: image().optional(),
 			rating: z.number().min(0).max(5),
