@@ -7,6 +7,7 @@ import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getBookCover } from '../utils/googleBooks';
 import { summariseLog } from '../utils/logStats';
+import { arrangeShelves, DEFAULT_GROUP, DEFAULT_SORT, type ShelfBook, toDateKey } from '../utils/shelving';
 
 const reviews = (await getCollection('books')).sort(
 	(first, second) => first.data.reviewDate.getTime() - second.data.reviewDate.getTime(),
@@ -17,7 +18,16 @@ const books = await Promise.all(
 		coverUrl: await getBookCover(book.data),
 	})),
 );
-const genres = ['Fiction', 'Non-Fiction', 'Fantasy'] as const;
+const shelfBooks: ShelfBook[] = reviews.map((book) => ({
+	id: book.id,
+	title: book.data.title,
+	author: book.data.author,
+	genre: book.data.genre,
+	rating: book.data.rating,
+	readScore: book.data.readScore,
+	reviewDate: toDateKey(book.data.reviewDate),
+}));
+const shelves = arrangeShelves(shelfBooks, DEFAULT_GROUP, DEFAULT_SORT);
 const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 ---
 
@@ -72,7 +82,7 @@ const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 					{logStats.map((stat) => <li>{stat}</li>)}
 				</ul>
 			</section>
-			<Bookcase books={books} genres={genres} />
+			<Bookcase books={books} shelfBooks={shelfBooks} shelves={shelves} />
 		</main>
 		<Footer />
 	</body>

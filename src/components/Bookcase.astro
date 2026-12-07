@@ -1,34 +1,39 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { BookCover } from '../utils/googleBooks';
+import { EMPTY_SHELF_MESSAGE, type Shelf, type ShelfBook } from '../utils/shelving';
 import { withBase } from '../utils/url';
+import ShelfControls from './ShelfControls.astro';
 
 type Book = CollectionEntry<'books'> & BookCover;
 
 type Props = {
 	books: Book[];
-	genres: readonly Book['data']['genre'][];
+	// Plain data for the browser script, which rearranges the shelves.
+	shelfBooks: ShelfBook[];
+	// The default arrangement, rendered at build time.
+	shelves: Shelf[];
 };
 
-const { books, genres } = Astro.props;
+const { books, shelfBooks, shelves } = Astro.props;
+const bookById = new Map(books.map((book) => [book.id, book]));
 ---
+
+<ShelfControls />
 
 <section id="shelves" class="bookcase" aria-label="The bookcase">
 	<div class="shelves" aria-label="Bookcase shelves">
-		{genres.map((genre) => {
-			const shelfBooks = books.filter((book) => book.data.genre === genre);
-			return (
-				<div class="shelf">
-					<span class="genre-sign-holder"><span class="genre-sign">{genre}</span></span>
-					{shelfBooks.length === 0 ? (
-						<p class="empty-message">A new shelf waiting to be filled</p>
-					) : (
-						<div class="shelf-books" aria-label={`${genre} books`}>
-							{shelfBooks.map((book) => (
-								<a
-									class="book-card"
-									href={withBase(`/reviews/${book.id}/`)}
-								>
+		{shelves.map((shelf) => (
+			<div class="shelf">
+				<span class="genre-sign-holder"><span class="genre-sign">{shelf.label}</span></span>
+				{shelf.bookIds.length === 0 ? (
+					<p class="empty-message">{EMPTY_SHELF_MESSAGE}</p>
+				) : (
+					<div class="shelf-books" aria-label={`${shelf.label} books`}>
+						{shelf.bookIds.map((id) => {
+							const book = bookById.get(id)!;
+							return (
+								<a class="book-card" href={withBase(`/reviews/${book.id}/`)} data-book-id={book.id}>
 									<span class="book-object">
 										<span class="book-spine">
 											<span class="book-spine-author">{book.data.author}</span>
@@ -44,13 +49,28 @@ const { books, genres } = Astro.props;
 									</span>
 									<span class="sr-only">: read the review</span>
 								</a>
-							))}
-						</div>
-					)}
-				</div>
-			);
-		})}
+							);
+						})}
+					</div>
+				)}
+			</div>
+		))}
 	</div>
+
+	<!-- Empty shelves the script copies when rearranging (rendered here so they get this component's styles). -->
+	<template id="shelf-template">
+		<div class="shelf">
+			<span class="genre-sign-holder"><span class="genre-sign"></span></span>
+			<div class="shelf-books"></div>
+		</div>
+	</template>
+	<template id="empty-shelf-template">
+		<div class="shelf">
+			<span class="genre-sign-holder"><span class="genre-sign"></span></span>
+			<p class="empty-message">{EMPTY_SHELF_MESSAGE}</p>
+		</div>
+	</template>
+	<script type="application/json" id="shelf-data" set:html={JSON.stringify(shelfBooks).replace(/</g, '\\u003c')} />
 </section>
 
 <style>
@@ -359,6 +379,18 @@ const { books, genres } = Astro.props;
 </style>
 
 <script>
+	import {
+		arrangeShelves,
+		DEFAULT_GROUP,
+		DEFAULT_SORT,
+		GROUP_OPTIONS,
+		isGroupBy,
+		isSortBy,
+		type GroupBy,
+		type ShelfBook,
+		type SortBy,
+	} from '../utils/shelving';
+
 	const fitSpineText = () => {
 		document.querySelectorAll<HTMLElement>('.book-spine').forEach((spine) => {
 			const availableHeight = spine.clientHeight - 24;
@@ -371,9 +403,7 @@ const { books, genres } = Astro.props;
 		});
 	};
 
-	fitSpineText();
-	window.addEventListener('resize', fitSpineText);
-
+	// Opening animation before following a book's link.
 	document.querySelectorAll<HTMLAnchorElement>('.book-card').forEach((book) => {
 		book.addEventListener('click', (event) => {
 			event.preventDefault();
@@ -383,4 +413,74 @@ const { books, genres } = Astro.props;
 			}, 450);
 		});
 	});
+
+	// ----- Rearranging the shelves -----
+
+	const shelvesEl = document.querySelector<HTMLElement>('.shelves');
+	const controls = document.querySelector<HTMLFormElement>('#shelf-controls');
+	const groupSelect = document.querySelector<HTMLSelectElement>('#shelf-group');
+	const sortSelect = document.querySelector<HTMLSelectElement>('#shelf-sort');
+	const status = document.querySelector<HTMLElement>('#shelf-status');
+	const shelfTemplate = document.querySelector<HTMLTemplateElement>('#shelf-template');
+	const emptyTemplate = document.querySelector<HTMLTemplateElement>('#empty-shelf-template');
+	const dataEl = document.querySelector('#shelf-data');
+
+	if (shelvesEl && controls && groupSelect && sortSelect && status && shelfTemplate && emptyTemplate && dataEl) {
+		const books: ShelfBook[] = JSON.parse(dataEl.textContent ?? '[]');
+		// Every book link, by id. The same elements are moved between shelves, never copied.
+		const cards = new Map(
+			[...shelvesEl.querySelectorAll<HTMLAnchorElement>('.book-card')].map((card) => [card.dataset.bookId!, card]),
+		);
+
+		const render = (groupBy: GroupBy, sortBy: SortBy) => {
+			const shelves = arrangeShelves(books, groupBy, sortBy).map((shelf) => {
+				const template = shelf.bookIds.length ? shelfTemplate : emptyTemplate;
+				const shelfEl = (template.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+				shelfEl.querySelector('.genre-sign')!.textContent = shelf.label;
+				const booksEl = shelfEl.querySelector<HTMLElement>('.shelf-books');
+				if (booksEl) {
+					booksEl.setAttribute('aria-label', `${shelf.label} books`);
+					booksEl.append(...shelf.bookIds.map((id) => cards.get(id)!));
+				}
+				return shelfEl;
+			});
+			shelvesEl.replaceChildren(...shelves);
+			fitSpineText();
+		};
+
+		// Keep the choice in the address so the view can be shared or bookmarked.
+		const updateUrl = (groupBy: GroupBy, sortBy: SortBy) => {
+			const url = new URL(window.location.href);
+			if (groupBy === DEFAULT_GROUP) url.searchParams.delete('shelves');
+			else url.searchParams.set('shelves', groupBy);
+			if (sortBy === DEFAULT_SORT) url.searchParams.delete('sort');
+			else url.searchParams.set('sort', sortBy);
+			window.history.replaceState(null, '', url);
+		};
+
+		const params = new URLSearchParams(window.location.search);
+		const initialGroup = params.get('shelves');
+		const initialSort = params.get('sort');
+		groupSelect.value = isGroupBy(initialGroup) ? initialGroup : DEFAULT_GROUP;
+		sortSelect.value = isSortBy(initialSort) ? initialSort : DEFAULT_SORT;
+		if (groupSelect.value !== DEFAULT_GROUP || sortSelect.value !== DEFAULT_SORT) {
+			render(groupSelect.value as GroupBy, sortSelect.value as SortBy);
+		}
+
+		controls.addEventListener('change', () => {
+			const groupBy = groupSelect.value as GroupBy;
+			const sortBy = sortSelect.value as SortBy;
+			render(groupBy, sortBy);
+			updateUrl(groupBy, sortBy);
+			const groupLabel = GROUP_OPTIONS.find((option) => option.value === groupBy)?.label.toLowerCase();
+			const sortLabel = sortSelect.selectedOptions[0]?.textContent?.toLowerCase();
+			status.textContent = `Shelves arranged by ${groupLabel}, books sorted by ${sortLabel}.`;
+		});
+		controls.addEventListener('submit', (event) => event.preventDefault());
+
+		controls.hidden = false;
+	}
+
+	fitSpineText();
+	window.addEventListener('resize', fitSpineText);
 </script>

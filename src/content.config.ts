@@ -1,6 +1,7 @@
 import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { GENRES, READ_SCORES } from './utils/shelving';
 
 const books = defineCollection({
 	loader: glob({ base: './src/content/books', pattern: '**/*.md' }),
@@ -8,11 +9,11 @@ const books = defineCollection({
 		z.object({
 			title: z.string(),
 			author: z.string(),
-			genre: z.enum(['Fiction', 'Non-Fiction', 'Fantasy']),
+			genre: z.enum(GENRES),
 			isbn: z.string().optional(),
 			cover: image().optional(),
 			rating: z.number().min(0).max(5),
-			readScore: z.enum(['Skip', 'If you have time', 'Worth Reading', 'Must Read']),
+			readScore: z.enum(READ_SCORES),
 			// One short sentence summing up the book, shown in the Logbook and on the review page.
 			verdict: z.string().min(1).max(160),
 			reviewText: z.string().min(1),
