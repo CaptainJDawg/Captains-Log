@@ -430,6 +430,10 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 	const authorSelect = document.querySelector<HTMLSelectElement>('#shelf-author');
 	const countEl = document.querySelector<HTMLElement>('#filter-count');
 	const clearButton = document.querySelector<HTMLButtonElement>('#filter-clear');
+	const filtersToggle = document.querySelector<HTMLButtonElement>('#filters-toggle');
+	const filterPanel = document.querySelector<HTMLElement>('#filter-panel');
+	const filterBadge = document.querySelector<HTMLElement>('#filter-badge');
+	const filterBadgeCount = document.querySelector<HTMLElement>('#filter-badge-count');
 	const status = document.querySelector<HTMLElement>('#shelf-status');
 	const shelfTemplate = document.querySelector<HTMLTemplateElement>('#shelf-template');
 	const emptyTemplate = document.querySelector<HTMLTemplateElement>('#empty-shelf-template');
@@ -437,6 +441,7 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 
 	if (
 		shelvesEl && controls && groupSelect && sortSelect && authorSelect && countEl && clearButton && status &&
+		filtersToggle && filterPanel && filterBadge && filterBadgeCount &&
 		shelfTemplate && emptyTemplate && dataEl
 	) {
 		const books: ShelfBook[] = JSON.parse(dataEl.textContent ?? '[]');
@@ -494,6 +499,10 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 
 			countEl.textContent = filtered ? `Showing ${shown.length} of ${books.length} books` : `Showing all ${books.length} books`;
 			clearButton.disabled = !filtered;
+			// The Filters button shows how many filters are on, so they're noticeable while the panel is closed.
+			const activeCount = filters.tags.length + filters.genres.length + (filters.author ? 1 : 0);
+			filterBadgeCount.textContent = String(activeCount);
+			filterBadge.hidden = activeCount === 0;
 		};
 
 		// Keep the choices in the address so the view can be shared or bookmarked.
@@ -537,7 +546,19 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 			showFilters(NO_FILTERS);
 			update();
 			// The button just became disabled, so move focus somewhere sensible.
-			chips[0]?.focus();
+			filtersToggle.focus();
+		});
+		const setPanelOpen = (open: boolean) => {
+			filtersToggle.setAttribute('aria-expanded', String(open));
+			filterPanel.hidden = !open;
+		};
+		filtersToggle.addEventListener('click', () => setPanelOpen(filtersToggle.getAttribute('aria-expanded') !== 'true'));
+		// Escape closes the open panel from anywhere inside it, returning focus to the button.
+		filterPanel.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') {
+				setPanelOpen(false);
+				filtersToggle.focus();
+			}
 		});
 		controls.addEventListener('submit', (event) => event.preventDefault());
 
