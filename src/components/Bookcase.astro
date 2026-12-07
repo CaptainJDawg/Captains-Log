@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { BookCover } from '../utils/googleBooks';
+import { withBase } from '../utils/url';
 
 type Book = CollectionEntry<'books'> & BookCover;
 
@@ -26,7 +27,7 @@ const { books, genres } = Astro.props;
 							{shelfBooks.map((book) => (
 								<a
 									class="book-card"
-									href={`/reviews/${book.id}/`}
+									href={withBase(`/reviews/${book.id}/`)}
 									aria-label={`Read the review of ${book.data.title}`}
 								>
 									<span class="book-object">

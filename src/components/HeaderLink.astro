@@ -1,15 +1,18 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import { withBase } from '../utils/url';
 
-type Props = HTMLAttributes<'a'>;
+// `href` is a site path such as `/blog`; the base path is added below.
+type Props = HTMLAttributes<'a'> & { href: string };
 
 const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const pathname = Astro.url.pathname.replace(base, '') || '/';
 const subpath = pathname.match(/[^\/]+/g);
 const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a href={withBase(href)} class:list={[className, { active: isActive }]} {...props}>
 	<slot />
 </a>
 <style>

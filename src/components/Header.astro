@@ -1,11 +1,12 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+import { withBase } from '../utils/url';
 ---
 
 <header>
 	<nav aria-label="Main navigation">
-		<a class="brand" href="/" aria-label="Captain's Log home">
+		<a class="brand" href={withBase('/')} aria-label="Captain's Log home">
 			<span class="ship-wheel" aria-hidden="true">✦</span>
 			<span>{SITE_TITLE}</span>
 		</a>
