@@ -27,6 +27,16 @@ All portfolio text is Markdown in `src/content/`. Placeholders start with `TODO:
 
 Images (photo, evidence, project screenshots) go in `src/assets/`. Every evidence image needs `alt` text. The placeholder files show the format.
 
+### Adding a review, project, talk, activity, goal or resource
+
+```
+npm run new
+```
+
+Pick what you're adding and answer the questions: use the arrow keys to choose, the space bar to tick tags, and Enter to confirm. It creates a correctly formatted file in the right folder, with today's date filled in. Anything you leave blank becomes a `TODO:` placeholder to write later. It warns you before adding more goals or resources than the brief allows. Press Ctrl+C at any point to cancel without creating anything.
+
+New tags go in `TAGS` in `src/utils/shelving.ts`, and new activity kinds go in `src/utils/contentOptions.ts`. The command and the build both read those lists.
+
 The build fails with a clear message if a rule from the brief is broken: no LinkedIn link, fewer than 4 talks, goals outside 3–5, resources outside 5–10, or a missing Library Skills / Assignment Toolkit activity.
 
 ## Commands
@@ -44,6 +54,7 @@ Run from the project root (PowerShell or any terminal):
 | `npm run check` | Type-check Astro and TypeScript files |
 | `npm run portfolio:check` | Word counts per section, leftover placeholders, missing evidence/CV/photo |
 | `npm run audit:site` | After `npm run build`: crawl every page for broken links, run an accessibility scan, save screenshots to `audit-screenshots/` |
+| `npm run new` | Add a review, project, talk, activity, goal or resource by answering questions |
 | `npm run brand:images` | Remake the "JM" favicon and the link-preview card from your name and headline. Run it after changing either, then rebuild |
 
 The first time you run `audit:site` on your own computer, install its browser once:

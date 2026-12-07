@@ -8,18 +8,25 @@ export type PortfolioCounts = {
 	activityKinds: string[];
 };
 
+// How many entries the brief allows. Also used by `npm run new` to warn before a limit is crossed.
+export const LIMITS = {
+	talks: { min: 4 },
+	goals: { min: 3, max: 5 },
+	resources: { min: 5, max: 10 },
+} as const;
+
 export const REQUIRED_ACTIVITY_KINDS = ['library-skills', 'assignment-toolkit'] as const;
 
 export function checkPortfolioRules({ talks, goals, resources, activityKinds }: PortfolioCounts): string[] {
 	const problems: string[] = [];
-	if (talks < 4) {
-		problems.push(`Section 3 needs at least 4 talks/events in src/content/talks/ (found ${talks}).`);
+	if (talks < LIMITS.talks.min) {
+		problems.push(`Section 3 needs at least ${LIMITS.talks.min} talks/events in src/content/talks/ (found ${talks}).`);
 	}
-	if (goals < 3 || goals > 5) {
-		problems.push(`Section 7 needs 3-5 goals in src/content/goals/ (found ${goals}).`);
+	if (goals < LIMITS.goals.min || goals > LIMITS.goals.max) {
+		problems.push(`Section 7 needs ${LIMITS.goals.min}-${LIMITS.goals.max} goals in src/content/goals/ (found ${goals}).`);
 	}
-	if (resources < 5 || resources > 10) {
-		problems.push(`Section 7 needs 5-10 resources in src/content/resources/ (found ${resources}).`);
+	if (resources < LIMITS.resources.min || resources > LIMITS.resources.max) {
+		problems.push(`Section 7 needs ${LIMITS.resources.min}-${LIMITS.resources.max} resources in src/content/resources/ (found ${resources}).`);
 	}
 	for (const kind of REQUIRED_ACTIVITY_KINDS) {
 		if (!activityKinds.includes(kind)) {

@@ -183,10 +183,11 @@ export function isSortBy(value: unknown): value is SortBy {
 
 // ----- Filtering -----
 
-/** 'Science Fiction' -> 'science-fiction', 'Acemoglu & Robinson' -> 'acemoglu-robinson'. Used in the address bar. */
+/** 'Science Fiction' -> 'science-fiction', 'Acemoglu & Robinson' -> 'acemoglu-robinson'. Used in addresses and file names. */
 export function slugify(text: string): string {
 	return text
 		.toLowerCase()
+		.replace(/['’]/g, '') // "Carl's" -> "carls", not "carl-s"
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-|-$/g, '');
 }

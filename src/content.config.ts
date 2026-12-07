@@ -1,6 +1,7 @@
 import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { ACTIVITY_KINDS } from './utils/contentOptions';
 import { GENRES, READ_SCORES, TAGS } from './utils/shelving';
 
 const books = defineCollection({
@@ -122,7 +123,7 @@ const activities = defineCollection({
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
-			kind: z.enum(['library-skills', 'assignment-toolkit', 'workshop', 'certification', 'project', 'team']),
+			kind: z.enum(ACTIVITY_KINDS),
 			date: z.coerce.date().optional(),
 			situation: z.string(),
 			learning: z.string(),
