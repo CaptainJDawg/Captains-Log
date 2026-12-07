@@ -1,0 +1,205 @@
+---
+// A GitHub-style contribution graph: one square per day for the past year, darker for more commits.
+// Built at build time from src/utils/githubContributions.ts; renders nothing if GitHub couldn't be reached.
+import { buildCalendar, type Contributions, monthlyTotals } from '../utils/githubContributions';
+
+type Props = { data: Contributions };
+const { data } = Astro.props;
+
+const weeks = buildCalendar(data.days, new Date(data.fetchedAt));
+const total = weeks.flat().reduce((sum, day) => sum + day.count, 0);
+const months = monthlyTotals(weeks);
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const monthName = (key: string) => MONTHS[Number(key.slice(5, 7)) - 1];
+const longDate = (date: string) => {
+	const d = new Date(`${date}T00:00:00Z`);
+	return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${monthName(date)} ${d.getUTCFullYear()}`;
+};
+const commits = (n: number) => `${n} ${n === 1 ? 'commit' : 'commits'}`;
+
+// Geometry: 11px squares with a 2px gap; room on the left for day names and on top for month names.
+const CELL = 11;
+const STEP = CELL + 2;
+const LEFT = 28;
+const TOP = 16;
+const width = LEFT + weeks.length * STEP;
+const height = TOP + 7 * STEP;
+
+// A month name above the first column that starts in that month, skipping labels that would collide or run off the end.
+const monthLabels: { x: number; text: string }[] = [];
+weeks.forEach((week, i) => {
+	const first = week.find((day) => day.inRange);
+	if (!first) return;
+	const text = monthName(first.date);
+	const previous = monthLabels.at(-1);
+	const fits = i <= weeks.length - 3 && (!previous || LEFT + i * STEP - previous.x >= STEP * 3);
+	if (previous?.text !== text && fits) {
+		monthLabels.push({ x: LEFT + i * STEP, text });
+	}
+});
+
+const profileUrl = `https://github.com/${data.username}`;
+---
+
+<section class="card activity" aria-labelledby="activity-heading">
+	<div class="heading">
+		<h2 id="activity-heading">Coding activity</h2>
+		<a href={profileUrl} rel="me noopener">@{data.username} on GitHub</a>
+	</div>
+	<p class="summary" id="activity-summary">
+		{commits(total)} in the last year across {data.repoCount} public {data.repoCount === 1 ? 'repository' : 'repositories'}
+	</p>
+
+	<div class="scroll">
+		<svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby="activity-summary">
+			{monthLabels.map((label) => <text class="label" x={label.x} y="10">{label.text}</text>)}
+			{[1, 3, 5].map((day) => <text class="label" x="0" y={TOP + day * STEP + CELL - 2}>{DAYS[day]}</text>)}
+			{
+				weeks.map((week, i) =>
+					week.map(
+						(day, d) =>
+							day.inRange && (
+								<rect class={`cell level-${day.level}`} x={LEFT + i * STEP} y={TOP + d * STEP} width={CELL} height={CELL} rx="2">
+									<title>{`${day.count ? commits(day.count) : 'No commits'} on ${longDate(day.date)}`}</title>
+								</rect>
+							),
+					),
+				)
+			}
+		</svg>
+	</div>
+
+	<div class="footer">
+		<p class="updated">Updated {longDate(data.fetchedAt.slice(0, 10))}</p>
+		<div class="legend" aria-hidden="true">
+			Less
+			{[0, 1, 2, 3, 4].map((level) => <span class={`swatch level-${level}`} />)}
+			More
+		</div>
+	</div>
+
+	<details>
+		<summary>Show as a table</summary>
+		<table>
+			<caption class="sr-only">Commits per month</caption>
+			<thead><tr><th scope="col">Month</th><th scope="col">Commits</th></tr></thead>
+			<tbody>
+				{months.map(({ month, count }) => (
+					<tr><th scope="row">{monthName(month)} {month.slice(0, 4)}</th><td>{count}</td></tr>
+				))}
+			</tbody>
+		</table>
+	</details>
+</section>
+
+<style>
+	/* One hue, light to dark (checked: lightness rises evenly, lightest shade 2.16:1 against white). */
+	.activity {
+		--level-0: #f1e8d8;
+		--level-1: #d9a865;
+		--level-2: #b9793a;
+		--level-3: #8e521c;
+		--level-4: #5b3210;
+		margin: 0 0 2rem;
+	}
+	.heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+	}
+	.heading h2 {
+		margin: 0;
+	}
+	.heading a {
+		font-weight: 700;
+	}
+	.summary {
+		margin: 0.25rem 0 1rem;
+		color: var(--ink-muted);
+	}
+	/* Right-to-left scrolling makes a too-narrow box start at the right, so phones see the latest weeks first. */
+	.scroll {
+		direction: rtl;
+		overflow-x: auto;
+		padding-bottom: 0.25rem;
+	}
+	svg {
+		direction: ltr;
+		display: block;
+	}
+	.label {
+		fill: var(--ink-muted);
+		font-family: var(--font-body);
+		font-size: 9px;
+	}
+	.cell.level-0,
+	.swatch.level-0 {
+		fill: var(--level-0);
+		background: var(--level-0);
+		stroke: var(--line);
+		stroke-width: 1;
+	}
+	.level-1 { fill: var(--level-1); background: var(--level-1); }
+	.level-2 { fill: var(--level-2); background: var(--level-2); }
+	.level-3 { fill: var(--level-3); background: var(--level-3); }
+	.level-4 { fill: var(--level-4); background: var(--level-4); }
+	.footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-top: 0.5rem;
+		color: var(--ink-muted);
+		font-size: 0.85rem;
+	}
+	.updated {
+		margin: 0;
+	}
+	.legend {
+		display: flex;
+		align-items: center;
+		gap: 3px;
+	}
+	.swatch {
+		width: 11px;
+		height: 11px;
+		border-radius: 2px;
+	}
+	.swatch.level-0 {
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	.legend .swatch:first-of-type {
+		margin-left: 0.35rem;
+	}
+	.legend .swatch:last-of-type {
+		margin-right: 0.35rem;
+	}
+	details {
+		margin-top: 0.75rem;
+		font-size: 0.9rem;
+	}
+	summary {
+		width: fit-content;
+		color: var(--accent);
+		font-weight: 700;
+		cursor: pointer;
+	}
+	table {
+		margin-top: 0.5rem;
+		border-collapse: collapse;
+	}
+	th,
+	td {
+		padding: 0.2rem 1.25rem 0.2rem 0;
+		border-bottom: 1px solid var(--line);
+		text-align: left;
+	}
+	td {
+		text-align: right;
+	}
+</style>

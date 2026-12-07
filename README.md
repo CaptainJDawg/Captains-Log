@@ -39,6 +39,10 @@ Books can use any tags: tick existing ones or type new ones in `npm run new`, or
 
 The build fails with a clear message if a rule from the brief is broken: no LinkedIn link, fewer than 4 talks, goals outside 3–5, resources outside 5–10, or a missing Library Skills / Assignment Toolkit activity.
 
+### GitHub contribution graph
+
+The Projects page shows a graph of commits by `CaptainJDawg` (set in `GITHUB_USERNAME`, `src/consts.ts`) across all their public, non-fork repositories over the past year. It is fetched when the site builds, and the deploy workflow rebuilds every morning so it stays current. If GitHub can't be reached the graph is simply left out, so it never breaks a build. Local builds reuse a copy cached in `node_modules/.cache/` for 6 hours; delete that file to fetch again. Only commits whose author GitHub links to that account are counted.
+
 ## Commands
 
 Run from the project root (PowerShell or any terminal):
