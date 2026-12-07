@@ -141,8 +141,19 @@ describe('filtering', () => {
 	});
 
 	it('requires every kind of filter to match', () => {
-		expect(ids(filterBooks(books, { tags: ['economics'], genres: [], author: 'ray-dalio' }))).toEqual(['broke']);
-		expect(filterBooks(books, { tags: ['comedy'], genres: ['non-fiction'], author: '' })).toEqual([]);
+		expect(ids(filterBooks(books, { ...NO_FILTERS, tags: ['economics'], author: 'ray-dalio' }))).toEqual(['broke']);
+		expect(filterBooks(books, { ...NO_FILTERS, tags: ['comedy'], genres: ['non-fiction'] })).toEqual([]);
+	});
+
+	it('with "all", shows only books that have every chosen tag', () => {
+		const all = { ...NO_FILTERS, tagMatch: 'all' as const };
+		expect(ids(filterBooks(books, { ...all, tags: ['economics', 'history'] }))).toEqual(['nations']);
+		expect(ids(filterBooks(books, { ...all, tags: ['economics'] }))).toEqual(['broke', 'nations']);
+		expect(filterBooks(books, { ...all, tags: ['comedy', 'economics'] })).toEqual([]);
+	});
+
+	it('does not count the any/all switch on its own as a filter', () => {
+		expect(isFiltered({ ...NO_FILTERS, tagMatch: 'all' })).toBe(false);
 	});
 
 	it('filters by genre', () => {
@@ -181,9 +192,14 @@ describe('filter options', () => {
 
 	it('reads and writes filters in the address, ignoring junk', () => {
 		const params = new URLSearchParams('tags=comedy,nonsense&genres=fiction&author=nobody&sort=newest');
-		expect(filtersFromParams(params, books)).toEqual({ tags: ['comedy'], genres: ['fiction'], author: '' });
+		expect(filtersFromParams(params, books)).toEqual({ tags: ['comedy'], tagMatch: 'any', genres: ['fiction'], author: '' });
+		expect(filtersFromParams(new URLSearchParams('tags=comedy&match=all'), books).tagMatch).toBe('all');
+		expect(filtersFromParams(new URLSearchParams('match=both'), books).tagMatch).toBe('any');
 
-		writeFilterParams(params, { tags: [], genres: ['fiction'], author: 'ray-dalio' });
+		writeFilterParams(params, { tags: ['comedy'], tagMatch: 'all', genres: [], author: '' });
+		expect(params.get('match')).toBe('all');
+		writeFilterParams(params, { tags: [], tagMatch: 'any', genres: ['fiction'], author: 'ray-dalio' });
+		expect(params.has('match')).toBe(false);
 		expect(params.has('tags')).toBe(false);
 		expect(params.get('author')).toBe('ray-dalio');
 		expect(params.get('sort')).toBe('newest');

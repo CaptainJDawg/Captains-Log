@@ -191,14 +191,22 @@ export function slugify(text: string): string {
 		.replace(/^-|-$/g, '');
 }
 
+/**
+ * How chosen tags combine: 'any' shows books with at least one of them (or),
+ * 'all' only books that have every one (and).
+ */
+export const TAG_MATCHES = ['any', 'all'] as const;
+export type TagMatch = (typeof TAG_MATCHES)[number];
+
 /** Chosen filters, as slugs. An empty list (or empty author) means "no filter". */
 export type Filters = {
 	tags: string[];
+	tagMatch: TagMatch;
 	genres: string[];
 	author: string;
 };
 
-export const NO_FILTERS: Filters = { tags: [], genres: [], author: '' };
+export const NO_FILTERS: Filters = { tags: [], tagMatch: 'any', genres: [], author: '' };
 
 export function isFiltered(filters: Filters): boolean {
 	return filters.tags.length > 0 || filters.genres.length > 0 || filters.author !== '';
@@ -206,10 +214,13 @@ export function isFiltered(filters: Filters): boolean {
 
 /**
  * A book shows if it passes every kind of filter in use.
- * Within tags (and within genres), any chosen one is enough: Comedy + History shows both kinds.
+ * Tags follow the visitor's any/all choice. Genres are always "any": a book has only one genre.
  */
 export function matchesFilters(book: ShelfBook, filters: Filters): boolean {
-	const tagOk = filters.tags.length === 0 || book.tags.some((tag) => filters.tags.includes(slugify(tag)));
+	const bookTags = book.tags.map(slugify);
+	const hasTag = (tag: string) => bookTags.includes(tag);
+	const tagOk =
+		filters.tags.length === 0 || (filters.tagMatch === 'all' ? filters.tags.every(hasTag) : filters.tags.some(hasTag));
 	const genreOk = filters.genres.length === 0 || filters.genres.includes(slugify(book.genre));
 	const authorOk = filters.author === '' || slugify(book.author) === filters.author;
 	return tagOk && genreOk && authorOk;
@@ -236,13 +247,14 @@ export function authorOptions(books: ShelfBook[]): FilterOption[] {
 	return authors.map((author) => ({ value: slugify(author), label: author, count: books.filter((book) => book.author === author).length }));
 }
 
-/** Reads filters from the address (?tags=comedy,history&genres=fiction&author=ray-dalio), dropping unknown values. */
+/** Reads filters from the address (?tags=comedy,history&match=all&genres=fiction&author=ray-dalio), dropping unknown values. */
 export function filtersFromParams(params: URLSearchParams, books: ShelfBook[]): Filters {
 	const pick = (key: string, options: FilterOption[]) =>
 		(params.get(key) ?? '').split(',').filter((value) => options.some((option) => option.value === value));
 	const author = params.get('author') ?? '';
 	return {
 		tags: pick('tags', tagOptions(books)),
+		tagMatch: params.get('match') === 'all' ? 'all' : 'any',
 		genres: pick('genres', genreOptions(books)),
 		author: authorOptions(books).some((option) => option.value === author) ? author : '',
 	};
@@ -252,6 +264,7 @@ export function filtersFromParams(params: URLSearchParams, books: ShelfBook[]): 
 export function writeFilterParams(params: URLSearchParams, filters: Filters): void {
 	const set = (key: string, value: string) => (value ? params.set(key, value) : params.delete(key));
 	set('tags', filters.tags.join(','));
+	set('match', filters.tagMatch === 'all' ? 'all' : ''); // 'any' is the default, so it is left out
 	set('genres', filters.genres.join(','));
 	set('author', filters.author);
 }
