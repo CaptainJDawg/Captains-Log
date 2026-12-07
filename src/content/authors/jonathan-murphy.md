@@ -1,6 +1,8 @@
 ---
 name: 'Jonathan Murphy'
 bio: 'Jonathan is a software development and criminology student in Ireland, bound for Immersive Software Engineering at the University of Limerick.'
+# TODO: add a professional photo to src/assets/ and point to it, e.g.
+# photo: '../../assets/profile-photo.jpg'
 # TODO: replace with your public contact email.
 email: 'your.name@example.com'
 socialLinks:

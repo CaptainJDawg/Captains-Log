@@ -160,3 +160,31 @@ hr {
 	outline: 3px solid #bd8a35;
 	outline-offset: 2px;
 }
+
+/* Print: drop site chrome and decoration so pages save cleanly as PDF. */
+@media print {
+	header,
+	footer,
+	.skip-link,
+	.no-print {
+		display: none !important;
+	}
+	body {
+		background: #ffffff !important;
+		color: #000000;
+	}
+	main {
+		width: 100% !important;
+		padding: 0 !important;
+	}
+	.card {
+		box-shadow: none !important;
+		background: #ffffff !important;
+		break-inside: avoid;
+	}
+	h1,
+	h2,
+	h3 {
+		break-after: avoid;
+	}
+}

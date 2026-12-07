@@ -1,0 +1,114 @@
+---
+import { render } from 'astro:content';
+import ActivityList from '../components/ActivityList.astro';
+import Evidence from '../components/Evidence.astro';
+import GoalsAndResources from '../components/GoalsAndResources.astro';
+import TalkList from '../components/TalkList.astro';
+import Page from '../layouts/Page.astro';
+import { getPortfolioContent, getSection } from '../utils/portfolio';
+import { getProfile } from '../utils/profile';
+import { SECTION_ROUTES } from '../utils/sections';
+
+// Every graded section on one page, for "Save as PDF" (the Brightspace archive copy).
+const { name, email, linkedin } = await getProfile();
+const { talks, activities, goals, resources } = await getPortfolioContent();
+const siteUrl = new URL(import.meta.env.BASE_URL, Astro.site).href;
+
+const sections = await Promise.all(
+	[...SECTION_ROUTES.map((route) => route.id), 'declarations'].map(async (id) => {
+		const section = await getSection(id);
+		return { section, Content: (await render(section)).Content };
+	}),
+);
+---
+
+<Page title="Portfolio (printable)" description={`${name}'s full professional portfolio on one page.`}>
+	<div class="card intro">
+		<p><strong>{name}</strong></p>
+		<p>Website: <a href={siteUrl}>{siteUrl}</a></p>
+		<p>LinkedIn: <a href={linkedin}>{linkedin}</a></p>
+		<p>Email: <a href={`mailto:${email}`}>{email}</a></p>
+		<button class="no-print print-button" type="button" onclick="window.print()">Print / Save as PDF</button>
+	</div>
+
+	{
+		sections.map(({ section, Content }) => (
+			<section class="print-section" aria-labelledby={`print-${section.id}`}>
+				<h2 id={`print-${section.id}`}>
+					{section.data.order ? `${section.data.order}. ` : ''}
+					{section.data.title}
+				</h2>
+				<div class="card">
+					<Content />
+					{section.id === 'about-me' && (
+						<>
+							<h3>Key skills</h3>
+							<ul>
+								{section.data.skills.map((skill) => (
+									<li>{skill}</li>
+								))}
+							</ul>
+							<h3>Career interests</h3>
+							<ul>
+								{section.data.careerInterests.map((interest) => (
+									<li>{interest}</li>
+								))}
+							</ul>
+						</>
+					)}
+					<Evidence items={section.data.evidence} />
+				</div>
+				{section.id === 'learned-from-others' && <TalkList talks={talks} level={3} />}
+				{section.id === 'development' && <ActivityList activities={activities} level={3} />}
+				{section.id === 'next' && <GoalsAndResources goals={goals} resources={resources} level={3} />}
+			</section>
+		))
+	}
+</Page>
+
+<style>
+	.intro p {
+		margin: 0.2rem 0;
+	}
+	.print-button {
+		margin-top: 1rem;
+		padding: 0.6rem 1.1rem;
+		border: 1px solid #9d7432;
+		border-radius: 0.25rem;
+		background: linear-gradient(180deg, #87652f, #4b351d);
+		color: #f7dfaa;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.print-section {
+		margin-top: 3rem;
+	}
+	/* Clear hierarchy on one long page: section title > item title (h3) > subheading inside the prose. */
+	.print-section > h2 {
+		margin-bottom: 0;
+		padding-bottom: 0.4rem;
+		border-bottom: 2px solid #bd8a35;
+		font-size: 2rem;
+	}
+	.print-section :global(h3) {
+		margin: 0 0 0.5rem;
+		color: #3e241b;
+		font-size: 1.4rem;
+	}
+	.print-section :global(.card h2),
+	.print-section :global(.card h4) {
+		margin: 1.1rem 0 0.4rem;
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 1.1rem;
+	}
+	.print-section :global(.card h3:not(:first-child)) {
+		margin-top: 1.25rem;
+	}
+	@media print {
+		.print-section {
+			break-before: page;
+			margin-top: 0;
+		}
+	}
+</style>

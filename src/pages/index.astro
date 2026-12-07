@@ -13,7 +13,7 @@ import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
-const { name, email, linkedin, github } = await getProfile();
+const { name, email, linkedin, github, photo } = await getProfile();
 const aboutMe = await getSection('about-me');
 const { Content: Bio } = await render(aboutMe);
 const { skills, careerInterests } = aboutMe.data;
@@ -169,11 +169,17 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		<Header />
 		<main id="main">
 			<section class="hero" aria-labelledby="page-title">
-				<Image class="photo" src={placeholderPhoto} alt={`Placeholder profile image for ${name}`} />
+				<Image
+					class="photo"
+					src={photo ?? placeholderPhoto}
+					alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
+					widths={[200, 400]}
+					sizes="12rem"
+				/>
 				<div>
 					<p class="eyebrow">{name}</p>
 					<h1 id="page-title">About me</h1>
-					<Todo>Add a professional photo (replace the placeholder image).</Todo>
+					{!photo && <Todo>Add a professional photo: set <code>photo</code> in <code>src/content/authors/jonathan-murphy.md</code>.</Todo>}
 					<div class="bio"><Bio /></div>
 					<div class="actions">
 						<a class="button linkedin" href={linkedin} rel="me noopener">Connect on LinkedIn</a>

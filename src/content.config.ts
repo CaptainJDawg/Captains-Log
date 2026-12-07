@@ -24,23 +24,26 @@ const books = defineCollection({
 
 const authors = defineCollection({
 	loader: glob({ base: './src/content/authors', pattern: '**/*.md' }),
-	schema: z
-		.object({
-			name: z.string(),
-			bio: z.string(),
-			email: z.email(),
-			socialLinks: z.array(
-				z.object({
-					label: z.string(),
-					url: z.url(),
-				}),
-			),
-		})
-		// The brief requires a clearly visible LinkedIn link, so refuse to build without one.
-		.refine((author) => author.socialLinks.some((link) => link.label === 'LinkedIn'), {
-			message: 'The author needs a socialLinks entry labelled "LinkedIn" (the portfolio brief requires it).',
-			path: ['socialLinks'],
-		}),
+	schema: ({ image }) =>
+		z
+			.object({
+				name: z.string(),
+				bio: z.string(),
+				email: z.email(),
+				// Professional photo for the homepage, e.g. ../../assets/profile-photo.jpg
+				photo: image().optional(),
+				socialLinks: z.array(
+					z.object({
+						label: z.string(),
+						url: z.url(),
+					}),
+				),
+			})
+			// The brief requires a clearly visible LinkedIn link, so refuse to build without one.
+			.refine((author) => author.socialLinks.some((link) => link.label === 'LinkedIn'), {
+				message: 'The author needs a socialLinks entry labelled "LinkedIn" (the portfolio brief requires it).',
+				path: ['socialLinks'],
+			}),
 });
 
 // Evidence images (photos, certificates, screenshots). Alt text is required for accessibility.

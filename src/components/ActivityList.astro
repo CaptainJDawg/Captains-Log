@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Evidence from './Evidence.astro';
+import FormattedDate from './FormattedDate.astro';
+
+type Props = {
+	activities: CollectionEntry<'activities'>[];
+	// Heading level for each item: 2 on its own page, 3 on the print page.
+	level?: 2 | 3;
+};
+
+const Heading = `h${Astro.props.level ?? 2}` as 'h2' | 'h3';
+
+const steps = [
+	['situation', 'Situation'],
+	['learning', 'Learning'],
+	['application', 'Application'],
+	['nextStep', 'Next step'],
+] as const;
+---
+
+{
+	Astro.props.activities.map((activity) => (
+		<article class="card" aria-labelledby={`activity-${activity.id}`}>
+			<Heading id={`activity-${activity.id}`}>{activity.data.title}</Heading>
+			{activity.data.date && (
+				<p class="meta">
+					<FormattedDate date={activity.data.date} />
+				</p>
+			)}
+			<dl class="steps">
+				{steps.map(([key, label]) => (
+					<>
+						<dt>{label}</dt>
+						<dd>{activity.data[key]}</dd>
+					</>
+				))}
+			</dl>
+			<Evidence items={activity.data.evidence} />
+		</article>
+	))
+}
+
+<style>
+	.steps dt {
+		margin-top: 0.9rem;
+		color: #28533d;
+		font-family: var(--font-atkinson);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+	.steps dd {
+		margin: 0.2rem 0 0;
+		line-height: 1.65;
+	}
+</style>
