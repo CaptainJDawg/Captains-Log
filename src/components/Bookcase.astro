@@ -461,7 +461,8 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 		const readFilters = (): Filters => {
 			const pressed = (name: string) =>
 				chips.filter((chip) => chip.dataset.filter === name && chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.dataset.value!);
-			return { tags: pressed('tags'), genres: pressed('genres'), author: authorSelect.value };
+			const tagMatch = controls.querySelector<HTMLInputElement>('input[name="match"]:checked')?.value === 'all' ? 'all' : 'any';
+			return { tags: pressed('tags'), tagMatch, genres: pressed('genres'), author: authorSelect.value };
 		};
 
 		const showFilters = (filters: Filters) => {
@@ -470,6 +471,9 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 				chip.setAttribute('aria-pressed', String(chosen.includes(chip.dataset.value!)));
 			}
 			authorSelect.value = filters.author;
+			for (const radio of controls.querySelectorAll<HTMLInputElement>('input[name="match"]')) {
+				radio.checked = radio.value === filters.tagMatch;
+			}
 			// A shared link may pick a tag hidden under "More tags": open it so the choice is visible.
 			for (const details of controls.querySelectorAll('details')) {
 				if (details.querySelector('[aria-pressed="true"]')) details.open = true;

@@ -1,5 +1,5 @@
 ---
-import { authorOptions, genreOptions, type ShelfBook, tagOptions } from '../utils/shelving';
+import { authorOptions, genreOptions, type ShelfBook, TAG_MATCHES, tagOptions } from '../utils/shelving';
 import Chip from './FilterChip.astro';
 
 type Props = { books: ShelfBook[] };
@@ -22,6 +22,21 @@ const chipGroups = [
 			return (
 				<fieldset>
 					<legend>{legend}</legend>
+					{name === 'tags' && (
+						// Radio buttons: arrow keys move between them and screen readers say "1 of 2".
+						<div class="match" role="radiogroup" aria-labelledby="match-label">
+							<span id="match-label">Match</span>
+							<span class="segments">
+								{TAG_MATCHES.map((value) => (
+									<label>
+										<input type="radio" name="match" value={value} checked={value === 'any'} />
+										<span>{value === 'any' ? 'Any' : 'All'}<span class="sr-only"> {value === 'any' ? '(or)' : '(and)'}</span></span>
+									</label>
+								))}
+							</span>
+							<span>of the chosen tags</span>
+						</div>
+					)}
 					<div class="chips">{shown.map((option) => <Chip name={name} option={option} />)}</div>
 					{more.length > 0 && (
 						<details class="more">
@@ -70,6 +85,50 @@ const chipGroups = [
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
+	}
+	.match {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.5rem;
+		margin-bottom: 0.6rem;
+		color: var(--ink-muted);
+		font-size: 0.88rem;
+	}
+	.segments {
+		display: inline-flex;
+		border: 1px solid var(--accent);
+		border-radius: 999px;
+		overflow: hidden;
+	}
+	.segments label {
+		position: relative;
+		cursor: pointer;
+	}
+	/* The real radio stays in the page for keyboards and screen readers, but invisible. */
+	.segments input {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.segments label > span {
+		display: block;
+		padding: 0.2rem 0.85rem;
+		color: var(--accent);
+		font-weight: 700;
+	}
+	.segments label + label > span {
+		border-left: 1px solid var(--accent);
+	}
+	.segments input:checked + span {
+		background: var(--accent);
+		color: #ffffff;
+	}
+	.segments input:focus-visible + span {
+		outline: 3px solid var(--gold);
+		outline-offset: -3px;
 	}
 	.more {
 		margin-top: 0.5rem;
