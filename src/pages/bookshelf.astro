@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Bookcase from '../components/Bookcase.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getBookCover } from '../utils/googleBooks';
+import { summariseLog } from '../utils/logStats';
+
+const reviews = (await getCollection('books')).sort(
+	(first, second) => first.data.reviewDate.getTime() - second.data.reviewDate.getTime(),
+);
+const books = await Promise.all(
+	reviews.map(async (book) => ({
+		...book,
+		coverUrl: await getBookCover(book.data),
+	})),
+);
+const genres = ['Fiction', 'Non-Fiction', 'Fantasy'] as const;
+const logStats = summariseLog(reviews.map((book) => book.data.readScore));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Bookshelf | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<style>
+			main {
+				width: min(100% - 2rem, 1180px);
+				box-sizing: border-box;
+				margin: 0 auto;
+				padding: clamp(3.5rem, 8vw, 7rem) 0 clamp(5rem, 10vw, 9rem);
+			}
+			:global(body) {
+				background:
+					radial-gradient(circle at 50% 0, rgba(255, 248, 232, 0.7), transparent 40rem),
+					#e8d4b8;
+			}
+			.intro {
+				max-width: 620px;
+				margin: 0 auto 3.5rem;
+				text-align: center;
+			}
+			.eyebrow {
+				margin: 0 0 0.75rem;
+				color: #28533d;
+				font-size: 0.78rem;
+				font-weight: 700;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+			}
+			.intro h1 {
+				margin-bottom: 1rem;
+				color: #3e241b;
+				font-family: Cinzel, 'Trajan Pro', Georgia, 'Times New Roman', serif;
+				font-size: clamp(2.5rem, 7vw, 4.8rem);
+				font-variant: small-caps;
+				letter-spacing: -0.045em;
+			}
+			.log-stats {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.4rem 0.9rem;
+				margin: 1.25rem 0 0;
+				padding: 0;
+				color: #70452c;
+				font-size: 0.95rem;
+				font-weight: 700;
+				list-style: none;
+			}
+			.log-stats li + li::before {
+				margin-right: 0.9rem;
+				color: #bd8a35;
+				content: '·';
+			}
+			.intro p {
+				margin: 0;
+				color: #73584c;
+				font-size: clamp(1rem, 2vw, 1.15rem);
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main id="main">
+			<section class="intro" aria-labelledby="page-title">
+				<p class="eyebrow">A well-kept captain's log</p>
+				<h1 id="page-title">The bookshelf</h1>
+				<p>Pick a book off the shelf to read its review.</p>
+				<ul class="log-stats" aria-label="Log statistics">
+					{logStats.map((stat) => <li>{stat}</li>)}
+				</ul>
+			</section>
+			<Bookcase books={books} genres={genres} />
+		</main>
+		<Footer />
+	</body>
+</html>

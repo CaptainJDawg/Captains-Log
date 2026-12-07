@@ -7,7 +7,7 @@ describe('withBase', () => {
 	});
 
 	it('handles a base with a trailing slash', () => {
-		expect(withBase('/blog', '/Captains-Log/')).toBe('/Captains-Log/blog');
+		expect(withBase('/bookshelf', '/Captains-Log/')).toBe('/Captains-Log/bookshelf');
 	});
 
 	it('maps the homepage to the base root', () => {
