@@ -1,12 +1,18 @@
 ---
+import ContributionGraph from '../../components/ContributionGraph.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import { GITHUB_USERNAME } from '../../consts';
 import Page from '../../layouts/Page.astro';
+import { getContributions } from '../../utils/githubContributions';
 import { getProjects } from '../../utils/portfolio';
 
 const projects = await getProjects();
+// null when GitHub can't be reached: the graph is left out and the rest of the page still builds.
+const contributions = await getContributions(GITHUB_USERNAME);
 ---
 
 <Page title="Projects" eyebrow="Project showcase" description="Projects I have built.">
+	{contributions && <ContributionGraph data={contributions} />}
 	<div class="grid">
 		{projects.map((project) => <ProjectCard project={project} />)}
 	</div>

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild every morning so the GitHub contribution graph on the Projects page stays current.
+  schedule:
+    - cron: '17 5 * * *'
 
 permissions:
   contents: read
@@ -39,6 +42,8 @@ jobs:
         env:
           # Optional: covers otherwise come from src/data/book-cover-cache.json
           GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
+          # Built in to every workflow run; lifts GitHub's API limit from 60 to 1,000 requests an hour
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
