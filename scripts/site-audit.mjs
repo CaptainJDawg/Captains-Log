@@ -58,8 +58,19 @@ try {
 		}
 	}
 
+	// A made-up address should get the custom 404 page, with a 404 status, and pass the same checks.
+	const missing = new URL(`${base}no-such-page`, origin).href;
+	const missingResponse = await page.goto(missing, { waitUntil: 'networkidle' });
+	if (missingResponse?.status() !== 404 || !(await page.title()).startsWith('Off the charts')) {
+		failures.push(`custom 404 page not served for ${missing.replace(origin, '')} (status ${missingResponse?.status()})`);
+	} else {
+		const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+		for (const violation of violations) failures.push(`axe ${violation.impact}: ${violation.id} on the 404 page. ${violation.help}`);
+		console.log(`${violations.length ? '✗' : '✓'} 404 page`);
+	}
+
 	// Screenshots of the main pages for a visual check.
-	const pages = ['', 'learn-more', 'portfolio', 'projects', 'bookshelf', 'portfolio-print'];
+	const pages = ['', 'learn-more', 'portfolio', 'projects', 'bookshelf', 'portfolio-print', '404'];
 	for (const [width, label] of [[1280, 'desktop'], [390, 'mobile']]) {
 		const shot = await browser.newPage({ viewport: { width, height: 900 } });
 		for (const name of pages) {
