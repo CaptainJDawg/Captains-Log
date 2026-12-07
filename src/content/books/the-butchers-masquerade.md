@@ -2,6 +2,7 @@
 title: The Butcher's Masquerade
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9780593955994'
 rating: 4
 readScore: Must Read

@@ -2,6 +2,7 @@
 title: Why Nations Fail
 author: Acemoglu & Robinson
 genre: Non-Fiction
+tags: ['Economics', 'Politics', 'History']
 isbn: '9780307719225'
 cover: ../../assets/why-nations-fail.jpg
 rating: 5

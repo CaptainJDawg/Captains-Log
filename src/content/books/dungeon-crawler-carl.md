@@ -2,6 +2,7 @@
 title: Dungeon Crawler Carl
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9780593820254'
 rating: 4
 readScore: Must Read

@@ -2,6 +2,7 @@
 title: The Eye of the Bedlam Bride
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9780593956014'
 rating: 4
 readScore: Must Read

@@ -4,6 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { slugify } from '../utils/shelving';
 import { withBase } from '../utils/url';
 
 type Review = CollectionEntry<'books'>['data'];
@@ -11,6 +12,8 @@ type Review = CollectionEntry<'books'>['data'];
 const {
 	title,
 	author,
+	genre,
+	tags = [],
 	cover,
 	rating,
 	readScore,
@@ -116,6 +119,29 @@ const coverUrl = cover?.src ?? googleCover;
 				color: #5b4030;
 				font-size: 1.05rem;
 				font-style: italic;
+			}
+			.review-page .book-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				margin: -1rem 0 1.5rem;
+				padding: 0;
+				list-style: none;
+				font-family: var(--font-body);
+			}
+			.review-page .book-tags a {
+				display: inline-block;
+				padding: 0.2rem 0.7rem;
+				border-radius: 999px;
+				background: var(--tag-bg);
+				color: var(--tag-text);
+				font-size: 0.85rem;
+				font-weight: 700;
+				text-decoration: none;
+			}
+			.review-page .book-tags a:hover {
+				background: #e8d3a8;
+				text-decoration: underline;
 			}
 			.review-page .scores {
 				display: grid;
@@ -252,6 +278,10 @@ const coverUrl = cover?.src ?? googleCover;
 						<h1>{title}</h1>
 						<p class="author">by {author}</p>
 						<p class="review-date">Reviewed on <FormattedDate date={reviewDate} /></p>
+						<ul class="book-tags" aria-label="Genre and tags: links to similar books on the bookshelf">
+							<li><a href={withBase(`/bookshelf/?genres=${slugify(genre)}#shelves`)}>{genre}</a></li>
+							{tags.map((tag) => <li><a href={withBase(`/bookshelf/?tags=${slugify(tag)}#shelves`)}>{tag}</a></li>)}
+						</ul>
 						<div class="scores" aria-label="Book scores">
 							<div class="score">
 								<span class="score-label">Rating</span>

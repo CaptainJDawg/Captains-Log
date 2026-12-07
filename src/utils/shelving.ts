@@ -5,8 +5,37 @@
 export const GENRES = ['Fiction', 'Non-Fiction', 'Fantasy'] as const;
 export const READ_SCORES = ['Must Read', 'Worth Reading', 'If you have time', 'Skip'] as const; // best first
 
+// Every tag a book may use. A tag here with no books yet still gets a filter chip, ready for
+// future reviews. Add new tags to this list first: a misspelt tag in a book file fails the build.
+// ("Fantasy" is a genre, so it is filtered by genre rather than repeated as a tag.)
+export const TAGS = [
+	'Comedy',
+	'Crime',
+	'Dystopian',
+	'Historical Fiction',
+	'Horror',
+	'LitRPG',
+	'Mystery',
+	'Romance',
+	'Science Fiction',
+	'Thriller',
+	'Young Adult',
+	'Biography',
+	'Economics',
+	'Finance',
+	'History',
+	'Philosophy',
+	'Politics',
+	'Psychology',
+	'Science',
+	'Self-Help',
+	'Technology',
+	'True Crime',
+] as const;
+
 export type Genre = (typeof GENRES)[number];
 export type ReadScore = (typeof READ_SCORES)[number];
+export type Tag = (typeof TAGS)[number];
 
 // The fields the bookcase needs, as plain data the browser can read from JSON.
 export type ShelfBook = {
@@ -17,6 +46,7 @@ export type ShelfBook = {
 	rating: number;
 	readScore: ReadScore;
 	reviewDate: string; // YYYY-MM-DD
+	tags: Tag[];
 };
 
 export const GROUP_OPTIONS = [
@@ -47,6 +77,7 @@ export type Shelf = {
 };
 
 export const EMPTY_SHELF_MESSAGE = 'A new shelf waiting to be filled';
+export const NO_MATCHES_MESSAGE = 'No books on the shelf match these filters yet';
 
 const MONTHS = [
 	'January',
@@ -124,10 +155,13 @@ const GROUPINGS: Record<GroupBy, Grouping> = {
 	},
 };
 
-/** Groups books onto shelves and orders each shelf. */
-export function arrangeShelves(books: ShelfBook[], groupBy: GroupBy, sortBy: SortBy): Shelf[] {
+/**
+ * Groups books onto shelves and orders each shelf.
+ * keepEmpty: show the always-present genre shelves even with no books (off while filtering).
+ */
+export function arrangeShelves(books: ShelfBook[], groupBy: GroupBy, sortBy: SortBy, keepEmpty = true): Shelf[] {
 	const grouping = GROUPINGS[groupBy];
-	const shelves = new Map<string, ShelfBook[]>((grouping.fixedKeys ?? []).map((key) => [key, []]));
+	const shelves = new Map<string, ShelfBook[]>((keepEmpty ? (grouping.fixedKeys ?? []) : []).map((key) => [key, []]));
 	for (const book of books) {
 		const key = grouping.key(book);
 		shelves.set(key, [...(shelves.get(key) ?? []), book]);
@@ -145,4 +179,79 @@ export function isGroupBy(value: unknown): value is GroupBy {
 
 export function isSortBy(value: unknown): value is SortBy {
 	return SORT_OPTIONS.some((option) => option.value === value);
+}
+
+// ----- Filtering -----
+
+/** 'Science Fiction' -> 'science-fiction', 'Acemoglu & Robinson' -> 'acemoglu-robinson'. Used in the address bar. */
+export function slugify(text: string): string {
+	return text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+}
+
+/** Chosen filters, as slugs. An empty list (or empty author) means "no filter". */
+export type Filters = {
+	tags: string[];
+	genres: string[];
+	author: string;
+};
+
+export const NO_FILTERS: Filters = { tags: [], genres: [], author: '' };
+
+export function isFiltered(filters: Filters): boolean {
+	return filters.tags.length > 0 || filters.genres.length > 0 || filters.author !== '';
+}
+
+/**
+ * A book shows if it passes every kind of filter in use.
+ * Within tags (and within genres), any chosen one is enough: Comedy + History shows both kinds.
+ */
+export function matchesFilters(book: ShelfBook, filters: Filters): boolean {
+	const tagOk = filters.tags.length === 0 || book.tags.some((tag) => filters.tags.includes(slugify(tag)));
+	const genreOk = filters.genres.length === 0 || filters.genres.includes(slugify(book.genre));
+	const authorOk = filters.author === '' || slugify(book.author) === filters.author;
+	return tagOk && genreOk && authorOk;
+}
+
+export function filterBooks(books: ShelfBook[], filters: Filters): ShelfBook[] {
+	return books.filter((book) => matchesFilters(book, filters));
+}
+
+export type FilterOption = { value: string; label: string; count: number };
+
+/** Every allowed tag with its book count: tags in use first, then the rest, each A–Z. */
+export function tagOptions(books: ShelfBook[]): FilterOption[] {
+	return TAGS.map((tag) => ({ value: slugify(tag), label: tag, count: books.filter((book) => book.tags.includes(tag)).length }))
+		.sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.label.localeCompare(b.label, 'en'));
+}
+
+export function genreOptions(books: ShelfBook[]): FilterOption[] {
+	return GENRES.map((genre) => ({ value: slugify(genre), label: genre, count: books.filter((book) => book.genre === genre).length }));
+}
+
+export function authorOptions(books: ShelfBook[]): FilterOption[] {
+	const authors = [...new Set(books.map((book) => book.author))].sort((a, b) => a.localeCompare(b, 'en'));
+	return authors.map((author) => ({ value: slugify(author), label: author, count: books.filter((book) => book.author === author).length }));
+}
+
+/** Reads filters from the address (?tags=comedy,history&genres=fiction&author=ray-dalio), dropping unknown values. */
+export function filtersFromParams(params: URLSearchParams, books: ShelfBook[]): Filters {
+	const pick = (key: string, options: FilterOption[]) =>
+		(params.get(key) ?? '').split(',').filter((value) => options.some((option) => option.value === value));
+	const author = params.get('author') ?? '';
+	return {
+		tags: pick('tags', tagOptions(books)),
+		genres: pick('genres', genreOptions(books)),
+		author: authorOptions(books).some((option) => option.value === author) ? author : '',
+	};
+}
+
+/** Writes filters into the address, leaving out any that are not in use. */
+export function writeFilterParams(params: URLSearchParams, filters: Filters): void {
+	const set = (key: string, value: string) => (value ? params.set(key, value) : params.delete(key));
+	set('tags', filters.tags.join(','));
+	set('genres', filters.genres.join(','));
+	set('author', filters.author);
 }

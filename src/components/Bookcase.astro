@@ -19,7 +19,7 @@ const { books, shelfBooks, shelves } = Astro.props;
 const bookById = new Map(books.map((book) => [book.id, book]));
 ---
 
-<ShelfControls />
+<ShelfControls books={shelfBooks} />
 
 <section id="shelves" class="bookcase" aria-label="The bookcase">
 	<div class="shelves" aria-label="Bookcase shelves">
@@ -383,12 +383,19 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 		arrangeShelves,
 		DEFAULT_GROUP,
 		DEFAULT_SORT,
+		filterBooks,
+		type Filters,
+		filtersFromParams,
 		GROUP_OPTIONS,
+		isFiltered,
 		isGroupBy,
 		isSortBy,
 		type GroupBy,
+		NO_FILTERS,
+		NO_MATCHES_MESSAGE,
 		type ShelfBook,
 		type SortBy,
+		writeFilterParams,
 	} from '../utils/shelving';
 
 	const fitSpineText = () => {
@@ -414,48 +421,100 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 		});
 	});
 
-	// ----- Rearranging the shelves -----
+	// ----- Rearranging and filtering the shelves -----
 
 	const shelvesEl = document.querySelector<HTMLElement>('.shelves');
 	const controls = document.querySelector<HTMLFormElement>('#shelf-controls');
 	const groupSelect = document.querySelector<HTMLSelectElement>('#shelf-group');
 	const sortSelect = document.querySelector<HTMLSelectElement>('#shelf-sort');
+	const authorSelect = document.querySelector<HTMLSelectElement>('#shelf-author');
+	const countEl = document.querySelector<HTMLElement>('#filter-count');
+	const clearButton = document.querySelector<HTMLButtonElement>('#filter-clear');
 	const status = document.querySelector<HTMLElement>('#shelf-status');
 	const shelfTemplate = document.querySelector<HTMLTemplateElement>('#shelf-template');
 	const emptyTemplate = document.querySelector<HTMLTemplateElement>('#empty-shelf-template');
 	const dataEl = document.querySelector('#shelf-data');
 
-	if (shelvesEl && controls && groupSelect && sortSelect && status && shelfTemplate && emptyTemplate && dataEl) {
+	if (
+		shelvesEl && controls && groupSelect && sortSelect && authorSelect && countEl && clearButton && status &&
+		shelfTemplate && emptyTemplate && dataEl
+	) {
 		const books: ShelfBook[] = JSON.parse(dataEl.textContent ?? '[]');
+		const chips = [...controls.querySelectorAll<HTMLButtonElement>('.chip')];
 		// Every book link, by id. The same elements are moved between shelves, never copied.
 		const cards = new Map(
 			[...shelvesEl.querySelectorAll<HTMLAnchorElement>('.book-card')].map((card) => [card.dataset.bookId!, card]),
 		);
 
-		const render = (groupBy: GroupBy, sortBy: SortBy) => {
-			const shelves = arrangeShelves(books, groupBy, sortBy).map((shelf) => {
-				const template = shelf.bookIds.length ? shelfTemplate : emptyTemplate;
-				const shelfEl = (template.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
-				shelfEl.querySelector('.genre-sign')!.textContent = shelf.label;
-				const booksEl = shelfEl.querySelector<HTMLElement>('.shelf-books');
-				if (booksEl) {
-					booksEl.setAttribute('aria-label', `${shelf.label} books`);
-					booksEl.append(...shelf.bookIds.map((id) => cards.get(id)!));
-				}
-				return shelfEl;
-			});
-			shelvesEl.replaceChildren(...shelves);
-			fitSpineText();
+		const cloneShelf = (template: HTMLTemplateElement, label: string) => {
+			const shelfEl = (template.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+			shelfEl.querySelector('.genre-sign')!.textContent = label;
+			return shelfEl;
 		};
 
-		// Keep the choice in the address so the view can be shared or bookmarked.
-		const updateUrl = (groupBy: GroupBy, sortBy: SortBy) => {
+		// The controls themselves hold the state: which options are selected and which chips are pressed.
+		const readFilters = (): Filters => {
+			const pressed = (name: string) =>
+				chips.filter((chip) => chip.dataset.filter === name && chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.dataset.value!);
+			return { tags: pressed('tags'), genres: pressed('genres'), author: authorSelect.value };
+		};
+
+		const showFilters = (filters: Filters) => {
+			for (const chip of chips) {
+				const chosen = chip.dataset.filter === 'tags' ? filters.tags : filters.genres;
+				chip.setAttribute('aria-pressed', String(chosen.includes(chip.dataset.value!)));
+			}
+			authorSelect.value = filters.author;
+			// A shared link may pick a tag hidden under "More tags": open it so the choice is visible.
+			for (const details of controls.querySelectorAll('details')) {
+				if (details.querySelector('[aria-pressed="true"]')) details.open = true;
+			}
+		};
+
+		const render = () => {
+			const groupBy = groupSelect.value as GroupBy;
+			const filters = readFilters();
+			const filtered = isFiltered(filters);
+			const shown = filterBooks(books, filters);
+			const shelves = arrangeShelves(shown, groupBy, sortSelect.value as SortBy, !filtered).map((shelf) => {
+				if (!shelf.bookIds.length) return cloneShelf(emptyTemplate, shelf.label);
+				const shelfEl = cloneShelf(shelfTemplate, shelf.label);
+				const booksEl = shelfEl.querySelector<HTMLElement>('.shelf-books')!;
+				booksEl.setAttribute('aria-label', `${shelf.label} books`);
+				booksEl.append(...shelf.bookIds.map((id) => cards.get(id)!));
+				return shelfEl;
+			});
+			if (!shelves.length) {
+				const noMatches = cloneShelf(emptyTemplate, 'No matches');
+				noMatches.querySelector('.empty-message')!.textContent = NO_MATCHES_MESSAGE;
+				shelves.push(noMatches);
+			}
+			shelvesEl.replaceChildren(...shelves);
+			fitSpineText();
+
+			countEl.textContent = filtered ? `Showing ${shown.length} of ${books.length} books` : `Showing all ${books.length} books`;
+			clearButton.disabled = !filtered;
+		};
+
+		// Keep the choices in the address so the view can be shared or bookmarked.
+		const updateUrl = () => {
 			const url = new URL(window.location.href);
-			if (groupBy === DEFAULT_GROUP) url.searchParams.delete('shelves');
-			else url.searchParams.set('shelves', groupBy);
-			if (sortBy === DEFAULT_SORT) url.searchParams.delete('sort');
-			else url.searchParams.set('sort', sortBy);
+			const setOrDrop = (key: string, value: string, fallback: string) =>
+				value === fallback ? url.searchParams.delete(key) : url.searchParams.set(key, value);
+			setOrDrop('shelves', groupSelect.value, DEFAULT_GROUP);
+			setOrDrop('sort', sortSelect.value, DEFAULT_SORT);
+			writeFilterParams(url.searchParams, readFilters());
+			// Commas are safe in an address; showing them keeps shared links readable (?tags=comedy,history).
+			url.search = url.searchParams.toString().replace(/%2C/g, ',');
 			window.history.replaceState(null, '', url);
+		};
+
+		const update = () => {
+			render();
+			updateUrl();
+			const groupLabel = GROUP_OPTIONS.find((option) => option.value === groupSelect.value)?.label.toLowerCase();
+			const sortLabel = sortSelect.selectedOptions[0]?.textContent?.toLowerCase();
+			status.textContent = `${countEl.textContent}. Shelves arranged by ${groupLabel}, books sorted by ${sortLabel}.`;
 		};
 
 		const params = new URLSearchParams(window.location.search);
@@ -463,18 +522,22 @@ const bookById = new Map(books.map((book) => [book.id, book]));
 		const initialSort = params.get('sort');
 		groupSelect.value = isGroupBy(initialGroup) ? initialGroup : DEFAULT_GROUP;
 		sortSelect.value = isSortBy(initialSort) ? initialSort : DEFAULT_SORT;
-		if (groupSelect.value !== DEFAULT_GROUP || sortSelect.value !== DEFAULT_SORT) {
-			render(groupSelect.value as GroupBy, sortSelect.value as SortBy);
-		}
+		showFilters(filtersFromParams(params, books));
+		render();
+		updateUrl(); // tidies away any unknown values from a shared link
 
-		controls.addEventListener('change', () => {
-			const groupBy = groupSelect.value as GroupBy;
-			const sortBy = sortSelect.value as SortBy;
-			render(groupBy, sortBy);
-			updateUrl(groupBy, sortBy);
-			const groupLabel = GROUP_OPTIONS.find((option) => option.value === groupBy)?.label.toLowerCase();
-			const sortLabel = sortSelect.selectedOptions[0]?.textContent?.toLowerCase();
-			status.textContent = `Shelves arranged by ${groupLabel}, books sorted by ${sortLabel}.`;
+		controls.addEventListener('change', update);
+		for (const chip of chips) {
+			chip.addEventListener('click', () => {
+				chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+				update();
+			});
+		}
+		clearButton.addEventListener('click', () => {
+			showFilters(NO_FILTERS);
+			update();
+			// The button just became disabled, so move focus somewhere sensible.
+			chips[0]?.focus();
 		});
 		controls.addEventListener('submit', (event) => event.preventDefault());
 

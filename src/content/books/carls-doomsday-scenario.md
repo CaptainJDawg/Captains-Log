@@ -2,6 +2,7 @@
 title: Carl's Doomsday Scenario
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9780593820278'
 rating: 3
 readScore: Worth Reading

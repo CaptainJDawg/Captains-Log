@@ -2,6 +2,7 @@
 title: How Countries Go Broke
 author: Ray Dalio
 genre: Non-Fiction
+tags: ['Economics', 'Finance', 'History']
 isbn: '9781501124068'
 rating: 4
 readScore: Must Read
