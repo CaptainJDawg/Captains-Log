@@ -13,7 +13,7 @@ import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
-const { name, email, linkedin, github, photo } = await getProfile();
+const { name, headline, email, linkedin, github, photo } = await getProfile();
 const aboutMe = await getSection('about-me');
 const { Content: Bio } = await render(aboutMe);
 const { skills, careerInterests } = aboutMe.data;
@@ -26,144 +26,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`About me | ${name}`} description={`${name}: about me, skills and contact details.`} />
-		<style>
-			:global(body) {
-				background:
-					radial-gradient(circle at 50% 0, rgba(255, 248, 232, 0.7), transparent 40rem),
-					#e8d4b8;
-			}
-			main {
-				width: min(100% - 2rem, 900px);
-				box-sizing: border-box;
-				margin: 0 auto;
-				padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(4rem, 9vw, 7rem);
-				color: #3c2a20;
-				font-family: Georgia, 'Times New Roman', serif;
-			}
-			.hero {
-				display: grid;
-				grid-template-columns: auto 1fr;
-				align-items: center;
-				gap: clamp(1.5rem, 4vw, 3rem);
-			}
-			.photo {
-				width: clamp(8.5rem, 28vw, 12rem);
-				height: auto;
-				border: 4px solid #bd8a35;
-				border-radius: 50%;
-				background: #f6ead2;
-			}
-			.eyebrow {
-				margin: 0 0 0.4rem;
-				color: #28533d;
-				font-family: var(--font-atkinson);
-				font-size: 0.78rem;
-				font-weight: 700;
-				letter-spacing: 0.18em;
-				text-transform: uppercase;
-			}
-			h1 {
-				margin: 0 0 1rem;
-				color: #3e241b;
-				font-family: Cinzel, 'Trajan Pro', Georgia, serif;
-				font-size: clamp(2.2rem, 6vw, 3.6rem);
-				font-variant: small-caps;
-				line-height: 1.1;
-			}
-			.actions {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.6rem;
-				margin-top: 1.25rem;
-			}
-			.button {
-				display: inline-block;
-				padding: 0.6rem 1.1rem;
-				border: 1px solid #9d7432;
-				border-radius: 0.25rem;
-				background: linear-gradient(180deg, #87652f, #4b351d);
-				color: #f7dfaa;
-				font-weight: 700;
-				text-decoration: none;
-				text-shadow: 0 1px #38220f;
-			}
-			.button.linkedin {
-				border-color: #6fa3d8;
-				background: linear-gradient(180deg, #2f6aa8, #17406b);
-				color: #ffffff;
-				text-shadow: 0 1px #0d2740;
-			}
-			.button:hover,
-			.button:focus-visible {
-				filter: brightness(1.15);
-			}
-			section.panel {
-				margin-top: 2.5rem;
-				padding: clamp(1.25rem, 3vw, 2rem);
-				border: 1px solid #d8bf94;
-				border-radius: 0.4rem;
-				background: rgba(255, 250, 238, 0.85);
-				box-shadow: 0 0.4rem 1.2rem rgba(62, 36, 27, 0.08);
-			}
-			h2 {
-				margin: 0 0 0.75rem;
-				color: #3e241b;
-				font-family: Cinzel, 'Trajan Pro', Georgia, serif;
-				font-size: clamp(1.3rem, 3vw, 1.7rem);
-			}
-			.columns {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-				gap: 0 2rem;
-			}
-			.bio :global(p) {
-				line-height: 1.65;
-			}
-			.tags {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.4rem;
-				margin: 0;
-				padding: 0;
-				list-style: none;
-			}
-			.tags li {
-				padding: 0.2rem 0.65rem;
-				border-radius: 1rem;
-				background: #ead3a0;
-				color: #4b351d;
-			}
-			.projects {
-				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-				gap: 1rem;
-			}
-			.contact {
-				margin: 0;
-				padding: 0;
-				list-style: none;
-			}
-			.contact li + li {
-				margin-top: 0.4rem;
-			}
-			.contact a,
-			.bookshelf-link {
-				color: #70452c;
-				font-weight: 700;
-				text-underline-offset: 0.2em;
-			}
-			@media (max-width: 600px) {
-				.hero {
-					grid-template-columns: 1fr;
-					justify-items: center;
-					text-align: center;
-				}
-				.actions {
-					justify-content: center;
-				}
-			}
-		</style>
+		<BaseHead title={`${name} | ${headline}`} description={`${name}, ${headline}: about me, skills, projects and contact details.`} />
 	</head>
 	<body>
 		<Header />
@@ -173,63 +36,175 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 					class="photo"
 					src={photo ?? placeholderPhoto}
 					alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
-					widths={[200, 400]}
-					sizes="12rem"
+					widths={[220, 440]}
+					sizes="13rem"
 				/>
-				<div>
-					<p class="eyebrow">{name}</p>
-					<h1 id="page-title">About me</h1>
-					{!photo && <Todo>Add a professional photo: set <code>photo</code> in <code>src/content/authors/jonathan-murphy.md</code>.</Todo>}
-					<div class="bio"><Bio /></div>
+				<div class="intro">
+					<h1 id="page-title">{name}</h1>
+					<p class="headline">{headline}</p>
 					<div class="actions">
 						<a class="button linkedin" href={linkedin} rel="me noopener">Connect on LinkedIn</a>
 						{hasCv && (
-							<a class="button" href={withBase('/cv.pdf')} download>
-								Download my CV
+							<a class="button secondary" href={withBase('/cv.pdf')} download>
+								Download CV
 							</a>
 						)}
+						<a class="button secondary" href={withBase('/portfolio')}>View portfolio</a>
 					</div>
+					{!photo && <Todo>Add a professional photo: set <code>photo</code> in <code>src/content/authors/jonathan-murphy.md</code>.</Todo>}
 					{!hasCv && <Todo>Add your CV as <code>public/cv.pdf</code> and a download button will appear.</Todo>}
 				</div>
 			</section>
 
+			<section class="card" aria-labelledby="about-heading">
+				<p class="eyebrow">Section 1</p>
+				<h2 id="about-heading">About me</h2>
+				<div class="bio"><Bio /></div>
+			</section>
+
 			<div class="columns">
-				<section class="panel" aria-labelledby="skills-heading">
+				<section class="card" aria-labelledby="skills-heading">
 					<h2 id="skills-heading">Key skills</h2>
 					<ul class="tags">{skills.map((skill) => <li>{skill}</li>)}</ul>
 				</section>
-				<section class="panel" aria-labelledby="interests-heading">
+				<section class="card" aria-labelledby="interests-heading">
 					<h2 id="interests-heading">Career interests</h2>
-					<ul>{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
+					<ul class="interests">{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
 				</section>
 			</div>
 
-			<section class="panel" aria-labelledby="projects-heading">
-				<h2 id="projects-heading">Featured projects</h2>
+			<section class="block" aria-labelledby="projects-heading">
+				<div class="block-heading">
+					<h2 id="projects-heading">Featured projects</h2>
+					<a href={withBase('/projects')}>All projects →</a>
+				</div>
 				{featured.length > 0 ? (
 					<div class="projects">{featured.map((project) => <ProjectCard project={project} />)}</div>
 				) : (
 					<Todo>Mark 2–3 projects with <code>featured: true</code> to show them here.</Todo>
 				)}
-				<p><a class="bookshelf-link" href={withBase('/projects')}>See all projects →</a></p>
 			</section>
 
-			<section class="panel" aria-labelledby="contact-heading">
-				<h2 id="contact-heading">Contact</h2>
-				<ul class="contact">
-					<li>Email: <a href={`mailto:${email}`}>{email}</a></li>
-					<li>LinkedIn: <a href={linkedin} rel="me noopener">{linkedin.replace(/^https?:\/\/(www\.)?/, '')}</a></li>
-					{github && <li>GitHub: <a href={github} rel="me noopener">{github.replace(/^https?:\/\//, '')}</a></li>}
-				</ul>
-			</section>
-
-			<section class="panel" aria-labelledby="bookshelf-heading">
-				<h2 id="bookshelf-heading">Off duty</h2>
-				<p>
-					<a class="bookshelf-link" href={withBase('/bookshelf')}>Browse my bookshelf and book reviews →</a>
-				</p>
-			</section>
+			<div class="columns">
+				<section class="card" aria-labelledby="contact-heading">
+					<h2 id="contact-heading">Contact</h2>
+					<dl class="contact">
+						<dt>Email</dt>
+						<dd><a href={`mailto:${email}`}>{email}</a></dd>
+						<dt>LinkedIn</dt>
+						<dd><a href={linkedin} rel="me noopener">{linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd>
+						{github && (
+							<>
+								<dt>GitHub</dt>
+								<dd><a href={github} rel="me noopener">{github.replace(/^https?:\/\//, '')}</a></dd>
+							</>
+						)}
+					</dl>
+				</section>
+				<section class="card off-duty" aria-labelledby="bookshelf-heading">
+					<p class="eyebrow">Off duty</p>
+					<h2 id="bookshelf-heading">The Captain's Log</h2>
+					<p>My bookshelf and book reviews.</p>
+					<a class="button secondary" href={withBase('/bookshelf')}>Browse the bookshelf</a>
+				</section>
+			</div>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	main {
+		--content-width: 960px;
+	}
+	.hero {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: clamp(1.5rem, 5vw, 3rem);
+		margin-bottom: 1rem;
+	}
+	.photo {
+		width: clamp(9rem, 24vw, 13rem);
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border: 4px solid var(--surface);
+		border-radius: 50%;
+		background: var(--tag-bg);
+		box-shadow: 0 0 0 2px var(--gold), var(--shadow);
+	}
+	h1 {
+		margin-bottom: 0.25rem;
+	}
+	.headline {
+		margin-bottom: 1.25rem;
+		color: var(--ink-muted);
+		font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.bio {
+		font-size: 1.075rem;
+	}
+	.columns {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+		gap: 0 1.5rem;
+	}
+	.interests {
+		margin: 0;
+		padding-left: 1.2rem;
+	}
+	.block {
+		margin-top: 2.5rem;
+	}
+	.block-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-bottom: 1rem;
+	}
+	.block-heading h2 {
+		margin: 0;
+	}
+	.block-heading a {
+		font-weight: 700;
+	}
+	.projects {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: 1rem;
+	}
+	.contact {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0.4rem 1rem;
+		margin: 0;
+	}
+	.contact dt {
+		color: var(--ink-muted);
+		font-weight: 700;
+	}
+	.contact dd {
+		margin: 0;
+	}
+	.off-duty p:not(.eyebrow) {
+		color: var(--ink-muted);
+	}
+	@media (max-width: 640px) {
+		.hero {
+			grid-template-columns: 1fr;
+			justify-items: center;
+			text-align: center;
+		}
+		.actions {
+			justify-content: center;
+		}
+	}
+</style>

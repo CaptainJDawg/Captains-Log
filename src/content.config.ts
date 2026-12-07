@@ -29,6 +29,8 @@ const authors = defineCollection({
 			.object({
 				name: z.string(),
 				bio: z.string(),
+				// One line under your name on the homepage, e.g. 'Software Development Student'.
+				headline: z.string(),
 				email: z.email(),
 				// Professional photo for the homepage, e.g. ../../assets/profile-photo.jpg
 				photo: image().optional(),

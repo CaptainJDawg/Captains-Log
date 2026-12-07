@@ -40,12 +40,12 @@ const [previousSection, nextSection] = await Promise.all([
 		(previousSection || nextSection) && (
 			<nav class="pager" aria-label="Portfolio sections">
 				{previousSection && (
-					<a class="previous" href={withBase(sectionHref(previousSection.id))}>
+					<a class="button secondary previous" href={withBase(sectionHref(previousSection.id))}>
 						← {previousSection.data.title}
 					</a>
 				)}
 				{nextSection && (
-					<a class="next" href={withBase(sectionHref(nextSection.id))}>
+					<a class="button secondary next" href={withBase(sectionHref(nextSection.id))}>
 						{nextSection.data.title} →
 					</a>
 				)}
@@ -54,35 +54,23 @@ const [previousSection, nextSection] = await Promise.all([
 	}
 </Page>
 
-<style>			.word-hint {
-				margin: -0.75rem 0 1.5rem;
-				color: #8a6a4a;
-				font-size: 0.85rem;
-				font-style: italic;
-			}
-			.pager {
-				display: flex;
-				flex-wrap: wrap;
-				justify-content: space-between;
-				gap: 1rem;
-				margin-top: 2.5rem;
-			}
-			.pager a {
-				display: inline-block;
-				padding: 0.55rem 1rem;
-				border: 1px solid #9d7432;
-				border-radius: 0.25rem;
-				background: linear-gradient(180deg, #87652f, #4b351d);
-				color: #f7dfaa;
-				font-weight: 700;
-				text-decoration: none;
-				text-shadow: 0 1px #38220f;
-			}
-			.pager a:hover,
-			.pager a:focus-visible {
-				filter: brightness(1.15);
-			}
-			.pager .next {
-				margin-left: auto;
-			}
-		</style>
+<style>
+	.word-hint {
+		margin: -1.25rem 0 1.5rem;
+		color: var(--ink-muted);
+		font-size: 0.85rem;
+		font-style: italic;
+	}
+	.pager {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 2.5rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+	.pager .next {
+		margin-left: auto;
+	}
+</style>

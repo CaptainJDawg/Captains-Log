@@ -24,7 +24,7 @@ const sections = (await getCollection('sections'))
 		}
 	</ol>
 	<p class="print-link">
-		<a href={withBase('/portfolio-print')}>View all sections on one page (printable / save as PDF) →</a>
+		<a class="button secondary" href={withBase('/portfolio-print')}>Printable version (all sections, save as PDF)</a>
 	</p>
 </Page>
 
@@ -38,44 +38,36 @@ const sections = (await getCollection('sections'))
 	}
 	.hub .card {
 		display: grid;
-		gap: 0.3rem;
+		gap: 0.25rem;
 		margin-top: 0;
+		color: inherit;
 		text-decoration: none;
-		transition: border-color 0.2s ease, transform 0.2s ease;
+		transition: border-color 0.15s ease, transform 0.15s ease;
 	}
-	.hub .card:hover,
-	.hub .card:focus-visible {
-		border-color: #bd8a35;
+	.hub .card:hover {
+		border-color: var(--gold);
 		transform: translateY(-2px);
 	}
 	.number {
-		color: #28533d;
-		font-family: var(--font-atkinson);
-		font-size: 0.75rem;
+		color: var(--eyebrow);
+		font-size: 0.8rem;
 		font-weight: 700;
-		letter-spacing: 0.15em;
+		letter-spacing: 0.14em;
 		text-transform: uppercase;
 	}
 	.title {
-		color: #3e241b;
-		font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+		color: var(--ink);
+		font-family: var(--font-heading);
 		font-size: 1.35rem;
 		font-weight: 700;
 	}
+	.hub .card:hover .title {
+		color: var(--accent);
+	}
 	.summary {
-		color: #5c3d22;
+		color: var(--ink-muted);
 	}
 	.print-link {
 		margin-top: 2rem;
-		font-weight: 700;
-	}
-	.print-link a {
-		color: #70452c;
-		text-underline-offset: 0.2em;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.hub .card {
-			transition: none;
-		}
 	}
 </style>

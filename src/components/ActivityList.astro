@@ -42,17 +42,21 @@ const steps = [
 }
 
 <style>
+	.steps {
+		margin: 0;
+	}
 	.steps dt {
-		margin-top: 0.9rem;
-		color: #28533d;
-		font-family: var(--font-atkinson);
+		margin-top: 1rem;
+		color: var(--eyebrow);
 		font-size: 0.8rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 	}
+	.steps dt:first-child {
+		margin-top: 0;
+	}
 	.steps dd {
 		margin: 0.2rem 0 0;
-		line-height: 1.65;
 	}
 </style>

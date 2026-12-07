@@ -28,13 +28,14 @@ const { items, heading = 'Evidence' } = Astro.props;
 
 <style>
 	.evidence {
-		margin-top: 1.25rem;
+		margin-top: 1.5rem;
 	}
 	h3 {
-		margin: 0 0 0.6rem;
-		color: #5c3d22;
-		font-size: 1rem;
-		letter-spacing: 0.08em;
+		margin-bottom: 0.6rem;
+		color: var(--eyebrow);
+		font-family: var(--font-body);
+		font-size: 0.8rem;
+		letter-spacing: 0.14em;
 		text-transform: uppercase;
 	}
 	.grid {
@@ -47,14 +48,12 @@ const { items, heading = 'Evidence' } = Astro.props;
 	}
 	img {
 		width: 100%;
-		height: auto;
-		border: 3px solid #d8bf94;
-		border-radius: 0.25rem;
+		border: 1px solid var(--line);
+		border-radius: calc(var(--radius) - 0.15rem);
 	}
 	figcaption {
 		margin-top: 0.35rem;
-		color: #73584c;
+		color: var(--ink-muted);
 		font-size: 0.9rem;
-		font-style: italic;
 	}
 </style>

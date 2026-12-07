@@ -10,6 +10,7 @@ export async function getProfile() {
 	return {
 		name: author.data.name,
 		bio: author.data.bio,
+		headline: author.data.headline,
 		email: author.data.email,
 		photo: author.data.photo,
 		// The schema guarantees a LinkedIn link exists.
