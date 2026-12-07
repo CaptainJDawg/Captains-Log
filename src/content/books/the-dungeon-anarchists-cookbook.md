@@ -2,6 +2,7 @@
 title: The Dungeon Anarchist's Cookbook
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9782487700178'
 rating: 4
 readScore: Must Read

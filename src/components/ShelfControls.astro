@@ -1,10 +1,15 @@
 ---
-import { DEFAULT_GROUP, DEFAULT_SORT, GROUP_OPTIONS, SORT_OPTIONS } from '../utils/shelving';
+import { DEFAULT_GROUP, DEFAULT_SORT, GROUP_OPTIONS, type ShelfBook, SORT_OPTIONS } from '../utils/shelving';
+import ShelfFilters from './ShelfFilters.astro';
+
+type Props = { books: ShelfBook[] };
+const { books } = Astro.props;
 
 // Hidden until the bookcase script runs, so visitors without JavaScript never see controls that do nothing.
 ---
 
-<form class="shelf-controls" id="shelf-controls" aria-label="Arrange the bookcase" hidden>
+<form class="shelf-controls" id="shelf-controls" aria-label="Arrange and filter the bookcase" hidden>
+	<div class="arrange">
 	<div class="control">
 		<label for="shelf-group">Arrange shelves by</label>
 		<select id="shelf-group" name="shelves">
@@ -17,23 +22,27 @@ import { DEFAULT_GROUP, DEFAULT_SORT, GROUP_OPTIONS, SORT_OPTIONS } from '../uti
 			{SORT_OPTIONS.map((option) => <option value={option.value} selected={option.value === DEFAULT_SORT}>{option.label}</option>)}
 		</select>
 	</div>
+	</div>
+	<ShelfFilters books={books} />
 	<p class="sr-only" id="shelf-status" aria-live="polite"></p>
 </form>
 
 <style>
 	.shelf-controls {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.75rem 1.5rem;
+		display: grid;
+		gap: 1rem;
 		margin: 0 auto 2.5rem;
-		padding: 0.9rem 1.25rem;
+		padding: 1rem 1.25rem;
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
 		background: var(--surface);
 		box-shadow: var(--shadow);
-		width: fit-content;
-		max-width: 100%;
+		max-width: 60rem;
+	}
+	.arrange {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.5rem;
 	}
 	.shelf-controls[hidden] {
 		display: none;
@@ -49,7 +58,8 @@ import { DEFAULT_GROUP, DEFAULT_SORT, GROUP_OPTIONS, SORT_OPTIONS } from '../uti
 		font-size: 0.9rem;
 		font-weight: 700;
 	}
-	select {
+	/* :global so the author dropdown in ShelfFilters matches. */
+	.shelf-controls :global(select) {
 		min-width: 10rem;
 		padding: 0.45rem 2rem 0.45rem 0.7rem;
 		border: 1px solid var(--line);
@@ -63,7 +73,7 @@ import { DEFAULT_GROUP, DEFAULT_SORT, GROUP_OPTIONS, SORT_OPTIONS } from '../uti
 		appearance: none;
 		cursor: pointer;
 	}
-	select:hover {
+	.shelf-controls :global(select:hover) {
 		border-color: var(--gold);
 	}
 </style>

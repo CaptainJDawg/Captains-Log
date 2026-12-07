@@ -26,6 +26,7 @@ const shelfBooks: ShelfBook[] = reviews.map((book) => ({
 	rating: book.data.rating,
 	readScore: book.data.readScore,
 	reviewDate: toDateKey(book.data.reviewDate),
+	tags: book.data.tags,
 }));
 const shelves = arrangeShelves(shelfBooks, DEFAULT_GROUP, DEFAULT_SORT);
 const logStats = summariseLog(reviews.map((book) => book.data.readScore));

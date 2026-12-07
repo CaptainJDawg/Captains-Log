@@ -2,6 +2,7 @@
 title: This Inevitable Ruin
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9798217190041'
 rating: 5
 readScore: Must Read

@@ -1,14 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
 	arrangeShelves,
+	authorOptions,
+	filterBooks,
+	filtersFromParams,
+	isFiltered,
 	isGroupBy,
+	NO_FILTERS,
 	isSortBy,
 	monthLabel,
 	ratingLabel,
 	type ShelfBook,
+	slugify,
 	sortBooks,
+	tagOptions,
+	TAGS,
 	titleSortKey,
 	toDateKey,
+	writeFilterParams,
 } from './shelving';
 
 const book = (overrides: Partial<ShelfBook> & Pick<ShelfBook, 'id'>): ShelfBook => ({
@@ -18,6 +27,7 @@ const book = (overrides: Partial<ShelfBook> & Pick<ShelfBook, 'id'>): ShelfBook 
 	rating: 4,
 	readScore: 'Must Read',
 	reviewDate: '2026-01-01',
+	tags: ['LitRPG', 'Comedy'],
 	...overrides,
 });
 
@@ -25,8 +35,8 @@ const books: ShelfBook[] = [
 	book({ id: 'dcc', title: 'Dungeon Crawler Carl', author: 'Matt Dinniman', rating: 4, reviewDate: '2026-08-12' }),
 	book({ id: 'gate', title: 'The Gate of the Feral Gods', author: 'Matt Dinniman', rating: 3, readScore: 'Worth Reading', reviewDate: '2026-08-30' }),
 	book({ id: 'parade', title: 'A Parade of Horribles', author: 'Matt Dinniman', rating: 5, reviewDate: '2026-10-11' }),
-	book({ id: 'broke', title: 'How Countries Go Broke', author: 'Ray Dalio', genre: 'Non-Fiction', rating: 4, reviewDate: '2026-08-18' }),
-	book({ id: 'nations', title: 'Why Nations Fail', author: 'Acemoglu & Robinson', genre: 'Non-Fiction', rating: 5, reviewDate: '2024-01-15' }),
+	book({ id: 'broke', title: 'How Countries Go Broke', author: 'Ray Dalio', genre: 'Non-Fiction', rating: 4, reviewDate: '2026-08-18', tags: ['Economics', 'Finance'] }),
+	book({ id: 'nations', title: 'Why Nations Fail', author: 'Acemoglu & Robinson', genre: 'Non-Fiction', rating: 5, reviewDate: '2024-01-15', tags: ['Economics', 'History', 'Politics'] }),
 ];
 
 const summary = (groupBy: Parameters<typeof arrangeShelves>[1], sortBy: Parameters<typeof arrangeShelves>[2] = 'oldest') =>
@@ -114,5 +124,68 @@ describe('labels and keys', () => {
 		expect(isGroupBy('colour')).toBe(false);
 		expect(isSortBy('title')).toBe(true);
 		expect(isSortBy(null)).toBe(false);
+	});
+});
+
+describe('filtering', () => {
+	const ids = (list: ShelfBook[]) => list.map((b) => b.id).sort();
+
+	it('shows everything with no filters', () => {
+		expect(filterBooks(books, NO_FILTERS)).toHaveLength(books.length);
+		expect(isFiltered(NO_FILTERS)).toBe(false);
+	});
+
+	it('shows books with any of the chosen tags', () => {
+		expect(ids(filterBooks(books, { ...NO_FILTERS, tags: ['history'] }))).toEqual(['nations']);
+		expect(ids(filterBooks(books, { ...NO_FILTERS, tags: ['history', 'finance'] }))).toEqual(['broke', 'nations']);
+	});
+
+	it('requires every kind of filter to match', () => {
+		expect(ids(filterBooks(books, { tags: ['economics'], genres: [], author: 'ray-dalio' }))).toEqual(['broke']);
+		expect(filterBooks(books, { tags: ['comedy'], genres: ['non-fiction'], author: '' })).toEqual([]);
+	});
+
+	it('filters by genre', () => {
+		expect(ids(filterBooks(books, { ...NO_FILTERS, genres: ['non-fiction'] }))).toEqual(['broke', 'nations']);
+	});
+
+	it('hides empty genre shelves while filtering', () => {
+		const shown = filterBooks(books, { ...NO_FILTERS, genres: ['fiction'] });
+		expect(arrangeShelves(shown, 'genre', 'oldest', false).map((shelf) => shelf.label)).toEqual(['Fiction']);
+	});
+});
+
+describe('filter options', () => {
+	it('lists every allowed tag, used tags first', () => {
+		const options = tagOptions(books);
+		expect(options).toHaveLength(TAGS.length);
+		expect(options.slice(0, 6).map((o) => [o.label, o.count])).toEqual([
+			['Comedy', 3],
+			['Economics', 2],
+			['Finance', 1],
+			['History', 1],
+			['LitRPG', 3],
+			['Politics', 1],
+		]);
+		expect(options.at(-1)?.count).toBe(0);
+	});
+
+	it('lists authors A-Z with slugs', () => {
+		expect(authorOptions(books).map((o) => o.value)).toEqual(['acemoglu-robinson', 'matt-dinniman', 'ray-dalio']);
+	});
+
+	it('makes address-friendly slugs', () => {
+		expect(slugify('Science Fiction')).toBe('science-fiction');
+		expect(slugify('Acemoglu & Robinson')).toBe('acemoglu-robinson');
+	});
+
+	it('reads and writes filters in the address, ignoring junk', () => {
+		const params = new URLSearchParams('tags=comedy,nonsense&genres=fiction&author=nobody&sort=newest');
+		expect(filtersFromParams(params, books)).toEqual({ tags: ['comedy'], genres: ['fiction'], author: '' });
+
+		writeFilterParams(params, { tags: [], genres: ['fiction'], author: 'ray-dalio' });
+		expect(params.has('tags')).toBe(false);
+		expect(params.get('author')).toBe('ray-dalio');
+		expect(params.get('sort')).toBe('newest');
 	});
 });

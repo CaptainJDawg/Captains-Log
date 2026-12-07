@@ -2,6 +2,7 @@
 title: A Parade of Horribles
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9798217190065'
 rating: 5
 readScore: Must Read

@@ -2,6 +2,7 @@
 title: The Gate of the Feral Gods
 author: Matt Dinniman
 genre: Fiction
+tags: ['LitRPG', 'Science Fiction', 'Comedy', 'Dystopian']
 isbn: '9780593955970'
 rating: 3
 readScore: Worth Reading
