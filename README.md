@@ -41,7 +41,7 @@ The build fails with a clear message if a rule from the brief is broken: no Link
 
 ### GitHub contribution graph
 
-The Projects page shows a graph of commits by `CaptainJDawg` (set in `GITHUB_USERNAME`, `src/consts.ts`) across all their public, non-fork repositories over the past year. It is fetched when the site builds, and the deploy workflow rebuilds every morning so it stays current. If GitHub can't be reached the graph is simply left out, so it never breaks a build. Local builds reuse a copy cached in `node_modules/.cache/` for 6 hours; delete that file to fetch again. Only commits whose author GitHub links to that account are counted.
+The Projects page shows the same contribution graph as the `CaptainJDawg` GitHub profile (set in `GITHUB_USERNAME`, `src/consts.ts`): commits, pull requests, issues and reviews over the past year, plus private contributions if the profile shows them. It is fetched when the site builds, and the deploy workflow rebuilds every morning so it stays current. GitHub's API needs a token for this; the deploy workflow passes its built-in `GITHUB_TOKEN`. Local builds have no token, so the graph is left out there (nothing breaks). To see it locally, set `GITHUB_TOKEN` to a [personal access token](https://github.com/settings/tokens) with no scopes ticked before `npm run dev`. A fetched copy is cached in `node_modules/.cache/` for 6 hours.
 
 ## Commands
 

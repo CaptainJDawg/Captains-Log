@@ -1,66 +1,54 @@
-// Builds a GitHub-style contribution graph (commits per day for the past year) at build time.
-// Counts commits authored by one account on the default branch of its public, non-fork repositories.
-// If GitHub cannot be reached, fetchContributions returns null and the page simply leaves the graph out,
-// so an outage or rate limit never breaks the build.
+// The contribution graph from a GitHub profile, fetched at build time.
+// It asks GitHub's GraphQL API for the same calendar the profile page draws, so the counts and shades match:
+// commits, pull requests, issues, reviews and (if the profile shows them) private contributions.
+// GitHub requires a token for this API. Without one, or if GitHub can't be reached, the result is null
+// and the page simply leaves the graph out, so an outage never breaks the build.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
-export type Contributions = {
-	username: string;
-	/** Commits per day, keyed YYYY-MM-DD (UTC). Days with none are left out. */
-	days: Record<string, number>;
-	repoCount: number;
-	fetchedAt: string;
-};
-
 export type CalendarDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4; inRange: boolean };
 export type CalendarWeek = CalendarDay[];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+export type Contributions = {
+	username: string;
+	/** GitHub's own total for the year, as shown above the profile graph. */
+	total: number;
+	/** Sunday-to-Saturday columns, oldest first. Slots outside the year are inRange: false. */
+	weeks: CalendarWeek[];
+	fetchedAt: string;
+};
 
-/** Adds up commits per UTC day from their ISO timestamps. */
-export function countByDay(timestamps: string[]): Record<string, number> {
-	const days: Record<string, number> = {};
-	for (const timestamp of timestamps) {
-		const day = isoDay(new Date(timestamp));
-		days[day] = (days[day] ?? 0) + 1;
-	}
-	return days;
-}
+// ---------- Turning GitHub's answer into calendar columns ----------
+
+type ApiDay = { date: string; weekday: number; contributionCount: number; contributionLevel: string };
+type ApiCalendar = { totalContributions: number; weeks: { contributionDays: ApiDay[] }[] };
+
+/** GitHub names its shades; these are the 0-4 levels the graph's colours use. */
+const LEVELS: Record<string, CalendarDay['level']> = {
+	NONE: 0,
+	FIRST_QUARTILE: 1,
+	SECOND_QUARTILE: 2,
+	THIRD_QUARTILE: 3,
+	FOURTH_QUARTILE: 4,
+};
 
 /**
- * Shade 0 for no commits, then 1-4 by quarters of the busiest day,
- * so the darkest square is always the busiest day in the graph.
+ * GitHub's first and last weeks are partial (the year rarely starts on a Sunday).
+ * Each day goes in the slot for its weekday (0 = Sunday), and empty slots are filled as out of range,
+ * so every column has 7 days and the squares line up.
  */
-export function levelFor(count: number, max: number): CalendarDay['level'] {
-	if (count <= 0 || max <= 0) return 0;
-	return Math.min(4, Math.ceil((count / max) * 4)) as CalendarDay['level'];
+export function toCalendar(calendar: ApiCalendar): CalendarWeek[] {
+	return calendar.weeks.map(({ contributionDays }) => {
+		const week: CalendarWeek = Array.from({ length: 7 }, () => ({ date: '', count: 0, level: 0, inRange: false }));
+		for (const day of contributionDays) {
+			week[day.weekday] = { date: day.date, count: day.contributionCount, level: LEVELS[day.contributionLevel] ?? 0, inRange: true };
+		}
+		return week;
+	});
 }
 
-/**
- * Columns of 7 days (Sunday to Saturday) covering the 52 weeks up to `end`,
- * like GitHub's graph. Days before the range or after `end` are marked inRange: false.
- */
-export function buildCalendar(days: Record<string, number>, end: Date): CalendarWeek[] {
-	const last = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()));
-	const first = new Date(last.getTime() - 364 * DAY_MS);
-	const start = new Date(first.getTime() - first.getUTCDay() * DAY_MS); // back to Sunday
-	// Shade against the busiest day shown, not against days outside the year.
-	const max = Math.max(0, ...Object.entries(days).filter(([date]) => date >= isoDay(first) && date <= isoDay(last)).map(([, n]) => n));
-	const weeks: CalendarWeek[] = [];
-	for (let day = start; day <= last || day.getUTCDay() !== 0; day = new Date(day.getTime() + DAY_MS)) {
-		if (day.getUTCDay() === 0) weeks.push([]);
-		const date = isoDay(day);
-		const inRange = day >= first && day <= last;
-		const count = inRange ? (days[date] ?? 0) : 0;
-		weeks.at(-1)!.push({ date, count, level: levelFor(count, max), inRange });
-	}
-	return weeks;
-}
-
-/** Commits per month, oldest first, for the table view. */
+/** Contributions per month, oldest first, for the table view. */
 export function monthlyTotals(weeks: CalendarWeek[]): { month: string; count: number }[] {
 	const totals = new Map<string, number>();
 	for (const day of weeks.flat()) {
@@ -71,54 +59,41 @@ export function monthlyTotals(weeks: CalendarWeek[]): { month: string; count: nu
 
 // ---------- Fetching from GitHub ----------
 
-type Fetch = typeof fetch;
-type Repo = { name: string; fork: boolean; pushed_at: string | null };
-type Commit = { commit: { author: { date: string } | null } };
-
-/** Follows GitHub's paging (100 per page) until a short page. */
-async function getAll<T>(url: string, headers: Record<string, string>, fetchFn: Fetch): Promise<T[] | null> {
-	const items: T[] = [];
-	for (let page = 1; page <= 10; page++) {
-		const response = await fetchFn(`${url}${url.includes('?') ? '&' : '?'}per_page=100&page=${page}`, { headers });
-		if (response.status === 409) return []; // an empty repository has no commits
-		if (!response.ok) return null;
-		const batch = (await response.json()) as T[];
-		items.push(...batch);
-		if (batch.length < 100) break;
+const QUERY = `query ($login: String!) {
+	user(login: $login) {
+		contributionsCollection {
+			contributionCalendar {
+				totalContributions
+				weeks { contributionDays { date weekday contributionCount contributionLevel } }
+			}
+		}
 	}
-	return items;
-}
+}`;
 
-/** Fetches a year of commits for `username`. Returns null if anything goes wrong. */
+/** Fetches the past year's contribution calendar for `username`. Returns null if anything goes wrong. */
 export async function fetchContributions(
 	username: string,
-	{ token, fetchFn = fetch, now = new Date() }: { token?: string; fetchFn?: Fetch; now?: Date } = {},
+	{ token, fetchFn = fetch, now = new Date() }: { token?: string; fetchFn?: typeof fetch; now?: Date } = {},
 ): Promise<Contributions | null> {
-	const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-contribution-graph' };
-	if (token) headers.Authorization = `Bearer ${token}`;
-	const since = new Date(now.getTime() - 366 * DAY_MS);
+	if (!token) return null; // GitHub's GraphQL API always needs a token
 	try {
-		const repos = await getAll<Repo>(`https://api.github.com/users/${username}/repos?type=owner&sort=pushed`, headers, fetchFn);
-		if (!repos) return null;
-		// Forks are skipped (their history is mostly other people's), as are repos untouched for a year.
-		const active = repos.filter((repo) => !repo.fork && repo.pushed_at && new Date(repo.pushed_at) >= since);
-		const timestamps: string[] = [];
-		for (const repo of active) {
-			const commits = await getAll<Commit>(
-				`https://api.github.com/repos/${username}/${repo.name}/commits?author=${username}&since=${since.toISOString()}`,
-				headers,
-				fetchFn,
-			);
-			if (!commits) return null;
-			timestamps.push(...commits.flatMap((c) => (c.commit.author ? [c.commit.author.date] : [])));
-		}
-		return { username, days: countByDay(timestamps), repoCount: active.length, fetchedAt: now.toISOString() };
+		const response = await fetchFn('https://api.github.com/graphql', {
+			method: 'POST',
+			headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'portfolio-contribution-graph' },
+			body: JSON.stringify({ query: QUERY, variables: { login: username } }),
+		});
+		if (!response.ok) return null;
+		// GraphQL reports problems (such as an unknown user) inside a 200 response, so check the data is there.
+		const body = (await response.json()) as { data?: { user?: { contributionsCollection: { contributionCalendar: ApiCalendar } } | null } };
+		const calendar = body.data?.user?.contributionsCollection.contributionCalendar;
+		if (!calendar) return null;
+		return { username, total: calendar.totalContributions, weeks: toCalendar(calendar), fetchedAt: now.toISOString() };
 	} catch {
 		return null;
 	}
 }
 
-// ---------- Cache, so repeated local builds don't use up GitHub's hourly limit ----------
+// ---------- Cache, so repeated local builds don't keep asking GitHub ----------
 
 const CACHE_FILE = 'node_modules/.cache/github-contributions.json';
 const CACHE_HOURS = 6;
@@ -128,7 +103,8 @@ export async function getContributions(username: string): Promise<Contributions 
 	const cached = await readFile(CACHE_FILE, 'utf8')
 		.then((text) => JSON.parse(text) as Contributions)
 		.catch(() => null);
-	const usable = cached?.username === username ? cached : null;
+	// The weeks check skips caches written by the earlier version of this file.
+	const usable = cached?.username === username && Array.isArray(cached.weeks) ? cached : null;
 	if (usable && Date.now() - new Date(usable.fetchedAt).getTime() < CACHE_HOURS * 60 * 60 * 1000) return usable;
 
 	const fresh = await fetchContributions(username, { token: process.env.GITHUB_TOKEN });

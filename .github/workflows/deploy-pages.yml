@@ -42,7 +42,7 @@ jobs:
         env:
           # Optional: covers otherwise come from src/data/book-cover-cache.json
           GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
-          # Built in to every workflow run; lifts GitHub's API limit from 60 to 1,000 requests an hour
+          # Built in to every workflow run; GitHub's API needs it to fetch the contribution graph
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Pages artifact

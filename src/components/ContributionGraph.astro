@@ -1,13 +1,12 @@
 ---
-// A GitHub-style contribution graph: one square per day for the past year, darker for more commits.
+// The GitHub profile contribution graph: one square per day for the past year, darker for more contributions.
 // Built at build time from src/utils/githubContributions.ts; renders nothing if GitHub couldn't be reached.
-import { buildCalendar, type Contributions, monthlyTotals } from '../utils/githubContributions';
+import { type Contributions, monthlyTotals } from '../utils/githubContributions';
 
 type Props = { data: Contributions };
 const { data } = Astro.props;
 
-const weeks = buildCalendar(data.days, new Date(data.fetchedAt));
-const total = weeks.flat().reduce((sum, day) => sum + day.count, 0);
+const { weeks, total } = data;
 const months = monthlyTotals(weeks);
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -17,7 +16,7 @@ const longDate = (date: string) => {
 	const d = new Date(`${date}T00:00:00Z`);
 	return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${monthName(date)} ${d.getUTCFullYear()}`;
 };
-const commits = (n: number) => `${n} ${n === 1 ? 'commit' : 'commits'}`;
+const contributions = (n: number) => `${n.toLocaleString('en-IE')} ${n === 1 ? 'contribution' : 'contributions'}`;
 
 // Geometry: 11px squares with a 2px gap; room on the left for day names and on top for month names.
 const CELL = 11;
@@ -49,7 +48,7 @@ const profileUrl = `https://github.com/${data.username}`;
 		<a href={profileUrl} rel="me noopener">@{data.username} on GitHub</a>
 	</div>
 	<p class="summary" id="activity-summary">
-		{commits(total)} in the last year across {data.repoCount} public {data.repoCount === 1 ? 'repository' : 'repositories'}
+		{contributions(total)} in the last year
 	</p>
 
 	<div class="scroll">
@@ -62,7 +61,7 @@ const profileUrl = `https://github.com/${data.username}`;
 						(day, d) =>
 							day.inRange && (
 								<rect class={`cell level-${day.level}`} x={LEFT + i * STEP} y={TOP + d * STEP} width={CELL} height={CELL} rx="2">
-									<title>{`${day.count ? commits(day.count) : 'No commits'} on ${longDate(day.date)}`}</title>
+									<title>{`${day.count ? contributions(day.count) : 'No contributions'} on ${longDate(day.date)}`}</title>
 								</rect>
 							),
 					),
@@ -83,8 +82,8 @@ const profileUrl = `https://github.com/${data.username}`;
 	<details>
 		<summary>Show as a table</summary>
 		<table>
-			<caption class="sr-only">Commits per month</caption>
-			<thead><tr><th scope="col">Month</th><th scope="col">Commits</th></tr></thead>
+			<caption class="sr-only">Contributions per month</caption>
+			<thead><tr><th scope="col">Month</th><th scope="col">Contributions</th></tr></thead>
 			<tbody>
 				{months.map(({ month, count }) => (
 					<tr><th scope="row">{monthName(month)} {month.slice(0, 4)}</th><td>{count}</td></tr>
