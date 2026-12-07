@@ -1,0 +1,82 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import PortfolioSection from '../layouts/PortfolioSection.astro';
+import { getPortfolioContent, getSection } from '../utils/portfolio';
+
+const section = await getSection('next');
+const { goals, resources } = await getPortfolioContent();
+---
+
+<PortfolioSection section={section}>
+	<section class="card" aria-labelledby="goals-heading">
+		<h2 id="goals-heading">My goals</h2>
+		<ol class="goals">
+			{
+				goals.map((goal) => (
+					<li>
+						<h3>{goal.data.title}</h3>
+						<p class="target">
+							Target: <FormattedDate date={goal.data.targetDate} />
+						</p>
+						<p>
+							<strong>Why:</strong> {goal.data.why}
+						</p>
+						<p>
+							<strong>Actions:</strong>
+						</p>
+						<ul>
+							{goal.data.actions.map((action) => (
+								<li>{action}</li>
+							))}
+						</ul>
+					</li>
+				))
+			}
+		</ol>
+	</section>
+
+	<section class="card" aria-labelledby="resources-heading">
+		<h2 id="resources-heading">Resources</h2>
+		<ul class="resources">
+			{
+				resources.map((resource) => (
+					<li>
+						<a href={resource.data.url} rel="noopener">
+							{resource.data.title}
+						</a>{' '}
+						<span class="type">({resource.data.type})</span>
+						<p>{resource.data.annotation}</p>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</PortfolioSection>
+
+<style>
+	.goals,
+	.resources {
+		margin: 0;
+		padding-left: 1.25rem;
+	}
+	.goals > li + li,
+	.resources > li + li {
+		margin-top: 1.25rem;
+	}
+	h3 {
+		margin: 0;
+		color: #3e241b;
+		font-size: 1.15rem;
+	}
+	.target,
+	.type {
+		color: #73584c;
+		font-style: italic;
+	}
+	.target {
+		margin: 0.15rem 0 0.5rem;
+	}
+	.resources p {
+		margin: 0.25rem 0 0;
+	}
+</style>

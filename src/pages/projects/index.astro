@@ -1,0 +1,21 @@
+---
+import ProjectCard from '../../components/ProjectCard.astro';
+import Page from '../../layouts/Page.astro';
+import { getProjects } from '../../utils/portfolio';
+
+const projects = await getProjects();
+---
+
+<Page title="Projects" eyebrow="Project showcase" description="Projects I have built.">
+	<div class="grid">
+		{projects.map((project) => <ProjectCard project={project} />)}
+	</div>
+</Page>
+
+<style>
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: 1.25rem;
+	}
+</style>

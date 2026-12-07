@@ -1,0 +1,101 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { getProfile } from '../utils/profile';
+
+type Props = {
+	title: string;
+	description?: string;
+	// Small label above the heading; pass HTML via the `eyebrow` slot instead for a link.
+	eyebrow?: string;
+};
+
+const { title, description, eyebrow } = Astro.props;
+const { name } = await getProfile();
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} | ${name}`} description={description ?? `${title}: part of ${name}'s professional portfolio.`} />
+		<style>
+			:global(body) {
+				background:
+					radial-gradient(circle at 50% 0, rgba(255, 248, 232, 0.7), transparent 40rem),
+					#e8d4b8;
+			}
+			main {
+				width: min(100% - 2rem, 820px);
+				box-sizing: border-box;
+				margin: 0 auto;
+				padding: clamp(3rem, 7vw, 5rem) 0 clamp(4rem, 9vw, 6rem);
+				color: #3c2a20;
+				font-family: Georgia, 'Times New Roman', serif;
+			}
+			.eyebrow {
+				margin: 0 0 0.4rem;
+				color: #28533d;
+				font-family: var(--font-atkinson);
+				font-size: 0.78rem;
+				font-weight: 700;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+			}
+			.eyebrow :global(a) {
+				color: inherit;
+			}
+			h1 {
+				margin: 0 0 1.5rem;
+				color: #3e241b;
+				font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+				font-size: clamp(2rem, 5.5vw, 3.2rem);
+				font-variant: small-caps;
+				line-height: 1.1;
+			}
+			.card,
+			main :global(.card) {
+				margin-top: 1.75rem;
+				padding: clamp(1.25rem, 3vw, 2rem);
+				border: 1px solid #d8bf94;
+				border-radius: 0.4rem;
+				background: rgba(255, 250, 238, 0.88);
+				box-shadow: 0 0.4rem 1.2rem rgba(62, 36, 27, 0.08);
+			}
+			main :global(h2) {
+				margin: 0 0 0.75rem;
+				color: #3e241b;
+				font-family: Cinzel, 'Trajan Pro', Georgia, serif;
+				font-size: clamp(1.3rem, 3vw, 1.7rem);
+			}
+			main :global(.meta) {
+				margin: -0.4rem 0 0.9rem;
+				color: #73584c;
+				font-style: italic;
+			}
+			main :global(p),
+			main :global(li) {
+				line-height: 1.65;
+			}
+			main :global(a) {
+				color: #70452c;
+				text-underline-offset: 0.2em;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main id="main">
+			{
+				(eyebrow || Astro.slots.has('eyebrow')) && (
+					<p class="eyebrow">
+						<slot name="eyebrow">{eyebrow}</slot>
+					</p>
+				)
+			}
+			<h1>{title}</h1>
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>

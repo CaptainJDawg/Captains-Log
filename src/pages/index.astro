@@ -2,15 +2,22 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Image } from 'astro:assets';
+import { render } from 'astro:content';
 import placeholderPhoto from '../assets/captain-headshot.svg';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import Todo from '../components/Todo.astro';
+import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
 const { name, email, linkedin, github } = await getProfile();
+const aboutMe = await getSection('about-me');
+const { Content: Bio } = await render(aboutMe);
+const { skills, careerInterests } = aboutMe.data;
+const featured = (await getProjects()).filter((project) => project.data.featured);
 
 // The CV button appears once public/cv.pdf exists.
 const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
@@ -110,6 +117,28 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 				grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 				gap: 0 2rem;
 			}
+			.bio :global(p) {
+				line-height: 1.65;
+			}
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.tags li {
+				padding: 0.2rem 0.65rem;
+				border-radius: 1rem;
+				background: #ead3a0;
+				color: #4b351d;
+			}
+			.projects {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+				gap: 1rem;
+			}
 			.contact {
 				margin: 0;
 				padding: 0;
@@ -145,7 +174,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 					<p class="eyebrow">{name}</p>
 					<h1 id="page-title">About me</h1>
 					<Todo>Add a professional photo (replace the placeholder image).</Todo>
-					<Todo>Write your "About me" introduction here (150–250 words).</Todo>
+					<div class="bio"><Bio /></div>
 					<div class="actions">
 						<a class="button linkedin" href={linkedin} rel="me noopener">Connect on LinkedIn</a>
 						{hasCv && (
@@ -161,17 +190,22 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 			<div class="columns">
 				<section class="panel" aria-labelledby="skills-heading">
 					<h2 id="skills-heading">Key skills</h2>
-					<Todo>List your key skills.</Todo>
+					<ul class="tags">{skills.map((skill) => <li>{skill}</li>)}</ul>
 				</section>
 				<section class="panel" aria-labelledby="interests-heading">
 					<h2 id="interests-heading">Career interests</h2>
-					<Todo>Describe your career interests.</Todo>
+					<ul>{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
 				</section>
 			</div>
 
 			<section class="panel" aria-labelledby="projects-heading">
 				<h2 id="projects-heading">Featured projects</h2>
-				<Todo>Your 2–3 featured projects will appear here once the projects showcase is built.</Todo>
+				{featured.length > 0 ? (
+					<div class="projects">{featured.map((project) => <ProjectCard project={project} />)}</div>
+				) : (
+					<Todo>Mark 2–3 projects with <code>featured: true</code> to show them here.</Todo>
+				)}
+				<p><a class="bookshelf-link" href={withBase('/projects')}>See all projects →</a></p>
 			</section>
 
 			<section class="panel" aria-labelledby="contact-heading">
