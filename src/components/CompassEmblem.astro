@@ -1,0 +1,83 @@
+---
+// A small compass rose for the header: a navigator's emblem, in brass and parchment so it shows on the dark wood.
+// Each point is two triangles, one light and one dark, for the bevelled look of the big rose on the homepage.
+// Decorative: the link it sits in already says my name.
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+/** One bevelled point at `degrees` clockwise from north: [light half, dark half]. */
+const point = (degrees: number, length: number, half: number) => {
+	const r = ((degrees - 90) * Math.PI) / 180;
+	const at = (d: number, x: number) => {
+		const a = r + (Math.PI / 2) * Math.sign(x);
+		return `${(Math.cos(r) * d + Math.cos(a) * Math.abs(x)).toFixed(2)},${(Math.sin(r) * d + Math.sin(a) * Math.abs(x)).toFixed(2)}`;
+	};
+	const tip = at(length, 0);
+	return [`0,0 ${tip} ${at(half * 0.9, -half)}`, `0,0 ${tip} ${at(half * 0.9, half)}`];
+};
+const minor = [45, 135, 225, 315].map((d) => point(d, 12, 3));
+const major = [0, 90, 180, 270].map((d) => point(d, 19, 4));
+---
+
+<svg class:list={['compass-emblem', 'emblem', className]} viewBox="-22 -22 44 44" aria-hidden="true" focusable="false">
+	<circle class="ring" r="15.5" />
+	<circle class="ring inner" r="13.5" />
+	{
+		minor.map(([light, dark]) => (
+			<>
+				<polygon class="light" points={light} />
+				<polygon class="dark" points={dark} />
+			</>
+		))
+	}
+	{
+		major.map(([light, dark], i) => (
+			<>
+				<polygon class:list={['light', { north: i === 0 }]} points={light} />
+				<polygon class:list={['dark', { north: i === 0 }]} points={dark} />
+			</>
+		))
+	}
+	<circle class="hub" r="1.6" />
+</svg>
+
+<style>
+	.compass-emblem {
+		display: block;
+		width: auto;
+		height: 2.8rem;
+		overflow: visible;
+	}
+	.ring {
+		fill: none;
+		stroke: var(--gold);
+		stroke-width: 1;
+	}
+	.ring.inner {
+		stroke-width: 0.5;
+		stroke-dasharray: 1 1.3;
+	}
+	polygon {
+		stroke: var(--tar);
+		stroke-width: 0.4;
+		stroke-linejoin: round;
+	}
+	.light {
+		fill: var(--surface);
+	}
+	.dark {
+		fill: var(--gold);
+	}
+	/* North, picked out in red as on old charts */
+	.light.north {
+		fill: #d04a3a;
+	}
+	.dark.north {
+		fill: var(--accent);
+	}
+	.hub {
+		fill: var(--tar);
+		stroke: var(--gold);
+		stroke-width: 0.6;
+	}
+</style>

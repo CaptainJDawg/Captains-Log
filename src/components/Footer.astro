@@ -10,13 +10,15 @@ const { name, email, linkedin, github } = await getProfile();
 ---
 
 <footer>
-	<!-- Two rows of waves with two ships sailing between them: the ships from Lübeck and Hamburg on Olaus Magnus'
-	     Carta Marina (Lafreri's 1572 edition, from the Library of Congress; credit in Declarations). Everything drifts slowly, and stays still for visitors who ask
-	     their device for reduced motion. -->
+	<!-- Two rows of waves with two ships: the ships from Lübeck and Hamburg on Olaus Magnus' Carta Marina
+	     (Lafreri's 1572 edition, from the Library of Congress; credit in Declarations). The Hamburg ship is far off,
+	     behind the back row of waves; the Lübeck ship is close, between the rows. Positioned elements that overlap are
+	     painted in the order they come in the HTML, so that order is the depth. Everything drifts slowly, and stays
+	     still for visitors who ask their device for reduced motion. -->
 	<div class="waves" aria-hidden="true">
+		<div class="voyage hamburg"><div class="bob"><Image src={hamburgShip} alt="" widths={[90, 180]} sizes="90px" /></div></div>
 		<span class="back"></span>
 		<div class="voyage lubeck"><div class="bob"><Image src={lubeckShip} alt="" widths={[155, 310]} sizes="155px" /></div></div>
-		<div class="voyage hamburg"><div class="bob"><Image src={hamburgShip} alt="" widths={[130, 260]} sizes="130px" /></div></div>
 		<span class="front"></span>
 	</div>
 	<div class="inner">
@@ -50,28 +52,27 @@ const { name, email, linkedin, github } = await getProfile();
 		background-repeat: repeat-x;
 		background-size: 160px 28px;
 	}
-	/* Both ships sail right to left across the whole width in 90 seconds, then come round again, half a crossing
-	   apart. The Hamburg ship is mirrored to face the way it sails. With motion turned off they wait at anchor:
-	   Lübeck on the left, Hamburg on the right. */
+	/* The Lübeck ship sails right to left across the whole width in 90 seconds, then comes round again.
+	   With motion turned off it waits at anchor on the left. */
 	.voyage {
 		position: absolute;
 		bottom: -2px;
-		left: 22%; /* where the Lübeck ship waits when motion is off */
+		left: 22%;
 		width: clamp(6.5rem, 12vw, 9.7rem); /* no wider than the scan, so it stays sharp */
 		animation: sail 90s linear infinite;
 	}
-	/* Smaller, as if further off; a negative delay starts it partway through its crossing */
+	/* The Hamburg ship is in the distance: smaller, higher up (on the far line of waves, with its hull hidden behind
+	   them) and a little hazy. It sails the other way, left to right, and more slowly, as distant things seem to.
+	   With motion turned off it waits on the right, measured from the right edge so it never sticks off a narrow
+	   screen; while sailing, the animation sets left, and with left and a width set the browser ignores right. */
 	.voyage.hamburg {
-		/* Ahead of the Lübeck ship, measured from the right so it never sticks off a narrow screen.
-		   While sailing, the animation sets left, and with left and a width set the browser ignores right. */
-		right: 6%;
+		bottom: 9px;
+		right: 8%;
 		left: auto;
-		width: clamp(5.5rem, 10vw, 8.1rem);
-		animation-delay: -45s;
-	}
-	/* Mirror the picture so the Hamburg ship faces left */
-	.voyage.hamburg :global(img) {
-		scale: -1 1;
+		width: clamp(3.75rem, 6.5vw, 5.6rem);
+		filter: saturate(0.6) contrast(0.85) brightness(1.05);
+		animation: sail-right 130s linear infinite;
+		animation-delay: -80s;
 	}
 	.voyage.hamburg .bob {
 		animation-delay: -2s;
@@ -87,6 +88,14 @@ const { name, email, linkedin, github } = await getProfile();
 		}
 		to {
 			left: -12rem;
+		}
+	}
+	@keyframes sail-right {
+		from {
+			left: -7rem;
+		}
+		to {
+			left: 100%;
 		}
 	}
 	/* Rocking on the swell: a gentle tilt and rise, out of step with the crossing */
