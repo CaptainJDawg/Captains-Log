@@ -22,24 +22,24 @@ const round = (n: number) => +n.toFixed(1);
  * A smooth closed outline through the points (a Catmull-Rom spline, turned into the Bézier curves SVG draws).
  * Points marked `sharp` stay as crisp corners, such as the tips of the jaws.
  */
-const smooth = (points: (Point & { sharp?: boolean })[], closed = true) => {
+const smooth = (points: (Point & { sharp?: boolean })[], closed = true, from = 0, to = closed ? points.length : points.length - 1) => {
 	const n = points.length;
 	const at = (i: number) => points[(i + n) % n];
-	let d = `M${at(0).x} ${at(0).y}`;
-	for (let i = 0; i < (closed ? n : n - 1); i++) {
+	let d = `M${at(from).x} ${at(from).y}`;
+	for (let i = from; i < to; i++) {
 		const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
 		const c1 = p1.sharp ? p1 : { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
 		const c2 = p2.sharp ? p2 : { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
 		d += `C${round(c1.x)} ${round(c1.y)} ${round(c2.x)} ${round(c2.y)} ${p2.x} ${p2.y}`;
 	}
-	return closed ? d + 'Z' : d;
+	return closed && from === 0 && to === n ? d + 'Z' : d;
 };
 
 /** How far along the body (0 = neck, 1 = tail tip) an angle is. */
 const along = (degrees: number) => (degrees - NECK) / (TAIL - NECK);
 /** Body thickness: 15 at the neck, narrowing steadily. He has swallowed the thin end of his tail, so where it
  *  enters his mouth it is still about a third as thick as his neck: an ouroboros, eating himself. */
-const width = (degrees: number) => 15 - 10 * along(degrees);
+const width = (degrees: number) => 15 - 10 * along(degrees) - 2.4 * Math.exp(-(((degrees - 11) / 4) ** 2)); // a pinch at the neck, behind the head
 /** The centre line ripples slightly, so he looks like he's swimming rather than a drawn circle. The ripple fades
  *  out towards both ends so the tail goes straight into the middle of his mouth. */
 const centre = (degrees: number) => R + 1.6 * Math.sin(along(degrees) * Math.PI * 7) * Math.sin(Math.PI * along(degrees)) ** 0.5;
@@ -133,45 +133,55 @@ type Shape = [number, number, boolean?][];
 const shape = (points: Shape, closed = true) => smooth(points.map(([a, offset, sharp]) => ({ ...polar(a, R + offset), sharp })), closed);
 const line = (points: [number, number][]) => points.map(([a, offset]) => polar(a, R + offset));
 
+/** How far the body's outer (1) or inner (-1) edge is from the centre line at an angle, so the head can meet it exactly. */
+const edge = (a: number, side: 1 | -1) => round(centre(a) - R + (side * width(a)) / 2 + side * 0.25);
 const upperLip: Shape = [
-	[-21, 4.6, true], // the hook at the tip of the upper jaw
-	[-17, 4.4],
-	[-10, 4],
-	[-4, 2.8],
-	[-1, 0.2, true], // corner of the mouth
+	[-14, 4.2, true], // front of the upper jaw
+	[-11, 4],
+	[-6, 3.5],
+	[-2.5, 2.4],
+	[0, 0.2, true], // corner of the mouth, far back under the eye as on a snake
 ];
 const lowerLip: Shape = [
-	[-5, -3.1],
-	[-11, -3.6],
-	[-16.5, -3.9],
-	[-19.5, -5.5, true], // tip of the lower jaw
+	[-4, -3],
+	[-9, -3.4],
+	[-12.5, -3.6],
+	[-13.6, -4.3, true], // front of the lower jaw
 ];
-// One outline for the whole head, upper and lower jaw together, so the jaw is part of him rather than stuck on
+// One outline for the whole head: a snake's spade-shaped head, about one and a half times as long as it is deep,
+// rising from a narrower neck to its widest at the back of the jaws, with a short rounded snout.
 const headPoints: Shape = [
-	[14, 7.5], // neck, outside: exactly as thick as the body here, then swelling gently
-	[9, 8.6],
-	[4, 9.8],
-	[0, 10.4], // crown
-	[-5, 10.2], // brow
-	[-9, 9.2],
-	[-14, 8.2], // top of the snout
-	[-18.5, 7.4], // nose
-	[-20.5, 6],
+	[17, edge(17, 1)], // neck, outside, exactly meeting the body
+	[11.5, edge(11.5, 1)],
+	[6, 10],
+	[1.5, 11.6], // crown
+	[-3, 11.6], // over the eye
+	[-7, 10.6],
+	[-10.5, 8.8], // top of the snout
+	[-13.2, 6.8],
+	[-14.2, 5.2], // rounded tip of the snout
 	...upperLip,
 	...lowerLip,
-	[-18, -7.2], // chin
-	[-12, -8.6],
-	[-5, -9.4], // throat
-	[2, -9.2],
-	[8, -8.4],
-	[14, -7.5, true], // neck, inside
+	[-13.2, -6.2], // chin
+	[-9, -8.4],
+	[-3, -10.2],
+	[2.5, -10.8], // back of the jaws, the widest part of the head
+	[7.5, -8.6],
+	[11.5, edge(11.5, -1)],
+	[17, edge(17, -1), true], // neck, inside
 ];
 const head = shape(headPoints);
-// Its outline leaves out the edge across the neck, so the head flows into the body
-const headOutline = shape(headPoints, false);
-// The body's scales and stripe carry on over the neck and fade out towards the face: from fully drawn at 13 degrees
-// to gone at 0 (a gradient used as a mask: white shows, black hides)
-const [fadeFrom, fadeTo] = [polar(13, R), polar(0, R)];
+// The outline is drawn in three parts, each as heavy as the line it joins: the top of the head as heavy as the top of
+// the body, the lips lighter, and the underside as light as the underside of the body. It leaves out the edge across
+// the neck, so the head flows into the body.
+const headPolar = headPoints.map(([a, offset, sharp]) => ({ ...polar(a, R + offset), sharp }));
+const [lipsFrom, lipsTo] = [9, 9 + upperLip.length + lowerLip.length - 1];
+const headTop = smooth(headPolar, false, 0, lipsFrom);
+const headLips = smooth(headPolar, false, lipsFrom, lipsTo);
+const headUnder = smooth(headPolar, false, lipsTo, headPolar.length - 1);
+// The body's scales and stripe carry on over the neck and fade out towards the face: from fully drawn at 14 degrees
+// to gone at 2 (a gradient used as a mask: white shows, black hides)
+const [fadeFrom, fadeTo] = [polar(14, R), polar(2, R)];
 // The inside of the mouth, dark round the tail
 const gullet = shape([...upperLip, ...lowerLip]);
 
@@ -180,16 +190,34 @@ const frillShape: [number, number][] = [[2, 9.5], [5, 17], [7.5, 12], [10.5, 16.
 const frill = list(line(frillShape));
 const frillRays = path([line([[4, 9], [5, 15.5]]), line([[8, 8.5], [10.5, 15]]), line([[12, 8], [14.5, 12.5]])]);
 
-// Lines carved into the head: the brow over the eye, a groove along the upper lip, and the jowl's curves
+/** How far from the centre line a lip is at a given angle, reading along its points. */
+const lipAt = (lip: Shape, a: number) => {
+	const pts = [...lip].sort(([x], [y]) => x - y);
+	const i = Math.max(1, pts.findIndex(([b]) => b >= a));
+	const [[a0, o0], [a1, o1]] = [pts[i - 1], pts[i]];
+	return o0 + ((a - a0) / (a1 - a0)) * (o1 - o0);
+};
+// Lines carved into the head: under the eye, the edge of the plates on the crown, and the jowl
 const headLines = path([
-	line([[-3, 4.9], [-5.2, 4.5], [-7.4, 5]]), // under the eye
-	line([[-19, 5.6], [-12, 5.4], [-5, 4.2], [-1.5, 2.4]]),
-	line([[4.5, -7.4], [5, -4], [2.5, -1.6]]),
-	line([[3, -8.2], [3.4, -5.2], [1.4, -2.8]]),
-	line([[-17.8, 6.8], [-16.6, 7.6], [-16, 6.6]]),
+	line([[-2, 5.9], [-4.2, 5.5], [-6.4, 6]]), // under the eye
+	line([[-12.5, 5.9], [-10, 8], [-6.5, 9.7], [-2, 10.4], [2, 10.4], [6, 8.8]]),
+	line([[-9.5, 8.4], [-10.2, 7.2]]),
+	line([[1.5, 11.5], [1, 10.3]]),
+	line([[5, -8.6], [5.5, -4.4], [3, -1.4]]),
+	line([[3.4, -9.6], [4, -5.6], [2, -2.4]]),
 ]);
+// A row of scales along each lip, as every snake has: a line following the lip, divided into little plates
+const lipRow = (lip: Shape, from: number, to: number, depth: number, step: number) => {
+	const count = Math.floor((to - from) / step);
+	const at = (a: number, d: number) => polar(a, R + lipAt(lip, a) + d);
+	return [
+		Array.from({ length: count + 1 }, (_, i) => at(from + i * step, depth)),
+		...Array.from({ length: count + 1 }, (_, i) => [at(from + i * step, depth * 0.2), at(from + i * step, depth)]),
+	];
+};
+const lipScales = path([...lipRow(upperLip, -13.2, -1.6, 1.6, 1.45), ...lipRow(lowerLip, -12.8, -4.4, -1.5, 1.4)]);
 // Shading in the same way as the body: short cuts in from the shadowed edge, here the underside of the jaw and throat
-const underside: [number, number][] = [[-18.5, -6.4], [-18, -7.2], [-12, -8.6], [-5, -9.4], [2, -9.2], [8, -8.4], [14, -7.5]];
+const underside: [number, number][] = [[-13.6, -4.3], [-13.2, -6.2], [-9, -8.4], [-3, -10.2], [2.5, -10.8], [7.5, -8.6], [11.5, edge(11.5, -1)], [17, edge(17, -1)]];
 const undersideAt = (a: number) => {
 	const i = underside.findIndex(([b]) => b >= a);
 	const [[a0, o0], [a1, o1]] = [underside[Math.max(0, i - 1)], underside[i]];
@@ -197,7 +225,7 @@ const undersideAt = (a: number) => {
 };
 const headShadow = path(
 	// one cut per degree, as long as the body's at the neck, so the shading runs on unbroken
-	Array.from({ length: 32 }, (_, i) => -17.5 + i).map((a) => {
+	Array.from({ length: 30 }, (_, i) => -13 + i).map((a) => {
 		const edge = undersideAt(a);
 		return line([[a, edge], [a + 0.6, edge + 1.9 + rand() * 2.2]]);
 	}),
@@ -210,13 +238,17 @@ const fang = (a: number, from: number, to: number, lean: number) => {
 	return `M${b1.x} ${b1.y}Q${bend.x} ${bend.y} ${tip.x} ${tip.y}L${b2.x} ${b2.y}Z`;
 };
 // Two great fangs hooking down from the upper jaw and a tusk up from the lower, biting into the tail, with small teeth between
-const fangs = [fang(-17.5, 4.4, 1, 0.9), fang(-8.5, 3.6, 0.9, 0.7), fang(-14.5, -3.8, -1.1, 0.7)];
-const teeth = [-15, -12.5, -11, -6, -4].map((a) => fang(a, a > -9 ? 3.2 : 4.1, a > -9 ? 2 : 2.8, 0.3));
+// One long venom fang at the front of the upper jaw, sunk into the tail, and small hooked teeth along both jaws
+const fangs = [fang(-12.4, lipAt(upperLip, -12.4), 0.5, 0.9)];
+const teeth = [
+	...[-10.4, -8.9, -7.4, -5.9, -4.4].map((a) => fang(a, lipAt(upperLip, a), lipAt(upperLip, a) - 1.1, 0.3)),
+	...[-11, -8.6, -6.2].map((a) => fang(a, lipAt(lowerLip, a), lipAt(lowerLip, a) + 0.9, 0.3)),
+];
 // A narrow, glaring eye looking forwards along his snout, under a heavy brow that slopes down towards it
-const eye = shape([[-8, 6.5, true], [-6.4, 7.9], [-4, 8.3], [-2, 7.4, true], [-4, 6], [-6.2, 5.8]]);
-const pupil = polar(-6.2, R + 7);
-const brow = shape([[0.5, 10], [-4, 9.9], [-9.3, 7.7, true], [-4.5, 8.8], [0.5, 9.1]]);
-const nostril = polar(-18.5, R + 6);
+const eye = shape([[-7, 7.4, true], [-5.6, 8.8], [-3.4, 9.2], [-1.6, 8.3, true], [-3.4, 6.9], [-5.4, 6.7]]);
+const pupil = polar(-5.3, R + 7.9);
+const brow = shape([[1, 11], [-3, 10.9], [-7.8, 8.8, true], [-3.5, 9.8], [1, 10.1]]);
+const nostril = polar(-12.4, R + 6.3);
 ---
 
 <svg class:list={['jormungandr', className]} viewBox="-105 -105 210 210" aria-hidden="true" focusable="false">
@@ -255,7 +287,10 @@ const nostril = polar(-18.5, R + 6);
 		{rings.map(({ x, y, r }) => <circle class="ring" cx={x} cy={y} r={r} />)}
 	</g>
 	<path class="cut shadow" d={headShadow} />
-	<path class="head" d={headOutline} />
+	<path class="cut heavy" d={headTop} />
+	<path class="cut lips" d={headLips} />
+	<path class="cut" d={headUnder} />
+	<path class="cut fine" d={lipScales} />
 	<path class="cut fine" d={headLines} />
 	{[...fangs, ...teeth].map((d) => <path class="fang" d={d} />)}
 	<path class="eye" d={eye} />
@@ -295,6 +330,9 @@ const nostril = polar(-18.5, R + 6);
 	.cut.heavy {
 		stroke-width: 1.9;
 	}
+	.cut.lips {
+		stroke-width: 1.3;
+	}
 	.cut.fine {
 		stroke-width: 0.45;
 	}
@@ -304,11 +342,6 @@ const nostril = polar(-18.5, R + 6);
 	}
 	.cut.shadow {
 		stroke-width: 0.4;
-	}
-	.head {
-		fill: none;
-		stroke: var(--ink);
-		stroke-width: 1.6;
 	}
 	.gullet {
 		fill: #5a1a12;
