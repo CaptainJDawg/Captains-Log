@@ -126,8 +126,7 @@ const fins = finShapes.map(({ a, base, height, lean }) => {
 });
 const finRays = path(finShapes.map(({ a, base, height, lean }) => [polar(a, base), polar(a + lean * 0.8, base + height * 0.8)]));
 
-// The head, drawn after the Münster serpent's: a heavy brow, a blunt snout with a hooked upper lip, and a
-// lower jaw hinged far back, its jowl marked by curved cuts. It faces anticlockwise, jaws gaping round a thick length of tail.
+// The head faces anticlockwise, its jaws closed round a thick length of his own tail.
 // Each point is [degrees, distance from the centre line, whether it is a sharp corner].
 type Shape = [number, number, boolean?][];
 const shape = (points: Shape, closed = true) => smooth(points.map(([a, offset, sharp]) => ({ ...polar(a, R + offset), sharp })), closed);
@@ -136,17 +135,17 @@ const line = (points: [number, number][]) => points.map(([a, offset]) => polar(a
 /** How far the body's outer (1) or inner (-1) edge is from the centre line at an angle, so the head can meet it exactly. */
 const edge = (a: number, side: 1 | -1) => round(centre(a) - R + (side * width(a)) / 2 + side * 0.25);
 const upperLip: Shape = [
-	[-15.6, 4.2, true], // front of the upper jaw
-	[-12, 3.9],
-	[-7, 3.5],
-	[-3, 2.6],
+	[-15.6, 3.6, true], // front of the upper jaw
+	[-12, 3.3],
+	[-7, 3.1],
+	[-3, 2.4],
 	[0, 0.3, true], // corner of the mouth, far back under the eye
 ];
 const lowerLip: Shape = [
-	[-4, -3],
-	[-9, -3.4],
-	[-13, -3.6],
-	[-14.4, -4.2, true], // front of the lower jaw
+	[-4, -2.8],
+	[-9, -3.1],
+	[-13, -3.2],
+	[-14.4, -3.7, true], // front of the lower jaw
 ];
 // One outline for the whole head, in the spirit of the dragon heads carved on Viking longships: a long wedge with a
 // jutting brow, a dip along the bridge of the snout and a strong jaw, rising from a narrower neck.
@@ -155,7 +154,7 @@ const headPoints: Shape = [
 	[11.5, edge(11.5, 1)],
 	[6, 9.4],
 	[1.5, 11.2], // crown, where the horns grow
-	[-3.5, 11.4, true], // the ridge of the brow
+	[-3.5, 11.2], // the brow
 	[-6.5, 9.4], // dipping along the bridge of the snout
 	[-11, 8],
 	[-14.2, 7.6], // nose
@@ -209,13 +208,6 @@ const horns = [
 	horn([-2.5, 10.9], [2.5, 10.4], [6, 17.5], [8, 13.6], [21, 17.2]),
 ];
 
-/** How far from the centre line a lip is at a given angle, reading along its points. */
-const lipAt = (lip: Shape, a: number) => {
-	const pts = [...lip].sort(([x], [y]) => x - y);
-	const i = Math.max(1, pts.findIndex(([b]) => b >= a));
-	const [[a0, o0], [a1, o1]] = [pts[i - 1], pts[i]];
-	return o0 + ((a - a0) / (a1 - a0)) * (o1 - o0);
-};
 // Lines carved into the head: a groove along the upper jaw, the edge of the jaw muscle, and the curl at the hinge of
 // the jaw that Norse carvers gave their serpents
 const headLines = path([
@@ -226,9 +218,8 @@ const curl = smooth(
 	([[0, 0.4], [3, 2], [5.8, 1.5], [6.8, -0.5], [5.6, -2], [4.3, -1.5], [4.5, -0.5], [5.4, -0.7]] as Spot[]).map(([a, offset]) => polar(a, R + offset)),
 	false,
 );
-// Shading in the same way as the body: short cuts in from the shadowed edge, here the underside of the jaw and throat,
-// and a few under the brow, deepening the eye socket
-const underside: Spot[] = [[-14.4, -4.2], [-14, -6], [-9, -7.8], [-3, -9.4], [2.5, -10], [7.5, -8.2], [11.5, edge(11.5, -1)], [17, edge(17, -1)]];
+// Shading in the same way as the body: short cuts in from the shadowed edge, here the underside of the jaw and throat
+const underside: Spot[] = [[-14.4, -3.7], [-14, -6], [-9, -7.8], [-3, -9.4], [2.5, -10], [7.5, -8.2], [11.5, edge(11.5, -1)], [17, edge(17, -1)]];
 const undersideAt = (a: number) => {
 	const i = underside.findIndex(([b]) => b >= a);
 	const [[a0, o0], [a1, o1]] = [underside[Math.max(0, i - 1)], underside[i]];
@@ -240,20 +231,15 @@ const headShadow = path([
 		const edge = undersideAt(a);
 		return line([[a, edge], [a + 0.6, edge + 1.9 + rand() * 2.2]]);
 	}),
-	...[-8.2, -7.3, -6.4].map((a) => line([[a, 8.6 - (a + 8.2) * 0.3], [a + 0.4, 7.2]])),
 ]);
-/** A curved fang from the lip at `from` to its point at `to`, leaning `lean` degrees forwards. */
-const fang = (a: number, from: number, to: number, lean: number) => {
-	const [b1, tip, b2] = line([[a + 0.9, from], [a - lean, to], [a - 0.9, from]]);
-	const [bend] = line([[a + 0.7, (from + to) / 2]]);
-	return `M${b1.x} ${b1.y}Q${bend.x} ${bend.y} ${tip.x} ${tip.y}L${b2.x} ${b2.y}Z`;
-};
-// The jaws are clamped shut on the tail: just one long fang from each jaw, sunk into it
-const fangs = [fang(-12.6, lipAt(upperLip, -12.6), 0.4, 1), fang(-10.6, lipAt(lowerLip, -10.6), -0.6, 0.8)];
-// An amber eye with a snake's slit pupil, looking forwards along his snout, under the heavy ridge of the brow
-const eye = shape([[-7.4, 7, true], [-5.4, 8.6], [-3, 9.4], [-1.2, 8.9, true], [-3.2, 7.6], [-5.4, 6.9]]);
-const pupil = shape([[-4.5, 9.3, true], [-4.05, 8.2], [-4.4, 7.2, true], [-4.85, 8.2]]);
-const brow = shape([[1.5, 11], [-3.5, 11.4], [-8.4, 8.3, true], [-3.5, 10.1], [1.5, 10.2]]);
+// A calm, level amber eye with a round pupil: watchful and wise rather than angry, as suits a symbol of eternity.
+// A fine line over it marks the brow, and another the upper lid.
+const eye = shape([[-7, 7.9, true], [-5.2, 9.2], [-3, 9.4], [-1.4, 8.4, true], [-3.2, 7.3], [-5.2, 7.2]]);
+const pupil = polar(-4.4, R + 8.3);
+const eyeLines = path([
+	line([[-8, 9.2], [-5.2, 10.4], [-1.8, 10.3], [0.5, 9.4]]), // brow
+	line([[-6.6, 8.5], [-5, 9.4], [-3, 9.6], [-1.6, 8.7]]), // upper lid
+]);
 const nostril = polar(-14, R + 6.4);
 ---
 
@@ -304,10 +290,9 @@ const nostril = polar(-14, R + 6.4);
 	<path class="cut" d={headUnder} />
 	<path class="cut curl" d={curl} />
 	<path class="cut fine" d={headLines} />
-	{fangs.map((d) => <path class="fang" d={d} />)}
 	<path class="eye" d={eye} />
-	<path class="pupil" d={pupil} />
-	<path class="brow" d={brow} />
+	<circle class="pupil" cx={pupil.x} cy={pupil.y} r="0.95" />
+	<path class="cut fine" d={eyeLines} />
 	<circle class="nostril" cx={nostril.x} cy={nostril.y} r="0.7" />
 </svg>
 
@@ -359,7 +344,7 @@ const nostril = polar(-14, R + 6.4);
 		stroke-width: 0.4;
 	}
 	.gullet {
-		fill: #5a1a12;
+		fill: #4a3220;
 		stroke: var(--ink);
 		stroke-width: 0.6;
 	}
@@ -376,18 +361,10 @@ const nostril = polar(-14, R + 6.4);
 		stroke: var(--ink);
 		stroke-width: 0.8;
 	}
-	.fang {
-		fill: #f5e8c8;
-		stroke: var(--ink);
-		stroke-width: 0.4;
-	}
 	.eye {
 		fill: #d9a43a; /* amber, brushed on like the rest of the colour */
 		stroke: var(--ink);
 		stroke-width: 0.8;
-	}
-	.brow {
-		fill: var(--ink);
 	}
 	.pupil,
 	.nostril {
