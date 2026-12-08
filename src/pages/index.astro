@@ -11,6 +11,7 @@ import Monster from '../components/Monster.astro';
 import Spyglass from '../components/Spyglass.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import Todo from '../components/Todo.astro';
 import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
@@ -22,8 +23,6 @@ const aboutMe = await getSection('about-me');
 const { Content: Bio } = await render(aboutMe);
 const { skills, careerInterests } = aboutMe.data;
 const featured = (await getProjects()).filter((project) => project.data.featured);
-// "Astro, TypeScript and Vitest": a list written out as a sentence would say it
-const listOf = (items: string[]) => new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(items);
 
 // The CV button appears once public/cv.pdf exists.
 const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
@@ -67,57 +66,62 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 				</div>
 			</section>
 
-			<!-- One leaf of the captain's log: entries down the page, short lists in the margin -->
-			<div class="leaf voyage">
-				<section class="entry" aria-labelledby="about-heading">
-					<p class="entry-mark"><span class="number" aria-hidden="true">I</span></p>
-					<div class="entry-body">
-						<h2 id="about-heading">About me</h2>
-						<div class="bio"><Bio /></div>
-					</div>
-					<aside class="entry-notes" aria-label="Skills and interests">
-						<h2 class="note-heading" id="skills-heading">Key skills</h2>
-						<ul class="skills" aria-labelledby="skills-heading">{skills.map((skill) => <li>{skill}</li>)}</ul>
-						<h2 class="note-heading" id="interests-heading">Career interests</h2>
-						<ul class="interests" aria-labelledby="interests-heading">{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
-					</aside>
+			<!-- The voyage: a dotted route down the page with a numbered waypoint at each stop. -->
+			<div class="voyage">
+				<section class="card stop" aria-labelledby="about-heading">
+					<p class="eyebrow">Port of departure</p>
+					<h2 id="about-heading">About me</h2>
+					<div class="bio"><Bio /></div>
 				</section>
 
-				<!-- Pasted into the log: real monsters from 16th-century prints (credits in Declarations) -->
-				<div class="passage serpent">
+				<div class="columns stop">
+					<section class="card" aria-labelledby="skills-heading">
+						<p class="eyebrow">Cargo</p>
+						<h2 id="skills-heading">Key skills</h2>
+						<ul class="tags">{skills.map((skill) => <li>{skill}</li>)}</ul>
+					</section>
+					<section class="card" aria-labelledby="interests-heading">
+						<p class="eyebrow">Heading</p>
+						<h2 id="interests-heading">Career interests</h2>
+						<ul class="interests">{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
+					</section>
+				</div>
+
+				<!-- Sights along the route: real monsters from 16th-century prints (credits in Declarations) -->
+				<div class="sea-passage">
 					<p class="warning" aria-hidden="true">Hic sunt dracones</p>
 					<Monster {...monsters.munsterSerpent} />
 				</div>
 
-				<section class="entry" aria-labelledby="projects-heading">
-					<p class="entry-mark"><span class="number" aria-hidden="true">II</span></p>
-					<div class="entry-body">
-						<h2 id="projects-heading">Featured projects</h2>
-						{featured.length > 0 ? (
-							<ul class="projects">
-								{featured.map((project) => (
-									<li>
-										<h3 class="project-name"><a href={withBase(`/projects/${project.id}/`)}>{project.data.title}</a></h3>
-										<p>{project.data.summary}</p>
-										{project.data.tech.length > 0 && <p class="built-with">Built with {listOf(project.data.tech)}</p>}
-									</li>
-								))}
-							</ul>
-						) : (
-							<Todo>Mark 2–3 projects with <code>featured: true</code> to show them here.</Todo>
-						)}
-						<p class="more"><a href={withBase('/projects')}>All projects →</a></p>
+				<section class="block stop" aria-labelledby="projects-heading">
+					<div class="block-heading">
+						<div>
+							<p class="eyebrow">Ships built</p>
+							<h2 id="projects-heading">Featured projects</h2>
+						</div>
+						<a href={withBase('/projects')}>All projects →</a>
 					</div>
+					{featured.length > 0 ? (
+						<div class="projects">{featured.map((project) => <ProjectCard project={project} />)}</div>
+					) : (
+						<Todo>Mark 2–3 projects with <code>featured: true</code> to show them here.</Todo>
+					)}
 				</section>
 
-				<div class="passage scraps">
-					<Monster class="scrap scrap-left" {...monsters.cartaMarinaSerpent} />
-					<Monster class="scrap scrap-right" {...monsters.orteliusWhale} />
+				<div class="scraps">
+					<Monster
+						class="scrap scrap-left"
+						{...monsters.cartaMarinaSerpent}
+					/>
+					<Monster
+						class="scrap scrap-right"
+						{...monsters.orteliusWhale}
+					/>
 				</div>
 
-				<section class="entry" aria-labelledby="contact-heading">
-					<p class="entry-mark"><span class="number" aria-hidden="true">III</span></p>
-					<div class="entry-body">
+				<div class="columns stop">
+					<section class="card" aria-labelledby="contact-heading">
+						<p class="eyebrow">Signal station</p>
 						<h2 id="contact-heading">Contact</h2>
 						<dl class="contact">
 							<dt>Email</dt>
@@ -131,14 +135,16 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 								</>
 							)}
 						</dl>
-					</div>
-					<aside class="entry-notes" aria-labelledby="bookshelf-heading">
-						<h2 class="note-heading" id="bookshelf-heading">Off duty</h2>
-						<p>My bookshelf and book reviews: <a href={withBase('/bookshelf')}>the Captain's Log →</a></p>
-					</aside>
-				</section>
+					</section>
+					<section class="card off-duty" aria-labelledby="bookshelf-heading">
+						<p class="eyebrow">Off duty</p>
+						<h2 id="bookshelf-heading">The Captain's Log</h2>
+						<p>My bookshelf and book reviews.</p>
+						<a class="button secondary" href={withBase('/bookshelf')}>Browse the bookshelf</a>
+					</section>
+				</div>
 
-				<div class="passage last">
+				<div class="sea-passage last">
 					<Monster {...monsters.gesnerWhale} />
 				</div>
 			</div>
@@ -150,8 +156,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 
 <style>
 	main {
-		/* Wider than other pages: the leaf has a log column and a margin as well as the text */
-		--content-width: 1060px;
+		--content-width: 980px;
 	}
 
 	/* ---------- Hero: portrait in a brass ring, with a compass rose behind ---------- */
@@ -242,81 +247,159 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		gap: 0.6rem;
 	}
 
-	/* ---------- The log leaf ---------- */
-	/* The route (the leaf's red margin line) ends at the foot of the page: X marks the spot */
+	/* ---------- The voyage: dotted route, numbered waypoints, X at the end ---------- */
 	.voyage {
-		padding-bottom: calc(var(--pad) + 2.5rem);
+		--gutter: 4.25rem;
+		position: relative;
+		padding-left: var(--gutter);
+		counter-reset: waypoint;
 	}
+	/* The route: a dashed line that weaves gently down the left margin */
+	.voyage::before {
+		position: absolute;
+		top: 1rem;
+		bottom: 1.5rem;
+		left: calc(var(--gutter) / 2 - 12px);
+		width: 24px;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='120' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 C 24 30, 0 90, 12 120' fill='none' stroke='%238c2a19' stroke-width='2' stroke-dasharray='6 6'/%3E%3C/svg%3E") repeat-y;
+		content: '';
+	}
+	/* The destination: X marks the spot */
 	.voyage::after {
 		position: absolute;
-		bottom: calc(var(--pad) - 0.25rem);
-		left: calc(var(--pad) + var(--log-col) / 2);
+		bottom: 0;
+		left: calc(var(--gutter) / 2);
 		color: var(--accent);
 		font-family: var(--font-heading);
 		font-size: 2.4rem;
 		line-height: 1;
 		content: '✕';
+		translate: -50% 40%;
+	}
+	.stop {
+		position: relative;
+		counter-increment: waypoint;
+	}
+	/* A waypoint: a numbered ring on the route beside each stop, in Roman numerals like chart references */
+	.stop::before {
+		position: absolute;
+		top: 1.6rem;
+		left: calc(var(--gutter) / -2);
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: 1px solid var(--ink);
+		border-radius: 50%;
+		background: var(--surface);
+		box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--ink);
+		color: var(--ink);
+		font-family: var(--font-heading);
+		font-size: 1.05rem;
+		content: counter(waypoint, upper-roman);
 		translate: -50% 0;
 	}
-	.bio {
-		font-size: 1.15rem;
+	.block.stop::before {
+		top: 0.2rem;
 	}
 
-	/* Margin notes: skills as one run of words, interests with chart-red diamonds */
-	.skills {
+	/* ---------- Monsters along the route ---------- */
+	.sea-passage {
+		position: relative;
+		margin: 2.5rem auto 0;
+		max-width: 760px;
+	}
+	.sea-passage.last {
+		max-width: 620px;
+		margin-top: 3rem;
+	}
+	.warning {
+		position: absolute;
+		top: -0.4rem;
+		left: 0;
+		z-index: 1;
+		margin: 0;
+		color: var(--eyebrow);
+		font-family: var(--font-heading);
+		font-size: 1.3rem;
+		font-style: italic;
+		rotate: -4deg;
+	}
+	/* Two torn scraps pinned to the chart at slightly different angles */
+	.scraps {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.1rem 0;
+		align-items: center;
+		justify-content: center;
+		gap: 1.5rem 2.5rem;
+		margin-top: 3rem;
 	}
-	.skills li:not(:last-child)::after {
-		margin: 0 0.45rem;
-		color: var(--accent);
-		content: '·';
+	.scraps :global(.scrap) {
+		width: min(100%, 420px);
+		filter: drop-shadow(0 6px 8px rgba(42, 28, 16, 0.35));
+	}
+	.scraps :global(.scrap-left) {
+		width: min(100%, 320px); /* about the scan's own size, so it isn't blown up and blurred */
+		rotate: -2.5deg;
+	}
+	.scraps :global(.scrap-right) {
+		width: min(100%, 380px);
+		rotate: 2deg;
+	}
+
+	.bio {
+		font-size: 1.2rem;
+	}
+	.columns {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+		gap: 0 1.5rem;
+	}
+	/* Career interests marked with chart-red diamonds */
+	.interests {
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 	.interests li {
 		position: relative;
-		padding-left: 1.2rem;
+		padding-left: 1.4rem;
 	}
 	.interests li + li {
-		margin-top: 0.3rem;
+		margin-top: 0.35rem;
 	}
 	.interests li::before {
 		position: absolute;
 		top: 0.55em;
-		left: 0.1rem;
-		width: 0.45rem;
-		height: 0.45rem;
+		left: 0.15rem;
+		width: 0.5rem;
+		height: 0.5rem;
 		border: 1px solid var(--ink);
 		background: var(--accent);
 		content: '';
 		rotate: 45deg;
 	}
-
-	/* Projects: written into the log as entries of their own, not boxed */
-	.projects {
-		margin: 0;
-		padding: 0;
-		list-style: none;
+	.block {
+		margin-top: 2.75rem;
 	}
-	.projects li + li {
-		margin-top: 1.5rem;
+	.block-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-bottom: 1rem;
 	}
-	.project-name {
-		margin: 0 0 0.25rem;
-		font-size: 1.45rem;
-	}
-	.projects p {
+	.block-heading h2 {
 		margin: 0;
 	}
-	.built-with {
-		margin-top: 0.3rem !important;
-		color: var(--ink-muted);
-		font-family: var(--font-heading);
-		font-style: italic;
-	}
-	.more {
-		margin: 1.25rem 0 0;
+	.block-heading a {
 		font-weight: 700;
+	}
+	.projects {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: 1rem;
 	}
 	.contact {
 		display: grid;
@@ -331,44 +414,14 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 	.contact dd {
 		min-width: 0;
 		margin: 0;
-		/* Long addresses may break anywhere rather than overflow the page on phones */
+		/* Long addresses may break anywhere rather than overflow the card on phones */
 		overflow-wrap: anywhere;
 	}
-
-	/* ---------- Pasted into the log: woodcuts and torn scraps ---------- */
-	.passage {
-		position: relative;
-		margin-inline: auto;
+	.off-duty p:not(.eyebrow) {
+		color: var(--ink-muted);
 	}
-	.serpent {
-		max-width: 760px;
-	}
-	.last {
-		max-width: 600px;
-	}
-	.warning {
-		position: absolute;
-		top: -0.4rem;
-		left: 0;
-		z-index: 1;
-		margin: 0;
-		color: var(--eyebrow);
-		font-family: var(--font-heading);
-		font-size: 1.3rem;
-		font-style: italic;
-		rotate: -4deg;
-	}
-	/* Two torn scraps pasted in at slightly different angles */
-	.scraps :global(.scrap) {
-		filter: drop-shadow(0 6px 8px rgba(42, 28, 16, 0.35));
-	}
-	.scraps :global(.scrap-left) {
-		width: min(100%, 300px); /* about the scan's own size, so it isn't blown up and blurred */
-		rotate: -2.5deg;
-	}
-	.scraps :global(.scrap-right) {
-		width: min(100%, 380px);
-		rotate: 2deg;
+	.off-duty .button {
+		margin-top: 1rem;
 	}
 
 	@media (max-width: 640px) {
@@ -385,8 +438,13 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		.actions {
 			justify-content: center;
 		}
-		.voyage::after {
-			left: 50%;
+		.voyage {
+			--gutter: 2.75rem;
+		}
+		.stop::before {
+			width: 2rem;
+			height: 2rem;
+			font-size: 0.85rem;
 		}
 	}
 </style>
