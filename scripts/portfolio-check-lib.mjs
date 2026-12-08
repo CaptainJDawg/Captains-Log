@@ -48,17 +48,14 @@ const joinWords = (...parts) => parts.flat(Infinity).filter(Boolean).join('\n');
  * `content` holds parsed entries: { sections: {id: {data, body}}, talks, activities, goals, resources } (arrays of {data, body}).
  */
 export function sectionWordCounts(content) {
-	const { sections, talks, activities, goals, resources } = content;
+	const { sections, talks, activities, goals } = content;
 	const extra = {
 		'about-me': (s) => joinWords(s.data.skills ?? [], s.data.careerInterests ?? []),
 		'learned-from-others': () => joinWords(talks.map((talk) => talk.body)),
 		development: () =>
 			joinWords(activities.map((a) => [a.data.situation, a.data.learning, a.data.application, a.data.nextStep])),
-		next: () =>
-			joinWords(
-				goals.map((g) => [g.data.title, g.data.why, g.data.actions ?? []]),
-				resources.map((r) => [r.data.title, r.data.annotation]),
-			),
+		// Resource annotations are left out: the brief says Reading & References are not in the word count.
+		next: () => joinWords(goals.map((g) => [g.data.title, g.data.why, g.data.actions ?? []])),
 	};
 	return Object.entries(sections)
 		.filter(([, section]) => section.data.order)
@@ -69,6 +66,16 @@ export function sectionWordCounts(content) {
 			const status = words < min ? 'too short' : words > max ? 'too long' : 'ok';
 			return { id, order: section.data.order, title: section.data.title, words, min, max, status };
 		});
+}
+
+/** The brief's recommended length for the whole portfolio, excluding evidence, links, CV and references. */
+export const TOTAL_WORDS = { min: 1500, max: 2000 };
+
+/** Adds up the graded sections and checks the total against the brief's 1,500–2,000 words. */
+export function totalWordCount(rows) {
+	const words = rows.reduce((sum, row) => sum + row.words, 0);
+	const status = words < TOTAL_WORDS.min ? 'too short' : words > TOTAL_WORDS.max ? 'too long' : 'ok';
+	return { words, ...TOTAL_WORDS, status };
 }
 
 /** Evidence the brief asks for that is still missing. */

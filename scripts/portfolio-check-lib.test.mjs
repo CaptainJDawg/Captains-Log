@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countWords, findPlaceholders, missingEvidence, sectionWordCounts, splitFrontmatter } from './portfolio-check-lib.mjs';
+import { countWords, findPlaceholders, missingEvidence, sectionWordCounts, totalWordCount, splitFrontmatter } from './portfolio-check-lib.mjs';
 
 describe('splitFrontmatter', () => {
 	it('parses YAML and returns the body', () => {
@@ -61,8 +61,17 @@ describe('sectionWordCounts', () => {
 	it('orders graded sections, adds related content and flags ranges', () => {
 		expect(sectionWordCounts(content)).toEqual([
 			{ id: 'about-me', order: 1, title: 'About', words: 3, min: 5, max: 6, status: 'too short' },
-			{ id: 'next', order: 7, title: 'Next', words: 9, min: 3, max: 10, status: 'ok' },
+			{ id: 'next', order: 7, title: 'Next', words: 7, min: 3, max: 10, status: 'ok' }, // resources not counted
 		]);
+	});
+});
+
+describe('totalWordCount', () => {
+	it("checks the whole portfolio against the brief's 1,500–2,000 words", () => {
+		const rows = (...words) => words.map((n) => ({ words: n }));
+		expect(totalWordCount(rows(1000, 499))).toMatchObject({ words: 1499, status: 'too short' });
+		expect(totalWordCount(rows(1500))).toMatchObject({ words: 1500, min: 1500, max: 2000, status: 'ok' });
+		expect(totalWordCount(rows(2000, 1)).status).toBe('too long');
 	});
 });
 
