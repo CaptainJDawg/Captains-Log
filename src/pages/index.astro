@@ -5,6 +5,10 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import placeholderPhoto from '../assets/captain-headshot.svg';
 import BaseHead from '../components/BaseHead.astro';
+import CompassRose from '../components/CompassRose.astro';
+import Jormungandr from '../components/Jormungandr.astro';
+import Monster from '../components/Monster.astro';
+import Spyglass from '../components/Spyglass.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -12,6 +16,7 @@ import Todo from '../components/Todo.astro';
 import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
+import { monsters } from '../data/monsters';
 
 const { name, headline, email, linkedin, github, photo } = await getProfile();
 const aboutMe = await getSection('about-me');
@@ -32,140 +37,355 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		<Header />
 		<main id="main">
 			<section class="hero" aria-labelledby="page-title">
-				<Image
-					class="photo"
-					src={photo ?? placeholderPhoto}
-					alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
-					widths={[220, 440]}
-					sizes="13rem"
-				/>
+				<CompassRose class="hero-rose" />
+				<div class="portrait">
+					<Jormungandr class="world-serpent" />
+					<Image
+						class="photo"
+						src={photo ?? placeholderPhoto}
+						alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
+						widths={[220, 440]}
+						sizes="13rem"
+					/>
+				</div>
 				<div class="intro">
+					<p class="coordinates">52°40′ N · 8°34′ W · Limerick</p>
 					<h1 id="page-title">{name}</h1>
 					<p class="headline">{headline}</p>
 					<div class="actions">
+						<a class="button" href={withBase('/portfolio')}>View portfolio</a>
 						<a class="button linkedin" href={linkedin} rel="me noopener">Connect on LinkedIn</a>
 						{hasCv && (
 							<a class="button secondary" href={withBase('/cv.pdf')} download>
 								Download CV
 							</a>
 						)}
-						<a class="button secondary" href={withBase('/portfolio')}>View portfolio</a>
 					</div>
 					{!photo && <Todo>Add a professional photo: set <code>photo</code> in <code>src/content/authors/jonathan-murphy.md</code>.</Todo>}
 					{!hasCv && <Todo>Add your CV as <code>public/cv.pdf</code> and a download button will appear.</Todo>}
 				</div>
 			</section>
 
-			<section class="card" aria-labelledby="about-heading">
-				<p class="eyebrow">Section 1</p>
-				<h2 id="about-heading">About me</h2>
-				<div class="bio"><Bio /></div>
-			</section>
-
-			<div class="columns">
-				<section class="card" aria-labelledby="skills-heading">
-					<h2 id="skills-heading">Key skills</h2>
-					<ul class="tags">{skills.map((skill) => <li>{skill}</li>)}</ul>
+			<!-- The voyage: a dotted route down the page with a numbered waypoint at each stop. -->
+			<div class="voyage">
+				<section class="card stop" aria-labelledby="about-heading">
+					<p class="eyebrow">Port of departure</p>
+					<h2 id="about-heading">About me</h2>
+					<div class="bio"><Bio /></div>
 				</section>
-				<section class="card" aria-labelledby="interests-heading">
-					<h2 id="interests-heading">Career interests</h2>
-					<ul class="interests">{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
-				</section>
-			</div>
 
-			<section class="block" aria-labelledby="projects-heading">
-				<div class="block-heading">
-					<h2 id="projects-heading">Featured projects</h2>
-					<a href={withBase('/projects')}>All projects →</a>
+				<div class="columns stop">
+					<section class="card" aria-labelledby="skills-heading">
+						<p class="eyebrow">Cargo</p>
+						<h2 id="skills-heading">Key skills</h2>
+						<ul class="tags">{skills.map((skill) => <li>{skill}</li>)}</ul>
+					</section>
+					<section class="card" aria-labelledby="interests-heading">
+						<p class="eyebrow">Heading</p>
+						<h2 id="interests-heading">Career interests</h2>
+						<ul class="interests">{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
+					</section>
 				</div>
-				{featured.length > 0 ? (
-					<div class="projects">{featured.map((project) => <ProjectCard project={project} />)}</div>
-				) : (
-					<Todo>Mark 2–3 projects with <code>featured: true</code> to show them here.</Todo>
-				)}
-			</section>
 
-			<div class="columns">
-				<section class="card" aria-labelledby="contact-heading">
-					<h2 id="contact-heading">Contact</h2>
-					<dl class="contact">
-						<dt>Email</dt>
-						<dd><a href={`mailto:${email}`}>{email}</a></dd>
-						<dt>LinkedIn</dt>
-						<dd><a href={linkedin} rel="me noopener">{linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd>
-						{github && (
-							<>
-								<dt>GitHub</dt>
-								<dd><a href={github} rel="me noopener">{github.replace(/^https?:\/\//, '')}</a></dd>
-							</>
-						)}
-					</dl>
+				<!-- Sights along the route: real monsters from 16th-century prints (credits in Declarations) -->
+				<div class="sea-passage">
+					<p class="warning" aria-hidden="true">Hic sunt dracones</p>
+					<Monster {...monsters.munsterSerpent} />
+				</div>
+
+				<section class="block stop" aria-labelledby="projects-heading">
+					<div class="block-heading">
+						<div>
+							<p class="eyebrow">Ships built</p>
+							<h2 id="projects-heading">Featured projects</h2>
+						</div>
+						<a href={withBase('/projects')}>All projects →</a>
+					</div>
+					{featured.length > 0 ? (
+						<div class="projects">{featured.map((project) => <ProjectCard project={project} />)}</div>
+					) : (
+						<Todo>Mark 2–3 projects with <code>featured: true</code> to show them here.</Todo>
+					)}
 				</section>
-				<section class="card off-duty" aria-labelledby="bookshelf-heading">
-					<p class="eyebrow">Off duty</p>
-					<h2 id="bookshelf-heading">The Captain's Log</h2>
-					<p>My bookshelf and book reviews.</p>
-					<a class="button secondary" href={withBase('/bookshelf')}>Browse the bookshelf</a>
-				</section>
+
+				<div class="scraps">
+					<Monster
+						class="scrap scrap-left"
+						{...monsters.cartaMarinaSerpent}
+					/>
+					<Monster
+						class="scrap scrap-right"
+						{...monsters.orteliusWhale}
+					/>
+				</div>
+
+				<div class="columns stop">
+					<section class="card" aria-labelledby="contact-heading">
+						<p class="eyebrow">Signal station</p>
+						<h2 id="contact-heading">Contact</h2>
+						<dl class="contact">
+							<dt>Email</dt>
+							<dd><a href={`mailto:${email}`}>{email}</a></dd>
+							<dt>LinkedIn</dt>
+							<dd><a href={linkedin} rel="me noopener">{linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd>
+							{github && (
+								<>
+									<dt>GitHub</dt>
+									<dd><a href={github} rel="me noopener">{github.replace(/^https?:\/\//, '')}</a></dd>
+								</>
+							)}
+						</dl>
+					</section>
+					<section class="card off-duty" aria-labelledby="bookshelf-heading">
+						<p class="eyebrow">Off duty</p>
+						<h2 id="bookshelf-heading">The Captain's Log</h2>
+						<p>My bookshelf and book reviews.</p>
+						<a class="button secondary" href={withBase('/bookshelf')}>Browse the bookshelf</a>
+					</section>
+				</div>
+
+				<div class="sea-passage last">
+					<Monster {...monsters.gesnerWhale} />
+				</div>
 			</div>
 		</main>
+		<Spyglass />
 		<Footer />
 	</body>
 </html>
 
 <style>
 	main {
-		--content-width: 960px;
+		--content-width: 980px;
 	}
+
+	/* ---------- Hero: portrait in a brass ring, with a compass rose behind ---------- */
 	.hero {
+		position: relative;
+		/* Its own layer, so the compass rose (z-index -1) sits behind the hero but in front of the paper */
+		isolation: isolate;
 		display: grid;
 		grid-template-columns: auto 1fr;
 		align-items: center;
 		gap: clamp(1.5rem, 5vw, 3rem);
-		margin-bottom: 1rem;
+		margin-bottom: clamp(2.5rem, 6vw, 4rem);
+	}
+	/* :global because the svg belongs to CompassRose, whose elements don't carry this page's style scope */
+	.hero :global(.hero-rose) {
+		position: absolute;
+		top: 50%;
+		right: -2rem;
+		z-index: -1;
+		width: clamp(16rem, 34vw, 22rem);
+		opacity: 0.22;
+		/* A very slow turn, like a compass card settling */
+		animation: turn 240s linear infinite;
+		translate: 0 -50%;
+	}
+	@keyframes turn {
+		to {
+			rotate: 360deg;
+		}
+	}
+	/* Jörmungandr coils round the portrait. His drawing is 210 units across and the photo fills
+	   the middle 148, so the serpent is drawn 210/148 times the photo's size, centred on it. */
+	.portrait {
+		position: relative;
+		width: max-content;
+		margin: 2.5rem;
+	}
+	.portrait :global(.world-serpent) {
+		position: absolute;
+		inset: calc((210 / 148 - 1) / -2 * 100%);
+		z-index: 1;
+		/* He circles the world very slowly, anticlockwise: head first, chasing his own tail into his mouth.
+		   (In CSS a positive angle turns clockwise, so anticlockwise is negative.) */
+		animation: circle 180s linear infinite;
+		filter: drop-shadow(0 3px 3px rgba(42, 28, 16, 0.35));
+		pointer-events: none;
+	}
+	@keyframes circle {
+		to {
+			rotate: -360deg;
+		}
 	}
 	.photo {
+		display: block;
 		width: clamp(9rem, 24vw, 13rem);
 		height: auto;
 		aspect-ratio: 1;
 		object-fit: cover;
-		border: 4px solid var(--surface);
+		border: 2px solid var(--ink);
 		border-radius: 50%;
 		background: var(--tag-bg);
-		box-shadow: 0 0 0 2px var(--gold), var(--shadow);
+		/* Sepia toning so the photo sits in the old chart */
+		filter: sepia(0.25) contrast(1.05);
+	}
+	.coordinates {
+		margin-bottom: 0.4rem;
+		color: var(--eyebrow);
+		font-family: var(--font-heading);
+		font-size: 1.1rem;
+		font-style: italic;
+		letter-spacing: 0.04em;
 	}
 	h1 {
-		margin-bottom: 0.25rem;
+		margin-bottom: 0.2rem;
+		font-size: clamp(2.8rem, 7vw, 4.4rem);
+		line-height: 1;
 	}
 	.headline {
-		margin-bottom: 1.25rem;
+		margin-bottom: 1.4rem;
 		color: var(--ink-muted);
-		font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+		font-family: var(--font-heading);
+		font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+		font-style: italic;
 	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6rem;
 	}
+
+	/* ---------- The voyage: dotted route, numbered waypoints, X at the end ---------- */
+	.voyage {
+		--gutter: 4.25rem;
+		position: relative;
+		padding-left: var(--gutter);
+		counter-reset: waypoint;
+	}
+	/* The route: a dashed line that weaves gently down the left margin */
+	.voyage::before {
+		position: absolute;
+		top: 1rem;
+		bottom: 1.5rem;
+		left: calc(var(--gutter) / 2 - 12px);
+		width: 24px;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='120' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 C 24 30, 0 90, 12 120' fill='none' stroke='%238c2a19' stroke-width='2' stroke-dasharray='6 6'/%3E%3C/svg%3E") repeat-y;
+		content: '';
+	}
+	/* The destination: X marks the spot */
+	.voyage::after {
+		position: absolute;
+		bottom: 0;
+		left: calc(var(--gutter) / 2);
+		color: var(--accent);
+		font-family: var(--font-heading);
+		font-size: 2.4rem;
+		line-height: 1;
+		content: '✕';
+		translate: -50% 40%;
+	}
+	.stop {
+		position: relative;
+		counter-increment: waypoint;
+	}
+	/* A waypoint: a numbered ring on the route beside each stop, in Roman numerals like chart references */
+	.stop::before {
+		position: absolute;
+		top: 1.6rem;
+		left: calc(var(--gutter) / -2);
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: 1px solid var(--ink);
+		border-radius: 50%;
+		background: var(--surface);
+		box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--ink);
+		color: var(--ink);
+		font-family: var(--font-heading);
+		font-size: 1.05rem;
+		content: counter(waypoint, upper-roman);
+		translate: -50% 0;
+	}
+	.block.stop::before {
+		top: 0.2rem;
+	}
+
+	/* ---------- Monsters along the route ---------- */
+	.sea-passage {
+		position: relative;
+		margin: 2.5rem auto 0;
+		max-width: 760px;
+	}
+	.sea-passage.last {
+		max-width: 620px;
+		margin-top: 3rem;
+	}
+	.warning {
+		position: absolute;
+		top: -0.4rem;
+		left: 0;
+		z-index: 1;
+		margin: 0;
+		color: var(--eyebrow);
+		font-family: var(--font-heading);
+		font-size: 1.3rem;
+		font-style: italic;
+		rotate: -4deg;
+	}
+	/* Two torn scraps pinned to the chart at slightly different angles */
+	.scraps {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 1.5rem 2.5rem;
+		margin-top: 3rem;
+	}
+	.scraps :global(.scrap) {
+		width: min(100%, 420px);
+		filter: drop-shadow(0 6px 8px rgba(42, 28, 16, 0.35));
+	}
+	.scraps :global(.scrap-left) {
+		width: min(100%, 320px); /* about the scan's own size, so it isn't blown up and blurred */
+		rotate: -2.5deg;
+	}
+	.scraps :global(.scrap-right) {
+		width: min(100%, 380px);
+		rotate: 2deg;
+	}
+
 	.bio {
-		font-size: 1.075rem;
+		font-size: 1.2rem;
 	}
 	.columns {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
 		gap: 0 1.5rem;
 	}
+	/* Career interests marked with chart-red diamonds */
 	.interests {
 		margin: 0;
-		padding-left: 1.2rem;
+		padding: 0;
+		list-style: none;
+	}
+	.interests li {
+		position: relative;
+		padding-left: 1.4rem;
+	}
+	.interests li + li {
+		margin-top: 0.35rem;
+	}
+	.interests li::before {
+		position: absolute;
+		top: 0.55em;
+		left: 0.15rem;
+		width: 0.5rem;
+		height: 0.5rem;
+		border: 1px solid var(--ink);
+		background: var(--accent);
+		content: '';
+		rotate: 45deg;
 	}
 	.block {
-		margin-top: 2.5rem;
+		margin-top: 2.75rem;
 	}
 	.block-heading {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
+		align-items: end;
 		justify-content: space-between;
 		gap: 0.5rem 1rem;
 		margin-bottom: 1rem;
@@ -192,19 +412,39 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		font-weight: 700;
 	}
 	.contact dd {
+		min-width: 0;
 		margin: 0;
+		/* Long addresses may break anywhere rather than overflow the card on phones */
+		overflow-wrap: anywhere;
 	}
 	.off-duty p:not(.eyebrow) {
 		color: var(--ink-muted);
 	}
+	.off-duty .button {
+		margin-top: 1rem;
+	}
+
 	@media (max-width: 640px) {
 		.hero {
 			grid-template-columns: 1fr;
 			justify-items: center;
 			text-align: center;
 		}
+		.hero :global(.hero-rose) {
+			top: 0;
+			right: 50%;
+			translate: 50% -10%;
+		}
 		.actions {
 			justify-content: center;
+		}
+		.voyage {
+			--gutter: 2.75rem;
+		}
+		.stop::before {
+			width: 2rem;
+			height: 2rem;
+			font-size: 0.85rem;
 		}
 	}
 </style>

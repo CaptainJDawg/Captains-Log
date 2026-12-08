@@ -1,7 +1,11 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import CompassRose from '../components/CompassRose.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Monster from '../components/Monster.astro';
+import Spyglass from '../components/Spyglass.astro';
+import { type MonsterName, monsters } from '../data/monsters';
 import { getProfile } from '../utils/profile';
 
 type Props = {
@@ -9,9 +13,11 @@ type Props = {
 	description?: string;
 	// Small label above the heading; pass HTML via the `eyebrow` slot instead for a link.
 	eyebrow?: string;
+	/** A sea monster to show at the foot of the page (see src/data/monsters.ts). */
+	monster?: MonsterName;
 };
 
-const { title, description, eyebrow } = Astro.props;
+const { title, description, eyebrow, monster } = Astro.props;
 const { name } = await getProfile();
 ---
 
@@ -23,22 +29,82 @@ const { name } = await getProfile();
 	<body>
 		<Header />
 		<main id="main">
+			<header class="page-head">
+				<CompassRose class="page-rose" />
+				{
+					(eyebrow || Astro.slots.has('eyebrow')) && (
+						<p class="eyebrow">
+							<slot name="eyebrow">{eyebrow}</slot>
+						</p>
+					)
+				}
+				<h1 class="page-title">{title}</h1>
+				<!-- A ruled flourish under the title, like the cartouche on an old chart -->
+				<span class="title-rule" aria-hidden="true"></span>
+			</header>
+			<slot />
 			{
-				(eyebrow || Astro.slots.has('eyebrow')) && (
-					<p class="eyebrow">
-						<slot name="eyebrow">{eyebrow}</slot>
-					</p>
+				monster && (
+					<div class="sea-passage">
+						<Monster {...monsters[monster]} />
+					</div>
 				)
 			}
-			<h1 class="page-title">{title}</h1>
-			<slot />
 		</main>
+		{monster && <Spyglass />}
 		<Footer />
 	</body>
 </html>
 
 <style>
+	/* isolation keeps the faint compass rose behind the title but in front of the paper */
+	.page-head {
+		position: relative;
+		isolation: isolate;
+		margin-bottom: 2rem;
+	}
+	.page-head :global(.page-rose) {
+		position: absolute;
+		top: 50%;
+		right: -1rem;
+		z-index: -1;
+		width: clamp(8rem, 18vw, 12rem);
+		opacity: 0.16;
+		translate: 0 -50%;
+	}
+	/* The page's monster swims in the open sea below the content, tilted a little as if pinned on by hand */
+	.sea-passage {
+		display: flex;
+		justify-content: center;
+		margin-top: 3rem;
+	}
+	.sea-passage :global(.monster) {
+		rotate: -1.5deg;
+		filter: drop-shadow(0 6px 8px rgba(28, 20, 13, 0.3));
+	}
 	.page-title {
-		margin-bottom: 1.75rem;
+		margin-bottom: 0.6rem;
+	}
+	/* Two thin inked rules with a red diamond between them */
+	.title-rule {
+		position: relative;
+		display: block;
+		width: 16rem;
+		max-width: 100%;
+		height: 0.7rem;
+		background:
+			linear-gradient(var(--ink), var(--ink)) left center / calc(50% - 0.8rem) 1px no-repeat,
+			linear-gradient(var(--ink), var(--ink)) right center / calc(50% - 0.8rem) 1px no-repeat;
+	}
+	.title-rule::before {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 0.5rem;
+		height: 0.5rem;
+		background: var(--accent);
+		content: '';
+		rotate: 45deg;
+		translate: -50% -50%;
 	}
 </style>

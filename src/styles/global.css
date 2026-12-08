@@ -1,34 +1,60 @@
 /*
-  Site-wide design system: colour tokens, typography and shared components.
-  Two typefaces only: Atkinson Hyperlegible (body, loaded via astro.config.mjs) and Georgia (headings).
+  Site-wide design system: the site is a weathered pirate's sea chart.
+  Tea-stained parchment with scorched edges, sepia ink, blood-red markings and tarnished brass;
+  a tarred black header and a stormy green-black sea below.
+  Two typefaces (see astro.config.mjs): IM Fell English for headings, Alegreya Sans for body text.
   Every text/background pair below meets WCAG AA contrast (4.5:1 or better).
  */
 
 :root {
 	/* Colour */
-	--paper: #faf6ef; /* page background */
-	--surface: #ffffff; /* cards */
-	--ink: #2b1d16; /* body text (15:1 on paper) */
-	--ink-muted: #6b5545; /* secondary text (6.5:1) */
-	--accent: #8a521d; /* links, primary buttons (5.9:1 on paper) */
-	--accent-strong: #6e3f14;
-	--eyebrow: #2f5a43; /* small labels above headings (7.3:1) */
-	--gold: #bd8a35; /* decorative lines and focus rings only, never text */
-	--line: #e6d9c2; /* borders */
-	--brand: #2b1a12; /* header and footer */
-	--brand-text: #e9d8b4;
-	--linkedin: #0a66c2;
-	--tag-bg: #f1e4c8;
-	--tag-text: #4b351d;
+	--paper: #e6d2a6; /* tea-stained parchment page */
+	--surface: #efe0bb; /* chart notes (cards): paler parchment */
+	--ink: #2a1c10; /* sepia-black ink, body text (11:1 on paper) */
+	--ink-muted: #5a4127; /* faded ink, secondary text (6.4:1) */
+	--accent: #8b1a10; /* blood red: links, primary buttons (6.3:1) */
+	--accent-strong: #641108;
+	--eyebrow: #6b3d12; /* rust-brown labels above headings (6.1:1) */
+	--gold: #b08d3c; /* tarnished brass: decorative lines and focus rings only, never text */
+	--line: #b99a62; /* faint ink lines and borders */
+	--tar: #1c140d; /* tarred timber: header */
+	--brass-text: #d2ac5c; /* brass lettering on tar (8.5:1) */
+	--brand: #0f1c1c; /* stormy sea: footer */
+	--brand-text: #e6d2a6;
+	--sea: var(--ink); /* dark buttons */
+	--linkedin: var(--ink);
+	--tag-bg: #d9bf86;
+	--tag-text: #2a1c10;
 
 	/* Type */
-	--font-body: var(--font-atkinson), system-ui, sans-serif;
-	--font-heading: Georgia, 'Times New Roman', serif;
+	--font-body: var(--font-alegreya), system-ui, sans-serif;
+	--font-heading: var(--font-fell), Georgia, serif;
 
-	/* Shape */
-	--radius: 0.5rem;
-	--shadow: 0 1px 2px rgba(43, 29, 22, 0.06), 0 4px 16px rgba(43, 29, 22, 0.06);
+	/* Shape: charts have crisp corners and inked double rules, not soft rounded cards */
+	--radius: 2px;
+	/* Torn paper: a mask made of several layers, combined.
+	   - Four ragged strips, one per edge, each solid on its inner side. The tear mixes slow swells, a wandering line,
+	     fine fibres and the odd bite where a chunk came away. Each strip is long (389 to 601px) and a different length,
+	     so the pattern hardly ever visibly repeats.
+	   - A solid rectangle filling the middle.
+	   - On top, one full-size layer with a different worn, rounded-off piece missing from each corner. It is combined
+	     with "intersect" (keep only what both have), so it removes the corners from everything below it. */
+	--torn-edges:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cmask id='m'%3E%3Crect width='100%25' height='100%25' fill='white'/%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cpath d='M-2 -2L26 -2L26 7L24.1 0.3L23.8 2.2L22.4 3L21.3 4.1L20.1 5L18.9 6L17.5 6.8L16.1 7.6L15.6 9.2L13.9 9.8L12.9 10.9L12.1 12.4L11.6 14.1L10.2 14.8L8.5 15.3L7.3 16.3L7 18.1L6.1 19.5L5.1 20.7L4 21.7L2.6 22.5L1.5 23.6L1.2 25.5L7 26.5L-2 26.5Z' fill='black'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cpath d='M2 -2L-22.1 -2L-22.1 7L-21.5 1.6L-19.7 2L-18.8 3.3L-18.7 5.4L-17.6 6.5L-16 7.1L-15.4 8.7L-15.2 10.7L-13.6 11.3L-13.2 13.1L-11.2 13.3L-10.7 15L-10.1 16.6L-9.5 18.2L-7.7 18.6L-6 19.1L-5.6 20.9L-5.1 22.6L-4 23.8L-3.4 25.3L-2.2 26.3L-7 26.3L2 26.3Z' fill='black'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpath d='M-2 2L48 2L48 -7L46 -0.1L45.7 -2.1L44.8 -3.3L43 -3.7L42.2 -5L39.8 -4.8L39 -6.2L38.3 -7.7L36.8 -8.3L35.5 -9.2L34 -9.8L33 -11.1L31.3 -11.5L30.5 -12.9L29.5 -14.1L27.5 -14.2L26.4 -15.3L24.6 -15.7L22.6 -15.9L20.6 -16.1L18.9 -16.5L18.5 -18.3L16.6 -18.5L15.2 -19.4L14.2 -20.5L12.7 -21.1L11.3 -22L9.4 -22.2L8.1 -23.1L6.4 -23.6L5.5 -24.8L4.2 -25.8L3.5 -27.2L1.2 -27L7 -28L-2 -28Z' fill='black'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpath d='M2 2L-31.8 2L-31.8 -7L-31 -1.4L-29.8 -2.4L-29.5 -4.3L-28.5 -5.6L-27.4 -6.6L-26 -7.4L-25.1 -8.8L-23.8 -9.6L-23.6 -11.7L-22.5 -12.7L-21.9 -14.3L-19.9 -14.6L-18.3 -15.2L-18.1 -17.2L-17.1 -18.4L-15.4 -18.9L-14.7 -20.4L-13.1 -21L-12.4 -22.5L-10.8 -23.1L-9.4 -24L-7.7 -24.4L-5.9 -24.8L-5.4 -26.5L-4.6 -27.9L-2.6 -28.2L-1.7 -29.5L-7 -30L2 -30Z' fill='black'/%3E%3C/svg%3E%3C/mask%3E%3Crect width='100%25' height='100%25' mask='url(%23m)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat intersect,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='523' height='16'%3E%3Cpath d='M0 16L0 8L1.8 7.3L3.1 7.4L5.4 7L6.8 7.8L8.7 7.5L11.3 7.7L13 8.2L15.1 8.4L16.3 8.1L18.2 7.4L19.9 7.6L21.2 7L22.4 7.2L24.1 6.5L26.1 6.8L27.7 6.5L29 6.1L30.7 6.8L32.4 6.8L33.4 6.7L35.4 6.1L37.6 5.8L39.3 5.7L41.1 6.9L42.3 6.9L44.5 6L46 5.6L47 6L48.8 6.3L50.3 5.9L51.5 5.6L53.2 6L55.6 6L57.1 6.1L58.2 7.1L60.5 7.1L62.8 7.1L65 6.3L66.2 7.5L67.5 7.8L68.7 8.2L70.1 7.7L72.5 7.4L74.6 6.4L76.4 6.1L78 6.2L79.7 5.6L81.3 5.8L83.4 5.3L84.2 5.9L86.4 6.6L88.7 7L89.5 6.4L91.7 5L93.4 5.9L95.3 5.5L96.1 5.8L98.4 5.4L101 5.4L103.4 6L104.6 5.6L105.7 5.5L107.2 5.4L108.9 6.1L111.5 5.9L113.6 5.4L115.3 6.2L116.4 6L118.2 5.2L120.1 5.5L122.7 5.3L124 5L125 5.3L126.6 5L129.2 4.5L131.5 4.2L132.4 5.1L134.2 4.9L136.3 4.8L138.7 5.2L140.4 4.7L141.8 5.3L143 5.4L145.4 4.9L147.4 4.6L148.4 3.8L150.2 4.1L151.7 4.2L153.6 4.7L155.9 4L156.8 3.7L158.6 4.9L160.9 4.7L163.2 4.5L165.4 4.5L166.5 4.6L167.7 4.4L169.8 4.7L172 5.5L173 5.5L175.1 5.7L177.4 5.4L178.9 5.4L180.3 5.8L182 5.2L183.1 5.2L184.1 5.3L185.8 5.3L188.1 4.8L190.6 5.8L192.4 6L194.9 5.1L197.3 5.7L198.8 6L201.2 6.2L202.8 5.4L204.8 4.9L206.9 5.2L209.2 4.8L210.2 4.4L212.6 4.9L213.5 4.8L214.8 5.3L217.4 4.6L219.5 5.2L221.9 5.2L224.2 4.7L225 4.6L225.8 4.8L227.5 4.8L228.3 5.3L230 5.1L231.9 4.7L233.6 5.7L235.3 5.7L236.5 6.5L237.7 5.7L239.9 5.9L240.9 4.6L241.8 4.7L244.2 5.7L245.8 6.2L248.2 6.1L249.7 5.8L251.1 6.8L253.5 6.9L254.8 7.1L256.4 6.8L258 6.9L259.3 7.4L261.9 6.8L263.8 7.1L264.8 7.3L266.6 6.5L268.5 7.2L270.5 7.1L271.4 8.2L272.5 6.9L273.5 8.1L274.5 7.3L276.8 8.2L278.8 8.1L279.6 8.9L281.3 9.7L282.8 11.1L284.7 12.8L287.2 11.9L288.2 11.6L290.3 9.9L292.7 7.9L295 8.6L296.8 8.9L297.8 9.8L299.4 10.5L301.9 10.7L303.9 9.7L306.1 9.9L308 10.1L309.4 11.1L310.8 10.7L313.4 9.8L315.3 9.8L317.1 10.3L318.8 10.3L320.5 10.5L322.6 10.5L323.9 11.2L325.4 10.9L327.6 11.3L328.6 11.4L330.2 11L332.2 11.2L334.3 11.9L336.1 10.6L338.3 12.2L339.7 13.7L341.4 14.5L343.9 12.1L344.9 12.2L345.9 11.3L347.6 11L349.3 11L351.5 11.2L353.1 10.8L354.7 10.8L356.8 12.3L358.9 12.5L361.2 11.7L362.2 12.4L363.5 12L366 12L367.2 13.1L368.5 12.4L369.4 12.7L371.8 13.4L372.7 13.3L374.9 12.6L376.4 11.9L378 12.5L380 13L380.8 13.1L383.3 13.2L384.8 13.4L385.7 13.6L387.1 12.9L388.9 13.9L389.8 13.2L391.8 13.4L393.1 13.2L394.7 13.4L396.7 13.8L399 12.7L401 13.6L402.5 13L404.7 12.8L407.2 12.8L409.4 12.8L410.4 13L411.5 13.1L412.3 14L413.2 14.2L414 14.1L415 14.5L417.5 14.5L419.5 14.5L421.6 13L422.9 12.9L424.8 14.4L425.7 14.5L428.2 14.5L429.5 13.6L431.7 12.2L433.9 12.6L436.1 13.1L438.3 13.1L439.9 12.9L441.1 11.5L443.6 11.8L445.5 12.3L446.5 11.4L447.8 11.2L450.2 11L451.1 11.9L452.7 12.1L455.1 11.2L457.3 12.2L459.8 11.6L461.7 11.9L462.9 11.6L465.1 11L466 11.4L467.6 11.1L469.7 10.9L471.8 10L474.4 10L475.7 9.5L477.2 9.9L478.4 10.3L480.8 9L482.1 9.8L484.3 9.9L486.8 10.6L487.7 9.4L490.3 8.8L491.3 9.1L493 9.4L494.6 9.9L495.6 9.1L496.6 9.2L498.7 9.8L500.5 9.6L502.1 7.9L504 9.1L506.2 9.4L508.3 8.7L510.9 8.4L512.1 8.9L513.9 8.4L515.2 7.9L516.1 8.9L518.2 8.8L520.6 8.4L523 8L523 16Z'/%3E%3C/svg%3E") top left / 523px 16px repeat-x,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='467' height='16'%3E%3Cpath d='M0 0L0 8.9L1.2 9L2.8 9.1L4.6 9.3L6.2 9.6L7.7 10L8.6 10.2L10.5 10.1L12.3 8.8L14.1 9.4L15 9.9L16.4 9L18.1 9.4L19.6 8.9L20.6 9.7L22.3 9.5L23.5 9.4L25.3 10.2L27.5 10.3L28.9 9.6L31.3 10.3L32.8 8.9L33.7 9.1L34.9 8.7L36.3 8.2L37.3 7.7L39.3 7.3L40.8 7.6L41.6 6.6L42.6 6.5L43.8 6.7L45.2 6.7L46.5 7.1L47.6 8.3L48.5 7.9L51 7.6L52.9 6.4L55.3 3.8L56.7 3.5L58.2 3.4L60.6 3.6L62.7 5L63.9 5.6L66.2 6.3L67.8 7.2L69.3 6.8L70.9 6.7L73.1 7.4L74.6 7.5L76.7 8.1L79 7.9L81.1 8.2L82.2 8.5L84.3 8.7L85.7 7.2L86.7 8.6L89.1 7.7L91.5 7.6L93.8 7.2L96.1 7.7L98.6 8.8L99.9 8.4L101.3 9.4L103.6 8.6L105.6 8.8L107.3 9.3L108.7 9.7L110.9 9.4L112.4 8.7L113.6 9L114.7 8.8L117.2 7.9L118.5 7.8L120.6 7.3L122.9 7.6L124.3 7.5L125.3 7.9L126.5 8.2L127.8 8.6L129 8.9L130.5 8.8L132.7 9.4L134.1 9L136.6 9.1L139.1 8.7L140.2 9.4L141.5 7.8L143.6 8.5L145.6 8L146.8 8.6L148 8.7L149.2 8.2L151.6 8.1L152.7 9.2L155 8.6L156.1 8L157.6 8.7L159.6 9.1L160.7 9.1L161.6 9.8L163.6 10L165 9.4L165.8 9.7L166.9 10.7L168.9 10.1L170.4 10.3L172.6 10.1L174.1 10.9L176.6 11.2L179 10.4L181.4 11L182.7 10.3L184.5 10.5L185.8 10.7L187.4 9.8L190 10.4L190.9 9.8L193.1 9.4L195.5 9.8L197.8 9.5L198.8 9.3L199.8 9.6L202.2 9.5L203.3 9.2L205.4 9.7L207.2 10L209.4 9.3L211.5 8.9L213 8.3L214.7 9.1L216.7 8.9L218.2 9.3L219.2 9.5L220.9 9.8L223.2 10.3L224.7 9.9L225.9 10.2L227.2 10.7L229.4 10.6L230.3 11.4L232.2 12L234 11.7L235.1 12.5L236.9 12.2L239.3 12.3L240.8 12.4L242.8 13.1L244.2 14L246.6 13.6L248.1 13.8L249.8 13.6L251.8 13.2L252.8 13.1L254.6 13.6L256.9 13.3L258.6 13.6L260.1 13.7L262 13.1L263.1 13.6L265 14.1L267.3 12.7L269.8 13.6L271.6 12.1L273 10.3L274.2 9.4L276.3 10.6L278 12.5L279.5 12.7L280.6 12.5L282.6 13.5L285 13.3L286.6 12.6L288.2 13.2L289.9 11.9L290.8 12.1L293.2 11.7L295 12.8L296.2 12.5L297.5 11.9L299.4 12.3L300.5 12.5L302.1 12.7L304.2 12.8L306.3 13.3L308.3 13.3L310.6 12.3L311.8 12.8L312.7 12.3L315.1 13.5L316.4 12.2L318.7 12.4L320 13.4L321 13.1L322.1 13.4L323.1 13L324.5 14.3L327 14.5L328.7 14.3L330.3 14L332.9 13.9L334.2 13.3L336.4 12.6L338.8 12.6L341.4 13L342.4 12.5L343.7 13L345 13.2L345.9 12.7L346.8 11.9L348.9 11.1L351.4 12.2L353.6 12L354.8 11.5L357.3 12.1L358.2 11.5L360.1 11.4L362.7 12.1L363.7 11.4L364.8 11.5L366.3 11.5L367.6 10.7L368.6 10.7L369.7 9.7L371.8 11.3L373.5 11.4L375.9 11.8L378.2 10.3L379.9 11L380.8 10.2L382.6 11.7L383.5 11.7L385.2 11.9L386.3 12.6L387.7 12.9L389.1 13.5L390.2 12.9L392.7 13.4L393.5 13.4L395.9 13.5L397.6 12.8L399.5 13.2L402 12.9L403.5 13.6L406 13.6L408.2 13.3L409 14L411.4 13.3L413.7 13.3L414.9 13L416.4 13.3L418.7 11.1L420.4 10.5L422 11.7L423.7 11.4L425.2 12.1L426.5 12.8L427.8 12L429.7 12L430.6 10.9L432.1 11.6L433.3 11.2L435.2 10.7L437.8 10.4L440.4 8.6L441.5 8.3L443.8 7.7L445.9 8L447.1 7.7L449 7.8L451.5 8.8L453.7 8.7L454.9 8.3L456.3 7.7L458.3 8.5L459.5 8.1L461.5 9.7L463.9 9.6L466.1 8.8L467 8.9L467 0Z'/%3E%3C/svg%3E") bottom left / 467px 16px repeat-x,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='389'%3E%3Cpath d='M16 0L7.4 0L8.6 1.7L8 4L7.2 5.9L7.5 8L7.7 9.9L8.2 11.8L7.9 14L7.1 16L7.3 17.3L7.3 18.8L7.7 19.7L6.8 21.6L6.3 23.4L6.3 25.8L5.7 26.8L5.3 27.9L4.7 29.3L5.4 30.6L5.2 31.8L6.5 33.2L6.3 34.8L6.7 36.7L4.6 39.2L3.8 40.8L3.6 42L2.8 43.8L3.2 46.1L3.3 48.7L3.3 49.5L3.5 50.7L3.9 53.3L4.5 54.4L4.4 56.2L4.4 58.6L4.4 59.7L5.1 60.5L5 62.8L5.6 64.1L5.8 66.1L6 68.1L6.2 70.6L5.6 71.6L5.6 74.2L6.1 75.8L6.1 78.2L5.6 79.7L5.7 81.4L5 82.3L4.6 83.4L4.2 84.6L5.6 86.7L6.6 87.6L7.4 89.1L5.2 91.1L5.2 92L3 94.5L2.6 96.7L2.5 99L2.2 100.9L2.5 102.6L2 103.5L2.9 104.4L2.1 106.7L2.8 109.1L2.1 111.7L2.9 113.7L2.3 115.6L3.5 117.3L3.8 119.3L3.8 121.5L3.2 122.4L2.9 123.9L2.9 125.7L3.1 127.7L3.1 129.2L3.7 130.6L3.8 132L3.6 134.2L3.1 136.6L2.1 137.5L2.6 139.8L2.2 141.8L2.5 143.3L1.8 144.9L2.5 146.9L2.9 148L1.5 150.6L1.7 151.8L1.5 153.5L1.5 155L1.5 156L1.5 157.3L1.8 158.7L1.8 160.1L1.9 161.6L2.2 162.5L2.5 164.6L2.9 166.7L3.8 168.2L4.1 169.6L3.9 170.5L3 171.8L3.1 173.3L3.7 174.7L4.6 176.8L4 177.7L3.2 179.3L4.2 180.3L3.5 181.7L3.3 184.1L3.6 186.1L3.6 188.4L3 190.4L2.9 192.7L4.3 194.7L4.1 196.8L3 198L3.2 200L2 201.8L2.7 204.2L2.8 205.1L2.5 206L2.4 208.2L2.5 210.1L3.5 211.2L4.1 213.5L3.8 215.9L4.2 217.1L4.1 218.3L4.7 219.5L5.2 220.9L5.7 223.3L5.8 224.1L6.1 225.3L5.1 227.2L5.8 229.6L7.3 230.8L6.4 233.4L7.1 235L6.9 236.9L7.6 239.5L10 241.7L10.4 243.9L9.5 245.6L9 247L6.2 249.6L6.2 251L5.7 252.9L5.5 254.6L6.5 255.6L6.1 257.8L5.6 259.7L5.8 261.2L5.1 263.1L5.3 265.5L4.8 267.7L5.5 269.2L5.7 270.3L6.3 271.2L6.5 272.3L6.8 274.3L7.6 275.5L8.2 276.6L7.3 278.6L8 280.9L9.1 283.1L8.6 285.1L8.6 286.2L9.2 287.2L9.4 289.3L10.5 290.6L10.4 291.6L9.9 293.4L9.2 295.4L9.9 296.3L10.6 298L10.3 299.5L10.1 301.3L9.6 303.8L8.5 305.2L8.8 307.7L7.9 309L8.4 309.9L7.7 312.4L7.3 313.3L6.8 315.2L8.3 317.4L8.1 319.3L7.4 321.8L7.3 323.9L7.3 326.1L7.6 327.6L7.6 328.8L8.4 331.3L8.3 332.1L8.4 333.6L8 335L7.9 336.8L8.1 338.9L9.4 340.3L9.8 341.8L9.3 344.1L10.8 346.6L9.7 349.1L10 350.9L10.4 352.2L10.5 354.5L10.1 356.3L9.9 358.4L10.3 359.3L9.6 360.9L8.8 361.8L8.9 363.6L7.3 366.1L8.2 366.9L8.1 368.9L7.7 370.7L7.1 372.1L7.5 373.8L8.9 374.9L8.3 376.5L8.5 377.3L8.2 378.5L7.8 380.6L7 381.5L6.9 382.5L7.2 383.4L7.3 384.4L7.2 386.3L7.1 387.4L7.4 389L16 389Z'/%3E%3C/svg%3E") top left / 16px 389px repeat-y,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='601'%3E%3Cpath d='M0 0L7.7 0L7.6 2L7.9 4.4L6.9 7L7.3 9.4L6.8 11.9L6.1 13.1L5.9 14.8L5.5 16.1L6.6 18.6L5.7 20.6L6.4 22L6.6 24.5L6.3 25.9L6.9 26.8L6.6 27.9L6.9 30.1L6.9 32L7.6 32.8L8 33.9L7 35.9L8.3 37.9L7.9 39.7L8 40.7L7.5 42.3L8 43.7L7.2 46.1L7.4 48.2L7.4 49.9L7 51.5L8.6 54L9 55.1L8.6 56.3L8.5 57.4L8.2 58.4L8.6 60.7L8.9 62.3L8.9 64.3L9.6 66.4L8.7 68.3L9.3 69.7L8.4 72.3L8.7 73.9L8.3 75.2L8.6 77.6L8.3 78.9L8.1 80.5L8.4 82.3L7.9 83.9L7.9 84.8L8 86.5L8.1 87.7L8.2 89.4L6.9 91.8L8.4 94.3L7.9 96.2L7.8 98.6L7.9 100.1L7.6 102.6L6.3 104.7L7.5 105.8L7 107.1L6.8 109.2L7.3 110.3L6.4 112.3L7.7 113.2L8 115.5L7.1 117.1L7.3 119.4L7.3 121.1L8.2 123.6L9 125.2L8.3 127.1L9.6 129.6L9.2 131.7L9.2 133.2L8.7 134.8L8.8 136.3L7.9 138L7.6 139L8.6 140.6L8.3 142.3L9.2 144.8L9.1 147.1L10.1 148.7L9.1 150.7L8.7 153.1L9.2 154.4L9.4 155.3L8.6 157.3L9 158.4L8.6 160.2L8.7 162.1L8.8 163.1L8.9 164.6L9.7 165.6L9.4 166.8L9.6 168.1L9.8 170L9 171.1L9.5 172.1L8.8 174.1L9.1 175.6L9.9 177.3L8.7 179L8.7 179.8L8.5 181.6L8.7 183.8L9.7 186.2L9.1 188L7.7 189.8L8.5 192.2L8.4 194.3L7 195.6L8 197.8L7.8 199.6L8.2 200.5L9 201.7L8 202.6L8.7 204.5L7.8 205.7L7.3 206.6L7.9 208L8.1 208.9L8.5 209.8L8.4 212.2L9.1 213.8L8.7 214.9L8.1 215.7L8.4 217.7L8.5 219.1L9.1 220.4L9.1 221.9L10.2 223.9L9.8 225.3L9.7 226.4L9.5 228.3L9.1 230.1L10 231.4L9.8 232.3L9.4 233.9L9.4 236.4L10.2 237.3L9.9 238.3L8.9 240.3L9.4 242.6L8.1 244.5L8.6 246.2L8.6 248.7L8.3 250.9L9.7 251.9L9.2 254.5L7.8 255.6L9 257.7L8.3 259.5L8.9 261.5L8.3 262.8L8.3 263.6L9 265.7L9.5 267.4L8.1 269.7L8.1 271.4L8.9 273.6L9 276L8.4 276.9L9.9 278.7L8.5 279.6L9.2 281.8L10.2 284.3L10.2 286.8L9.1 288.4L10.2 290.3L9.7 291.5L10.7 292.4L9.8 294.9L9.6 296.4L10.5 299L9.7 301.2L8.1 303.2L8.3 304.9L7.4 306.7L8 308.8L8.9 310.1L11.4 312.7L12.5 313.7L12.6 315.3L11.8 316.8L12.5 318L13.1 320.4L13.5 321.2L12.9 322.2L14.2 323.3L13.2 325.9L13 327.7L13.3 328.5L13.5 330.3L12.1 331.7L11.7 332.9L12.8 335L12.6 336.1L11.6 338.1L12 340.2L11.9 342.3L11.6 343.2L11.2 344.4L10.2 346.2L10.9 348.7L10.7 350.6L10.9 351.4L11.3 352.9L10.3 354.7L10.6 357.1L10.4 358.2L10.1 360.7L10 362.7L10.1 364.6L10.8 366.2L10.6 368.6L10.4 370.2L11.1 371.3L11.4 373.6L10.7 375L10.5 377L10.1 378.8L10.8 380.3L11.4 382.2L12.5 384L12.1 386.4L12.5 388.7L12.9 390.1L12.9 392.2L12.9 394.4L13.2 395.8L13.1 398.3L13.7 400L12.9 401.6L12.9 403.4L13.1 405.6L13 408.2L12.5 410.4L13.6 412.2L13.1 413.3L13 415.4L12.6 417.9L12.7 419.4L11.2 420.5L11.5 421.7L12.2 423L12.3 424.7L11.3 426.4L11.8 427.2L10.8 428.1L11.6 429L10.1 430.9L10.6 432.6L8.9 433.7L8.7 435.6L8.3 437.2L6.7 439.5L5.8 441.6L5.1 443.2L6.1 444.3L6.4 445.3L6.8 446.5L7.9 447.6L7.9 448.9L6.5 451.3L6.4 452.8L4.9 454.9L5.5 455.8L6.5 456.8L7.1 458.4L7.1 459.6L7 461.1L6.3 463.4L6.5 464.3L6.6 465.2L8.4 466.1L9 467.8L8.5 469.7L10.1 470.5L10.4 472.7L10 474.3L10.3 476.8L10.3 478.9L10.3 480.7L10.7 482.1L9.6 483.4L10.4 484.3L9.4 486.7L9.6 489L9.6 490.8L9.5 491.8L10.5 492.7L10.1 494.8L9.2 496.7L9.2 498.5L8.9 500.8L8.9 502.6L8.6 504L8.8 506.5L8.4 509.1L8.9 511.1L7.9 513.5L8.2 515.4L8.1 517.1L7 519L7.2 520L7 521.1L6.9 523.2L7.2 525.4L7.1 527L6.3 528L7.2 529.5L6.8 532L6.3 533.3L6.5 534.8L6.2 535.9L6.7 537.9L6.4 538.9L6.7 540.1L5.9 542.2L5.9 544.4L5.9 545.4L6.4 547.4L5.9 549.6L7.1 550.8L6.7 552.8L6.6 554.6L6.6 556.6L5.7 558.6L5.9 560.7L6.5 562.9L6.6 565.3L7.9 567.4L8.4 569.9L7.1 571.4L8.7 573.8L8.1 574.9L7.5 576.3L7.5 578.2L6.4 579.6L7.2 580.6L7.9 582L7.4 583.9L7.6 585.3L8.6 586.2L9.3 588.2L8.3 589.6L7.4 592L7.7 593.5L7.7 595.9L7.9 597.3L7.7 598.6L7.7 601L0 601Z'/%3E%3C/svg%3E") top right / 16px 601px repeat-y,
+		linear-gradient(#000 0 0) center / calc(100% - 30px) calc(100% - 30px) no-repeat;
+	/* Scorch marks: darkening that creeps in from the torn edge, as if the page was rescued from a fire */
+	--burn: inset 0 0 6px 4px rgba(48, 22, 6, 0.6), inset 0 0 18px 6px rgba(92, 46, 12, 0.35), inset 0 0 40px rgba(120, 70, 20, 0.18);
+	/* Wax seals, drawn as SVG: a lumpy pool of wax with a compass star pressed into it */
+	--seal-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3CradialGradient id='w' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23d0483a'/%3E%3Cstop offset='.55' stop-color='%239b1c12'/%3E%3Cstop offset='1' stop-color='%234e0a05'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpolygon points='43.0 24.0 43.2 31.0 39.3 36.9 33.6 40.6 27.8 45.4 20.5 44.0 13.7 41.9 8.3 37.2 4.7 31.0 4.1 24.0 5.5 17.3 7.7 10.3 14.3 7.2 20.5 4.1 27.6 3.4 34.8 5.3 39.5 11.0 42.1 17.4' fill='url(%23w)' stroke='%234e0a05' stroke-width='.8' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%234e0a05' stroke-width='2' opacity='.75'/%3E%3Ccircle cx='24.6' cy='24.6' r='14' fill='none' stroke='%23d0483a' stroke-width='.8' opacity='.5'/%3E%3Cpolygon points='24.0 14.0 25.0 21.6 28.2 19.8 26.4 23.0 34.0 24.0 26.4 25.0 28.2 28.2 25.0 26.4 24.0 34.0 23.0 26.4 19.8 28.2 21.6 25.0 14.0 24.0 21.6 23.0 19.8 19.8 23.0 21.6' fill='%234e0a05' opacity='.8'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%23d0483a' opacity='.6'/%3E%3C/svg%3E");
+	--seal-black: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3CradialGradient id='w' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%236a6058'/%3E%3Cstop offset='.55' stop-color='%2324201c'/%3E%3Cstop offset='1' stop-color='%230a0806'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpolygon points='43.0 24.0 41.9 30.5 39.5 37.0 34.4 42.0 27.4 43.5 20.7 42.8 14.4 40.7 7.9 37.5 4.3 31.2 3.4 24.0 3.7 16.6 7.1 9.8 14.3 7.2 20.3 2.8 27.4 4.6 33.8 7.0 39.6 10.9 42.4 17.3' fill='url(%23w)' stroke='%230a0806' stroke-width='.8' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%230a0806' stroke-width='2' opacity='.75'/%3E%3Ccircle cx='24.6' cy='24.6' r='14' fill='none' stroke='%236a6058' stroke-width='.8' opacity='.5'/%3E%3Cpolygon points='24.0 14.0 25.0 21.6 28.2 19.8 26.4 23.0 34.0 24.0 26.4 25.0 28.2 28.2 25.0 26.4 24.0 34.0 23.0 26.4 19.8 28.2 21.6 25.0 14.0 24.0 21.6 23.0 19.8 19.8 23.0 21.6' fill='%230a0806' opacity='.8'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%236a6058' opacity='.6'/%3E%3C/svg%3E");
+	--shadow: 0 1px 0 rgba(42, 28, 16, 0.1), 0 8px 20px -8px rgba(42, 28, 16, 0.4);
 	--content-width: 860px;
+	/* An inked double frame: a thin rule set just inside the edge */
+	--double-rule: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--line);
 }
 
 *,
@@ -37,13 +63,29 @@
 	box-sizing: border-box;
 }
 
+html {
+	background-color: var(--paper);
+}
+
 body {
+	min-height: 100vh;
 	margin: 0;
-	background: var(--paper);
+	background-color: var(--paper);
+	/* Layers, top first: scorched edges, two tea stains, paper grain, then the chart's latitude and longitude lines. */
+	background-image:
+		radial-gradient(ellipse at center, transparent 50%, rgba(92, 52, 14, 0.28) 85%, rgba(50, 26, 6, 0.55) 100%),
+		/* A stain dries darkest at its edge, so each is a faint wash inside a ring */
+		radial-gradient(circle at 92% 30%, rgba(140, 90, 30, 0.05) 0 6.6rem, rgba(140, 90, 30, 0.2) 6.85rem, rgba(140, 90, 30, 0.06) 7.1rem, transparent 7.3rem),
+		radial-gradient(circle at 5% 64%, rgba(140, 90, 30, 0.04) 0 8.6rem, rgba(140, 90, 30, 0.18) 8.85rem, rgba(140, 90, 30, 0.05) 9.15rem, transparent 9.4rem),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.18 0 0 0 0 0.05 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+		linear-gradient(rgba(42, 28, 16, 0.08) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(42, 28, 16, 0.08) 1px, transparent 1px);
+	background-size: 100% 100%, 100% 100%, 100% 100%, 220px 220px, 140px 140px, 140px 140px;
+	background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat;
 	color: var(--ink);
 	font-family: var(--font-body);
-	font-size: 1.0625rem;
-	line-height: 1.65;
+	font-size: 1.15rem;
+	line-height: 1.6;
 	overflow-wrap: break-word;
 	-webkit-font-smoothing: antialiased;
 }
@@ -61,21 +103,21 @@ h4 {
 	margin: 0 0 0.6rem;
 	color: var(--ink);
 	font-family: var(--font-heading);
-	font-weight: 700;
-	line-height: 1.2;
-	letter-spacing: -0.01em;
+	/* IM Fell has one weight; asking for bold would make the browser smear a fake one */
+	font-weight: 400;
+	line-height: 1.15;
 }
 h1 {
-	font-size: clamp(2.1rem, 5vw, 3rem);
+	font-size: clamp(2.5rem, 6vw, 3.6rem);
 }
 h2 {
-	font-size: clamp(1.35rem, 3vw, 1.65rem);
+	font-size: clamp(1.6rem, 3.4vw, 2rem);
 }
 h3 {
-	font-size: 1.2rem;
+	font-size: 1.4rem;
 }
 h4 {
-	font-size: 1.05rem;
+	font-size: 1.15rem;
 }
 
 p {
@@ -102,9 +144,9 @@ img {
 
 code {
 	padding: 0.1em 0.35em;
-	border-radius: 0.25rem;
+	border-radius: var(--radius);
 	background: var(--tag-bg);
-	font-size: 0.9em;
+	font-size: 0.85em;
 }
 
 hr {
@@ -114,14 +156,14 @@ hr {
 
 /* ---------- Shared components ---------- */
 
-/* Small uppercase label above a heading */
+/* Small label above a heading, lettered like a place name on a chart */
 .eyebrow {
-	margin: 0 0 0.5rem;
+	margin: 0 0 0.35rem;
 	color: var(--eyebrow);
 	font-family: var(--font-body);
-	font-size: 0.8rem;
+	font-size: 0.85rem;
 	font-weight: 700;
-	letter-spacing: 0.14em;
+	letter-spacing: 0.18em;
 	text-transform: uppercase;
 }
 .eyebrow a {
@@ -132,17 +174,17 @@ hr {
 .meta {
 	margin: -0.3rem 0 0.9rem;
 	color: var(--ink-muted);
-	font-size: 0.95rem;
+	font-size: 1rem;
+	font-style: italic;
 }
 
-/* White content panel */
+/* A note on the chart: lighter parchment inside an inked double rule */
 .card {
 	margin-top: 1.5rem;
-	padding: clamp(1.25rem, 3vw, 2rem);
-	border: 1px solid var(--line);
-	border-radius: var(--radius);
+	padding: clamp(1.6rem, 3vw, 2.3rem);
 	background: var(--surface);
-	box-shadow: var(--shadow);
+	box-shadow: var(--burn);
+	mask: var(--torn-edges);
 }
 .card > :first-child {
 	margin-top: 0;
@@ -154,63 +196,117 @@ hr {
 	margin-top: 0;
 }
 
-/* Buttons */
+/* Buttons: chart-red with an inked inner rule */
 .button {
+	/* A strip of parchment sealed with wax, like a letter from the captain's cabin */
+	position: relative;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
-	padding: 0.6rem 1.15rem;
-	border: 1px solid var(--accent);
+	gap: 0.45rem;
+	min-height: 2.6rem;
+	margin-left: 1rem;
+	padding: 0.6rem 1.1rem 0.55rem 2.1rem;
+	border: 1px solid var(--ink);
 	border-radius: var(--radius);
-	background: var(--accent);
-	color: #ffffff;
+	background: var(--surface);
+	box-shadow: inset 0 0 10px rgba(92, 46, 12, 0.3), 0 2px 0 rgba(42, 28, 16, 0.25);
+	color: var(--accent);
 	font-family: var(--font-body);
-	font-size: 0.98rem;
+	font-size: 0.95rem;
 	font-weight: 700;
+	letter-spacing: 0.08em;
 	line-height: 1.2;
 	text-decoration: none;
+	text-transform: uppercase;
 	cursor: pointer;
-	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+	transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+/* The seal overlaps the strip's left edge, as wax spills over the fold of a letter */
+.button::before {
+	position: absolute;
+	top: 50%;
+	left: -1.25rem;
+	width: 2.9rem;
+	height: 2.9rem;
+	background: var(--seal-red) center / contain no-repeat;
+	filter: drop-shadow(0 2px 1px rgba(28, 20, 13, 0.45));
+	content: '';
+	translate: 0 -50%;
+	transition: rotate 0.3s ease;
 }
 .button:hover {
-	border-color: var(--accent-strong);
-	background: var(--accent-strong);
-	color: #ffffff;
+	background: #f5e8c8;
+	color: var(--accent-strong);
 	text-decoration: none;
+	transform: translateY(-1px);
 }
+.button:hover::before {
+	rotate: -12deg;
+}
+/* Secondary buttons are plain, unsealed notes */
 .button.secondary {
+	margin-left: 0;
+	padding-left: 1.1rem;
 	background: transparent;
-	color: var(--accent);
+	box-shadow: none;
+	color: var(--ink);
+}
+.button.secondary::before {
+	content: none;
 }
 .button.secondary:hover {
 	background: var(--tag-bg);
-	color: var(--accent-strong);
+	color: var(--ink);
 }
 .button.linkedin {
-	border-color: var(--linkedin);
-	background: var(--linkedin);
+	color: var(--ink);
 }
-.button.linkedin:hover {
-	border-color: #004182;
-	background: #004182;
+.button.linkedin::before {
+	background-image: var(--seal-black);
 }
-
-/* Pill list for skills and tech stacks */
+/* Skills and tech stacks as cargo tags: a notched end with a punched hole */
 .tags {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem;
+	gap: 0.55rem 0.6rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 .tags li {
-	padding: 0.2rem 0.7rem;
-	border-radius: 999px;
+	position: relative;
+	padding: 0.2rem 0.75rem 0.2rem 1.35rem;
 	background: var(--tag-bg);
+	clip-path: polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%);
 	color: var(--tag-text);
-	font-size: 0.85rem;
+	font-size: 0.95rem;
 	font-weight: 700;
+}
+.tags li::before {
+	position: absolute;
+	top: 50%;
+	left: 0.55rem;
+	width: 0.4rem;
+	height: 0.4rem;
+	border-radius: 50%;
+	background: var(--surface);
+	box-shadow: inset 0 0 0 1px rgba(42, 28, 16, 0.45);
+	content: '';
+	transform: translateY(-50%);
+}
+/* A slight, uneven tilt so they look tied on by hand */
+.tags li:nth-child(3n + 1) {
+	transform: rotate(-1.5deg);
+}
+.tags li:nth-child(3n + 2) {
+	transform: rotate(1deg);
+}
+
+/* Chart neatline: the alternating black-and-white scale bar that frames old charts */
+.neatline {
+	height: 7px;
+	border-block: 1px solid var(--ink);
+	background: repeating-linear-gradient(90deg, var(--ink) 0 28px, var(--paper) 28px 56px);
 }
 
 /* ---------- Accessibility helpers ---------- */

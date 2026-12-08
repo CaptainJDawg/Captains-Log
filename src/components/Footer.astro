@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import hamburgShip from '../assets/monsters/hamburg-ship.webp';
+import lubeckShip from '../assets/monsters/lubeck-ship.webp';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
@@ -7,6 +10,17 @@ const { name, email, linkedin, github } = await getProfile();
 ---
 
 <footer>
+	<!-- Two rows of waves with two ships: the ships from Lübeck and Hamburg on Olaus Magnus' Carta Marina
+	     (Lafreri's 1572 edition, from the Library of Congress; credit in Declarations). The Hamburg ship is far off,
+	     behind the back row of waves; the Lübeck ship is close, between the rows. Positioned elements that overlap are
+	     painted in the order they come in the HTML, so that order is the depth. Everything drifts slowly, and stays
+	     still for visitors who ask their device for reduced motion. -->
+	<div class="waves" aria-hidden="true">
+		<div class="voyage hamburg"><div class="bob"><Image src={hamburgShip} alt="" widths={[90, 180]} sizes="90px" /></div></div>
+		<span class="back"></span>
+		<div class="voyage lubeck"><div class="bob"><Image src={lubeckShip} alt="" widths={[155, 310]} sizes="155px" /></div></div>
+		<span class="front"></span>
+	</div>
 	<div class="inner">
 		<p class="name">{name}</p>
 		<nav class="links" aria-label="Contact and site links">
@@ -17,29 +31,115 @@ const { name, email, linkedin, github } = await getProfile();
 		</nav>
 		<p class="copyright">&copy; {today.getFullYear()} {name}</p>
 	</div>
+	<div class="neatline" aria-hidden="true"></div>
 </footer>
 
 <style>
 	footer {
-		background: var(--brand);
-		border-top: 3px solid var(--gold);
+		margin-top: 6rem; /* room above the sea for the ship's masts */
+		overflow-x: clip; /* the ship sails off the edge without making the page scroll sideways */
+		/* The sea starts below the wave crests, so the parchment shows between them like a shoreline */
+		background: linear-gradient(transparent 20px, var(--brand) 20px);
 		color: var(--brand-text);
+	}
+	.waves {
+		position: relative;
+		height: 28px;
+	}
+	.waves span {
+		position: absolute;
+		inset: 0;
+		background-repeat: repeat-x;
+		background-size: 160px 28px;
+	}
+	/* The Lübeck ship sails right to left across the whole width in 90 seconds, then comes round again.
+	   With motion turned off it waits at anchor on the left. */
+	.voyage {
+		position: absolute;
+		bottom: -2px;
+		left: 22%;
+		width: clamp(6.5rem, 12vw, 9.7rem); /* no wider than the scan, so it stays sharp */
+		animation: sail 90s linear infinite;
+	}
+	/* The Hamburg ship is in the distance: smaller, higher up (on the far line of waves, with its hull hidden behind
+	   them) and a little hazy. It sails the other way, left to right, and more slowly, as distant things seem to.
+	   With motion turned off it waits on the right, measured from the right edge so it never sticks off a narrow
+	   screen; while sailing, the animation sets left, and with left and a width set the browser ignores right. */
+	.voyage.hamburg {
+		bottom: 3px;
+		right: 8%;
+		left: auto;
+		width: clamp(3.75rem, 6.5vw, 5.6rem);
+		filter: saturate(0.6) contrast(0.85) brightness(1.05);
+		animation: sail-right 130s linear infinite;
+		animation-delay: -80s;
+	}
+	.voyage.hamburg .bob {
+		animation-delay: -2s;
+	}
+	.voyage :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	@keyframes sail {
+		from {
+			left: 100%;
+		}
+		to {
+			left: -12rem;
+		}
+	}
+	@keyframes sail-right {
+		from {
+			left: -7rem;
+		}
+		to {
+			left: 100%;
+		}
+	}
+	/* Rocking on the swell: a gentle tilt and rise, out of step with the crossing */
+	.bob {
+		transform-origin: 50% 90%;
+		animation: bob 4.5s ease-in-out infinite alternate;
+	}
+	@keyframes bob {
+		from {
+			transform: rotate(-2.5deg) translateY(1px);
+		}
+		to {
+			transform: rotate(2deg) translateY(-2px);
+		}
+	}
+	.waves .back {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cpath d='M0 14 C 20 4, 40 4, 60 14 S 100 24, 120 14 S 150 6, 160 14 V28 H0Z' fill='%2335514a'/%3E%3C/svg%3E");
+		background-position: 60px 0;
+		animation: drift 18s linear infinite reverse;
+	}
+	.waves .front {
+		top: 8px;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cpath d='M0 14 C 20 4, 40 4, 60 14 S 100 24, 120 14 S 150 6, 160 14 V28 H0Z' fill='%230f1c1c'/%3E%3C/svg%3E");
+		animation: drift 12s linear infinite;
+	}
+	@keyframes drift {
+		to {
+			background-position-x: 160px;
+		}
 	}
 	.inner {
 		display: grid;
 		width: min(100% - 2.5rem, 1180px);
 		margin: 0 auto;
-		padding: 2rem 0 2.25rem;
+		padding: 1.75rem 0 2rem;
 		justify-items: center;
 		gap: 0.75rem;
 		text-align: center;
 	}
 	.name {
 		margin: 0;
-		color: #ffffff;
+		color: #efe0bb;
 		font-family: var(--font-heading);
-		font-size: 1.1rem;
-		font-weight: 700;
+		font-size: 1.5rem;
 	}
 	.links {
 		display: flex;
@@ -49,14 +149,24 @@ const { name, email, linkedin, github } = await getProfile();
 	}
 	.links a {
 		color: var(--brand-text);
-		font-size: 0.95rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		text-decoration-color: rgba(233, 220, 188, 0.4);
 	}
 	.links a:hover {
 		color: #ffffff;
+		text-decoration-color: currentColor;
 	}
 	.copyright {
 		margin: 0;
-		color: #c9b48f;
-		font-size: 0.85rem;
+		color: #b7c3c4;
+		font-size: 0.95rem;
+		font-style: italic;
+	}
+	.neatline {
+		border-color: var(--brand-text);
+		background: repeating-linear-gradient(90deg, var(--brand-text) 0 28px, var(--brand) 28px 56px);
 	}
 </style>

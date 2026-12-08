@@ -4,6 +4,9 @@ import BaseHead from '../components/BaseHead.astro';
 import Bookcase from '../components/Bookcase.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Monster from '../components/Monster.astro';
+import Spyglass from '../components/Spyglass.astro';
+import { monsters } from '../data/monsters';
 import { getBookCover } from '../utils/googleBooks';
 import { getProfile } from '../utils/profile';
 import { summariseLog } from '../utils/logStats';
@@ -40,6 +43,15 @@ const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 		<style>
 			main {
 				--content-width: 1180px;
+			}
+			.sea-passage {
+				display: flex;
+				justify-content: center;
+				margin-top: 3rem;
+			}
+			.sea-passage :global(.monster) {
+				rotate: 1.5deg;
+				filter: drop-shadow(0 6px 8px rgba(28, 20, 13, 0.3));
 			}
 			.intro {
 				max-width: 620px;
@@ -85,7 +97,11 @@ const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 				</ul>
 			</section>
 			<Bookcase books={books} shelfBooks={shelfBooks} shelves={shelves} />
+			<div class="sea-passage">
+				<Monster {...monsters.cartaMarinaStripedWhale} />
+			</div>
 		</main>
+		<Spyglass />
 		<Footer />
 	</body>
 </html>

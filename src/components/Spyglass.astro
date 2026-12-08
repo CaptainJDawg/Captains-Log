@@ -1,0 +1,71 @@
+---
+// The spyglass: hover over any picture marked data-spyglass and a brass-rimmed lens follows the pointer,
+// showing that spot magnified from the full-size file (data-zoom-src).
+// Mouse and pen only: on touchscreens a finger on the picture should scroll the page, not be trapped.
+// It only adds a closer look; nothing is hidden without it, so it needs no keyboard equivalent.
+---
+
+<div class="spyglass" aria-hidden="true" hidden></div>
+
+<script>
+	const ZOOM = 2;
+	const lens = document.querySelector<HTMLElement>('.spyglass');
+	const pictures = document.querySelectorAll<HTMLImageElement>('img[data-spyglass]');
+
+	if (lens && window.matchMedia('(hover: hover)').matches) {
+		for (const picture of pictures) {
+			picture.addEventListener('pointerenter', (event) => {
+				if (event.pointerType === 'touch') return;
+				lens.style.backgroundImage = `url("${picture.dataset.zoomSrc}")`;
+				lens.hidden = false;
+			});
+			picture.addEventListener('pointermove', (event) => {
+				if (event.pointerType === 'touch') return;
+				const box = picture.getBoundingClientRect();
+				const radius = lens.offsetWidth / 2;
+				// Where the pointer is on the picture, as a fraction of its size...
+				const x = (event.clientX - box.left) / box.width;
+				const y = (event.clientY - box.top) / box.height;
+				// ...shown at ZOOM times the picture's size, with that spot in the middle of the lens.
+				lens.style.backgroundSize = `${box.width * ZOOM}px ${box.height * ZOOM}px`;
+				lens.style.backgroundPosition = `${radius - x * box.width * ZOOM}px ${radius - y * box.height * ZOOM}px`;
+				lens.style.translate = `${event.clientX - radius}px ${event.clientY - radius}px`;
+			});
+			picture.addEventListener('pointerleave', () => {
+				lens.hidden = true;
+			});
+		}
+	}
+</script>
+
+<style>
+	.spyglass {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 50;
+		width: 11rem;
+		height: 11rem;
+		border: 3px solid var(--tar);
+		border-radius: 50%;
+		background-color: var(--surface);
+		background-repeat: no-repeat;
+		/* A brass rim with an inked inner edge, and a little glass shine */
+		box-shadow:
+			0 0 0 5px var(--gold),
+			0 0 0 7px var(--tar),
+			inset 0 0 18px rgba(42, 28, 16, 0.45),
+			0 10px 24px rgba(28, 20, 13, 0.45);
+		pointer-events: none;
+	}
+	.spyglass[hidden] {
+		display: none;
+	}
+	.spyglass::after {
+		position: absolute;
+		inset: 12% 45% 55% 14%;
+		border-radius: 50%;
+		background: radial-gradient(rgba(255, 255, 255, 0.35), transparent 70%);
+		content: '';
+	}
+</style>

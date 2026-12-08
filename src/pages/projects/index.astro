@@ -11,7 +11,7 @@ const projects = await getProjects();
 const contributions = await getContributions(GITHUB_USERNAME);
 ---
 
-<Page title="Projects" eyebrow="Project showcase" description="Projects I have built.">
+<Page title="Projects" eyebrow="Project showcase" description="Projects I have built." monster="cartaMarinaManedFish">
 	{contributions && <ContributionGraph data={contributions} />}
 	<div class="grid">
 		{projects.map((project) => <ProjectCard project={project} />)}
