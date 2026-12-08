@@ -7,6 +7,9 @@ const { name, email, linkedin, github } = await getProfile();
 ---
 
 <footer>
+	<svg class="waves" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+		<path d="M0 22 C100 6 200 38 300 22 C400 6 500 38 600 22 C700 6 800 38 900 22 C1000 6 1100 38 1200 22 V40 H0 Z" />
+	</svg>
 	<div class="inner">
 		<p class="name">{name}</p>
 		<nav class="links" aria-label="Contact and site links">
@@ -15,21 +18,32 @@ const { name, email, linkedin, github } = await getProfile();
 			<a href={`mailto:${email}`}>Email</a>
 			<a href={withBase('/declarations')}>Declarations</a>
 		</nav>
+		<p class="signoff">Fair winds, and thanks for visiting.</p>
 		<p class="copyright">&copy; {today.getFullYear()} {name}</p>
 	</div>
 </footer>
 
 <style>
 	footer {
+		position: relative;
+		margin-top: 2rem;
 		background: var(--brand);
-		border-top: 3px solid var(--gold);
 		color: var(--brand-text);
+	}
+	/* The sea's edge along the top of the footer */
+	.waves {
+		position: absolute;
+		bottom: calc(100% - 1px);
+		left: 0;
+		width: 100%;
+		height: 2.5rem;
+		fill: var(--brand);
 	}
 	.inner {
 		display: grid;
 		width: min(100% - 2.5rem, 1180px);
 		margin: 0 auto;
-		padding: 2rem 0 2.25rem;
+		padding: 1.75rem 0 2.25rem;
 		justify-items: center;
 		gap: 0.75rem;
 		text-align: center;
@@ -38,8 +52,7 @@ const { name, email, linkedin, github } = await getProfile();
 		margin: 0;
 		color: #ffffff;
 		font-family: var(--font-heading);
-		font-size: 1.1rem;
-		font-weight: 700;
+		font-size: 1.5rem;
 	}
 	.links {
 		display: flex;
@@ -49,14 +62,23 @@ const { name, email, linkedin, github } = await getProfile();
 	}
 	.links a {
 		color: var(--brand-text);
-		font-size: 0.95rem;
+		font-family: var(--font-chart);
+		font-size: 1.1rem;
+		letter-spacing: 0.04em;
 	}
 	.links a:hover {
 		color: #ffffff;
 	}
+	.signoff {
+		margin: 0.25rem 0 0;
+		color: var(--brass-light);
+		font-family: var(--font-hand);
+		font-size: 1.5rem;
+		font-weight: 600;
+	}
 	.copyright {
 		margin: 0;
-		color: #c9b48f;
+		color: #c3baa3;
 		font-size: 0.85rem;
 	}
 </style>

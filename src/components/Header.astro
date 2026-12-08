@@ -1,4 +1,5 @@
 ---
+import ChartDecor from './ChartDecor.astro';
 import HeaderLink from './HeaderLink.astro';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
@@ -7,9 +8,16 @@ const { name, linkedin } = await getProfile();
 ---
 
 <a class="skip-link" href="#main">Skip to content</a>
+<ChartDecor />
 <header>
 	<nav aria-label="Main navigation">
-		<a class="brand" href={withBase('/')}>{name}</a>
+		<a class="brand" href={withBase('/')}>
+			<svg class="mark" viewBox="-12 -12 24 24" aria-hidden="true">
+				<polygon points="0,-11 2.2,-2.2 11,0 2.2,2.2 0,11 -2.2,2.2 -11,0 -2.2,-2.2" />
+				<circle r="1.6" />
+			</svg>
+			{name}
+		</a>
 		<div class="links">
 			<HeaderLink href="/">Home</HeaderLink>
 			<HeaderLink href="/learn-more">Learn more</HeaderLink>
@@ -21,52 +29,67 @@ const { name, linkedin } = await getProfile();
 			</a>
 		</div>
 	</nav>
+	<div class="neatline" aria-hidden="true"></div>
 </header>
 
 <style>
 	header {
 		background: var(--brand);
-		border-bottom: 3px solid var(--gold);
 	}
 	nav {
 		display: flex;
 		width: min(100% - 2.5rem, 1180px);
 		margin: 0 auto;
-		padding: 0.9rem 0;
+		padding: 0.85rem 0;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem 1.5rem;
 		flex-wrap: wrap;
 	}
 	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
 		color: #ffffff;
 		font-family: var(--font-heading);
-		font-size: 1.3rem;
-		font-weight: 700;
-		letter-spacing: 0.01em;
+		font-size: 1.55rem;
 		text-decoration: none;
+	}
+	.mark {
+		width: 1.6rem;
+		height: 1.6rem;
+		fill: var(--brass-light);
+		transition: rotate 0.6s ease;
+	}
+	.brand:hover {
+		color: #ffffff;
+	}
+	/* The compass needle swings round when you point at it. */
+	.brand:hover .mark {
+		rotate: 45deg;
 	}
 	.links {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.25rem 1.25rem;
+		gap: 0.25rem 1.35rem;
 	}
 	.links :global(a:not(.linkedin)) {
-		padding: 0.3rem 0;
-		border-bottom: 2px solid transparent;
+		padding: 0.25rem 0;
 		color: var(--brand-text);
-		font-size: 0.95rem;
+		font-family: var(--font-chart);
+		font-size: 1.15rem;
+		letter-spacing: 0.04em;
 		text-decoration: none;
+		text-underline-offset: 0.35em;
 	}
 	.links :global(a:not(.linkedin):hover) {
-		border-bottom-color: var(--brand-text);
 		color: #ffffff;
+		text-decoration: underline wavy var(--brand-text) 1px;
 	}
 	.links :global(a.active) {
-		border-bottom-color: var(--gold);
 		color: #ffffff;
-		font-weight: 700;
+		text-decoration: underline wavy var(--brass-light) 2px;
 	}
 	.linkedin {
 		padding: 0.4rem 0.85rem;
@@ -80,6 +103,13 @@ const { name, linkedin } = await getProfile();
 	.linkedin:hover {
 		background: #004182;
 		color: #ffffff;
+	}
+	/* A chart's border: alternating ink and paper blocks between two rules, marking the degrees. */
+	.neatline {
+		height: 12px;
+		border-top: 2px solid var(--brass-light);
+		border-bottom: 1px solid var(--ink);
+		background: repeating-linear-gradient(90deg, var(--ink) 0 48px, var(--paper) 48px 96px) center / 100% 5px no-repeat, var(--paper);
 	}
 	@media (max-width: 720px) {
 		.links {

@@ -1,33 +1,45 @@
 /*
-  Site-wide design system: colour tokens, typography and shared components.
-  Two typefaces only: Atkinson Hyperlegible (body, loaded via astro.config.mjs) and Georgia (headings).
-  Every text/background pair below meets WCAG AA contrast (4.5:1 or better).
+  Site-wide design system: "the captain's chart table".
+  The page is an old sea chart (paper, lat/long grid, soundings); content sits on it as notes pinned or taped down.
+  Type: IM Fell English (headings, like an engraved chart), IM Fell English SC (labels), Caveat (handwritten notes),
+  Atkinson Hyperlegible (body text, chosen for readability).
+  Every text/background pair below meets WCAG AA contrast (4.5:1 or better); brass is decoration only.
  */
 
 :root {
-	/* Colour */
-	--paper: #faf6ef; /* page background */
-	--surface: #ffffff; /* cards */
-	--ink: #2b1d16; /* body text (15:1 on paper) */
-	--ink-muted: #6b5545; /* secondary text (6.5:1) */
-	--accent: #8a521d; /* links, primary buttons (5.9:1 on paper) */
-	--accent-strong: #6e3f14;
-	--eyebrow: #2f5a43; /* small labels above headings (7.3:1) */
-	--gold: #bd8a35; /* decorative lines and focus rings only, never text */
-	--line: #e6d9c2; /* borders */
-	--brand: #2b1a12; /* header and footer */
-	--brand-text: #e9d8b4;
+	/* Colour: chart paper and navy ink */
+	--paper: #efe4c8; /* the chart */
+	--paper-deep: #e3d3ab; /* land, shadows on paper */
+	--surface: #fbf6e8; /* notes pinned to the chart */
+	--postit: #f6e49a; /* sticky notes */
+	--postit-sea: #d3e8e1;
+	--ink: #1b2a3e; /* body text (11.5:1 on paper) */
+	--ink-muted: #4a5867; /* secondary text (5.8:1 on paper) */
+	--accent: #1d5577; /* links (6.3:1 on paper) */
+	--accent-strong: #123d57;
+	--chart-red: #9c2f2f; /* routes, waypoints, labels (5.8:1 on paper) */
+	--eyebrow: var(--chart-red);
+	--sea: #d6e6e6; /* shallow-water tint */
+	--brass: #b08a3a; /* decorative lines and focus rings only, never text */
+	--gold: var(--brass);
+	--line: rgba(27, 42, 62, 0.2); /* borders */
+	--grid: rgba(27, 42, 62, 0.07); /* lat/long lines */
+	--brand: #13233a; /* deep water: header and footer */
+	--brand-text: #e9dfc4; /* 11.9:1 on brand */
+	--brass-light: #d9b65f; /* brass on deep water (8.1:1) */
 	--linkedin: #0a66c2;
-	--tag-bg: #f1e4c8;
-	--tag-text: #4b351d;
+	--tag-bg: var(--sea);
+	--tag-text: var(--ink);
 
 	/* Type */
 	--font-body: var(--font-atkinson), system-ui, sans-serif;
-	--font-heading: Georgia, 'Times New Roman', serif;
+	--font-heading: 'IM Fell English', Georgia, serif;
+	--font-chart: 'IM Fell English SC', Georgia, serif;
+	--font-hand: 'Caveat', 'Segoe Print', cursive;
 
 	/* Shape */
-	--radius: 0.5rem;
-	--shadow: 0 1px 2px rgba(43, 29, 22, 0.06), 0 4px 16px rgba(43, 29, 22, 0.06);
+	--radius: 3px;
+	--shadow: 0 1px 0 rgba(27, 42, 62, 0.06), 0 12px 24px -14px rgba(27, 42, 62, 0.55);
 	--content-width: 860px;
 }
 
@@ -37,18 +49,33 @@
 	box-sizing: border-box;
 }
 
-body {
-	margin: 0;
+html {
 	background: var(--paper);
+}
+
+body {
+	position: relative;
+	isolation: isolate; /* so the chart decoration (z-index: -1) sits above the paper, not behind it */
+	min-height: 100vh;
+	margin: 0;
+	overflow-x: clip;
+	/* The chart: a lat/long grid every 160px over paper with a faint grain. */
+	background:
+		linear-gradient(to right, var(--grid) 1px, transparent 1px) -1px 0 / 160px 160px,
+		linear-gradient(to bottom, var(--grid) 1px, transparent 1px) 0 -1px / 160px 160px,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.33 0 0 0 0 0.15 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+		var(--paper);
 	color: var(--ink);
 	font-family: var(--font-body);
 	font-size: 1.0625rem;
 	line-height: 1.65;
 	overflow-wrap: break-word;
+	font-synthesis-weight: none; /* the chart fonts have one weight: never fake a bold */
 	-webkit-font-smoothing: antialiased;
 }
 
 main {
+	position: relative;
 	width: min(100% - 2.5rem, var(--content-width));
 	margin: 0 auto;
 	padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(3.5rem, 8vw, 6rem);
@@ -61,21 +88,20 @@ h4 {
 	margin: 0 0 0.6rem;
 	color: var(--ink);
 	font-family: var(--font-heading);
-	font-weight: 700;
-	line-height: 1.2;
-	letter-spacing: -0.01em;
+	font-weight: 400;
+	line-height: 1.15;
 }
 h1 {
-	font-size: clamp(2.1rem, 5vw, 3rem);
+	font-size: clamp(2.4rem, 6vw, 3.6rem);
 }
 h2 {
-	font-size: clamp(1.35rem, 3vw, 1.65rem);
+	font-size: clamp(1.55rem, 3.4vw, 1.95rem);
 }
 h3 {
-	font-size: 1.2rem;
+	font-size: 1.35rem;
 }
 h4 {
-	font-size: 1.05rem;
+	font-size: 1.15rem;
 }
 
 p {
@@ -103,7 +129,7 @@ img {
 code {
 	padding: 0.1em 0.35em;
 	border-radius: 0.25rem;
-	background: var(--tag-bg);
+	background: var(--sea);
 	font-size: 0.9em;
 }
 
@@ -112,17 +138,20 @@ hr {
 	border-top: 1px solid var(--line);
 }
 
+::selection {
+	background: var(--postit);
+	color: var(--ink);
+}
+
 /* ---------- Shared components ---------- */
 
-/* Small uppercase label above a heading */
+/* Small label above a heading, lettered like a chart's place names */
 .eyebrow {
-	margin: 0 0 0.5rem;
+	margin: 0 0 0.35rem;
 	color: var(--eyebrow);
-	font-family: var(--font-body);
-	font-size: 0.8rem;
-	font-weight: 700;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--font-chart);
+	font-size: 1.05rem;
+	letter-spacing: 0.08em;
 }
 .eyebrow a {
 	color: inherit;
@@ -135,14 +164,41 @@ hr {
 	font-size: 0.95rem;
 }
 
-/* White content panel */
+/* A chart's scale bar (alternating ink and paper), used as a rule under page titles */
+.scale-bar {
+	width: 12rem;
+	height: 9px;
+	margin: 0.5rem 0 1.75rem;
+	border: 1px solid var(--ink);
+	background: repeating-linear-gradient(90deg, var(--ink) 0 2rem, transparent 2rem 4rem);
+}
+
+/* A note pinned to the chart: off-white paper, lifted by a shadow, held down by a strip of tape */
 .card {
-	margin-top: 1.5rem;
-	padding: clamp(1.25rem, 3vw, 2rem);
+	position: relative;
+	margin-top: 1.75rem;
+	padding: clamp(1.35rem, 3vw, 2.1rem);
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 	background: var(--surface);
 	box-shadow: var(--shadow);
+}
+.card::before {
+	content: '';
+	position: absolute;
+	top: -0.7rem;
+	left: 1.75rem;
+	width: 5.5rem;
+	height: 1.4rem;
+	background: rgba(214, 196, 146, 0.62);
+	box-shadow: 0 1px 1px rgba(27, 42, 62, 0.08);
+	transform: rotate(-3deg);
+	pointer-events: none;
+}
+.card:nth-of-type(even)::before {
+	right: 1.75rem;
+	left: auto;
+	transform: rotate(2.5deg);
 }
 .card > :first-child {
 	margin-top: 0;
@@ -154,62 +210,104 @@ hr {
 	margin-top: 0;
 }
 
+/* A sticky note, slightly askew, with a pushpin */
+.postit {
+	border: none;
+	border-radius: 0;
+	background: var(--postit);
+	box-shadow: 0 1px 1px rgba(27, 42, 62, 0.12), 6px 14px 18px -12px rgba(27, 42, 62, 0.55);
+	transform: rotate(-1deg);
+}
+.postit.sea {
+	background: var(--postit-sea);
+	transform: rotate(0.8deg);
+}
+.postit::before {
+	top: 0.55rem;
+	right: auto;
+	left: 50%;
+	width: 0.9rem;
+	height: 0.9rem;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 35%, #e0726a, var(--chart-red) 55%, #5e1717);
+	box-shadow: 1px 3px 3px rgba(27, 42, 62, 0.35);
+	transform: translateX(-50%);
+}
+.postit h2 {
+	font-family: var(--font-hand);
+	font-size: 2.1rem;
+	font-weight: 700;
+}
+
+/* A handwritten note in the chart's margin */
+.scribble {
+	color: var(--chart-red);
+	font-family: var(--font-hand);
+	font-size: 1.45rem;
+	font-weight: 600;
+	line-height: 1.1;
+}
+
 /* Buttons */
 .button {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4rem;
 	padding: 0.6rem 1.15rem;
-	border: 1px solid var(--accent);
+	border: 2px solid var(--ink);
 	border-radius: var(--radius);
-	background: var(--accent);
-	color: #ffffff;
+	background: var(--ink);
+	color: var(--surface);
 	font-family: var(--font-body);
 	font-size: 0.98rem;
 	font-weight: 700;
 	line-height: 1.2;
 	text-decoration: none;
 	cursor: pointer;
-	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 .button:hover {
-	border-color: var(--accent-strong);
-	background: var(--accent-strong);
+	border-color: var(--chart-red);
+	background: var(--chart-red);
 	color: #ffffff;
 	text-decoration: none;
+	transform: translateY(-1px);
 }
 .button.secondary {
 	background: transparent;
-	color: var(--accent);
+	color: var(--ink);
 }
 .button.secondary:hover {
-	background: var(--tag-bg);
-	color: var(--accent-strong);
+	border-color: var(--ink);
+	background: var(--sea);
+	color: var(--ink);
 }
 .button.linkedin {
 	border-color: var(--linkedin);
 	background: var(--linkedin);
+	color: #ffffff;
 }
 .button.linkedin:hover {
 	border-color: #004182;
 	background: #004182;
 }
 
-/* Pill list for skills and tech stacks */
+/* Labels for skills and tech stacks, like the boxed names on a chart */
 .tags {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem;
+	gap: 0.45rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 .tags li {
-	padding: 0.2rem 0.7rem;
-	border-radius: 999px;
-	background: var(--tag-bg);
-	color: var(--tag-text);
-	font-size: 0.85rem;
+	padding: 0.15rem 0.6rem;
+	border: 1px solid rgba(27, 42, 62, 0.35);
+	border-radius: 2px;
+	background: rgba(251, 246, 232, 0.75);
+	color: var(--ink);
+	font-size: 0.88rem;
 	font-weight: 700;
 }
 
@@ -274,7 +372,12 @@ hr {
 	}
 	.card {
 		box-shadow: none !important;
+		transform: none !important;
 		break-inside: avoid;
+	}
+	.card::before,
+	.chart-decor {
+		display: none !important;
 	}
 	h1,
 	h2,

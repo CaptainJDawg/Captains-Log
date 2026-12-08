@@ -32,16 +32,21 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		<Header />
 		<main id="main">
 			<section class="hero" aria-labelledby="page-title">
-				<Image
-					class="photo"
-					src={photo ?? placeholderPhoto}
-					alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
-					widths={[220, 440]}
-					sizes="13rem"
-				/>
+				<div class="porthole">
+					<Image
+						class="photo"
+						src={photo ?? placeholderPhoto}
+						alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
+						widths={[220, 440]}
+						sizes="13rem"
+					/>
+					<p class="scribble thats-me" aria-hidden="true">that's me!</p>
+				</div>
 				<div class="intro">
+					<p class="eyebrow">Captain's chart</p>
 					<h1 id="page-title">{name}</h1>
 					<p class="headline">{headline}</p>
+					<p class="position">University of Limerick · 52°40′N 8°34′W</p>
 					<div class="actions">
 						<a class="button linkedin" href={linkedin} rel="me noopener">Connect on LinkedIn</a>
 						{hasCv && (
@@ -63,11 +68,11 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 			</section>
 
 			<div class="columns">
-				<section class="card" aria-labelledby="skills-heading">
+				<section class="card postit" aria-labelledby="skills-heading">
 					<h2 id="skills-heading">Key skills</h2>
 					<ul class="tags">{skills.map((skill) => <li>{skill}</li>)}</ul>
 				</section>
-				<section class="card" aria-labelledby="interests-heading">
+				<section class="card postit sea" aria-labelledby="interests-heading">
 					<h2 id="interests-heading">Career interests</h2>
 					<ul class="interests">{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
 				</section>
@@ -124,23 +129,65 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		gap: clamp(1.5rem, 5vw, 3rem);
 		margin-bottom: 1rem;
 	}
+	/* The photo framed by a ship's porthole: a brass ring with bolts, and glass catching the light. */
+	.porthole {
+		position: relative;
+		padding: 0.85rem;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 50% 5%, #f3dc9b 0 4px, transparent 5px),
+			radial-gradient(circle at 95% 50%, #f3dc9b 0 4px, transparent 5px),
+			radial-gradient(circle at 50% 95%, #f3dc9b 0 4px, transparent 5px),
+			radial-gradient(circle at 5% 50%, #f3dc9b 0 4px, transparent 5px),
+			radial-gradient(circle at 18% 18%, #f3dc9b 0 4px, transparent 5px),
+			radial-gradient(circle at 82% 18%, #f3dc9b 0 4px, transparent 5px),
+			radial-gradient(circle at 82% 82%, #f3dc9b 0 4px, transparent 5px),
+			radial-gradient(circle at 18% 82%, #f3dc9b 0 4px, transparent 5px),
+			conic-gradient(from 210deg, #8a6a22, #e2c375, #a07c2c, #f0d68f, #8a6a22, #c9a551, #8a6a22);
+		box-shadow: 0 0 0 2px #5e4513, 0 14px 26px -12px rgba(27, 42, 62, 0.7);
+	}
+	.porthole::after {
+		content: '';
+		position: absolute;
+		inset: 0.85rem;
+		border-radius: 50%;
+		background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), transparent 40%);
+		box-shadow: inset 0 0 0 3px #5e4513, inset 0 4px 12px rgba(0, 0, 0, 0.35);
+		pointer-events: none;
+	}
 	.photo {
+		display: block;
 		width: clamp(9rem, 24vw, 13rem);
 		height: auto;
 		aspect-ratio: 1;
 		object-fit: cover;
-		border: 4px solid var(--surface);
 		border-radius: 50%;
-		background: var(--tag-bg);
-		box-shadow: 0 0 0 2px var(--gold), var(--shadow);
+		background: var(--sea);
+	}
+	.thats-me {
+		position: absolute;
+		right: -2.5rem;
+		bottom: -1.6rem;
+		margin: 0;
+		transform: rotate(-8deg);
+	}
+	.thats-me::before {
+		content: '↖ ';
 	}
 	h1 {
-		margin-bottom: 0.25rem;
+		margin-bottom: 0.15rem;
 	}
 	.headline {
+		margin-bottom: 0.2rem;
+		color: var(--ink-muted);
+		font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+	}
+	.position {
 		margin-bottom: 1.25rem;
 		color: var(--ink-muted);
-		font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+		font-family: var(--font-chart);
+		font-size: 1.05rem;
+		letter-spacing: 0.05em;
 	}
 	.actions {
 		display: flex;
@@ -158,6 +205,13 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 	.interests {
 		margin: 0;
 		padding-left: 1.2rem;
+		font-family: var(--font-hand);
+		font-size: 1.55rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.postit .tags li {
+		background: rgba(255, 255, 255, 0.45);
 	}
 	.block {
 		margin-top: 2.5rem;
@@ -205,6 +259,9 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		}
 		.actions {
 			justify-content: center;
+		}
+		.thats-me {
+			right: -3rem;
 		}
 	}
 </style>

@@ -1,0 +1,171 @@
+---
+// Decoration that turns the page into a sea chart: a compass rose with rhumb lines fanning out across the page,
+// and a stretch of coastline with depth contours and soundings. Purely decorative: hidden from screen readers,
+// it never catches clicks, and it is too faint to compete with text. It stays put while the page scrolls,
+// like a chart under glass.
+
+const R = 150; // compass rose radius
+const point = (radius: number, degrees: number) => {
+	const a = ((degrees - 90) * Math.PI) / 180; // 0° is north
+	return `${(radius * Math.cos(a)).toFixed(1)},${(radius * Math.sin(a)).toFixed(1)}`;
+};
+
+// Each point of the star is two triangles, one dark and one light, so it looks engraved.
+const star = (length: number, width: number, every: number, offset = 0) =>
+	Array.from({ length: 360 / every }, (_, i) => {
+		const d = offset + i * every;
+		return {
+			dark: `0,0 ${point(length, d)} ${point(width, d - 45 / (360 / every / 4))}`,
+			light: `0,0 ${point(length, d)} ${point(width, d + 45 / (360 / every / 4))}`,
+		};
+	});
+const points = [...star(R * 0.55, R * 0.09, 22.5, 11.25), ...star(R * 0.72, R * 0.13, 90, 45), ...star(R * 0.98, R * 0.16, 90)];
+
+const ticks = Array.from({ length: 72 }, (_, i) => i * 5).map((d) => ({ d, inner: d % 30 === 0 ? R * 1.04 : d % 10 === 0 ? R * 1.08 : R * 1.1 }));
+const rhumbs = Array.from({ length: 32 }, (_, i) => i * 11.25);
+
+// Soundings: depths in fathoms, scattered over the water like on a real chart.
+const soundings = [
+	[132, 64, '7'], [176, 120, '9'], [222, 52, '12'], [250, 170, '14'], [148, 210, '11'], [210, 262, '17'],
+	[268, 300, '21'], [176, 330, '19'], [240, 392, '26'], [300, 236, '23'], [128, 410, '24'], [290, 450, '31'],
+] as const;
+---
+
+<div class="chart-decor" aria-hidden="true">
+	<svg class="rose" viewBox="-1600 -1600 3200 3200">
+		<g class="rhumbs">
+			{rhumbs.map((d) => <line x1="0" y1="0" x2={point(1600, d).split(',')[0]} y2={point(1600, d).split(',')[1]} class={d % 45 === 0 ? 'major' : ''} />)}
+		</g>
+		<circle r={R * 1.12} class="ring" />
+		<circle r={R * 1.02} class="ring" />
+		{ticks.map(({ d, inner }) => <line class="tick" x1={point(inner, d).split(',')[0]} y1={point(inner, d).split(',')[1]} x2={point(R * 1.12, d).split(',')[0]} y2={point(R * 1.12, d).split(',')[1]} />)}
+		<circle r={R * 0.3} class="ring thin" />
+		{
+			points.map((p) => (
+				<>
+					<polygon class="dark" points={p.dark} />
+					<polygon class="light" points={p.light} />
+				</>
+			))
+		}
+		<text class="north" x="0" y={-R * 1.2}>N</text>
+	</svg>
+
+	<svg class="coast" viewBox="0 0 340 480">
+		<path class="land" d="M0 0 H70 C90 40 60 70 84 104 C104 132 92 168 60 186 C30 204 46 246 76 262 C104 278 98 322 62 344 C30 364 40 408 70 430 C88 444 80 470 74 480 H0 Z" />
+		<path class="shore" d="M70 0 C90 40 60 70 84 104 C104 132 92 168 60 186 C30 204 46 246 76 262 C104 278 98 322 62 344 C30 364 40 408 70 430 C88 444 80 470 74 480" />
+		<path class="contour" d="M92 0 C114 44 84 74 108 106 C130 136 118 176 84 196 C58 212 70 244 98 258 C130 276 122 326 86 350 C58 370 66 408 96 430 C112 444 104 468 100 480" />
+		<path class="contour" d="M130 0 C150 52 120 82 146 112 C170 142 156 188 118 210 C96 224 104 250 132 262 C168 278 160 336 120 362 C96 378 104 412 134 434 C148 446 142 468 138 480" />
+		<path class="contour dotted" d="M190 0 C208 60 178 96 204 126 C226 154 214 206 176 230 C156 244 164 262 192 274 C226 290 218 350 178 376 C156 390 164 420 192 440 C204 450 200 470 196 480" />
+		{soundings.map(([x, y, depth]) => <text class="sounding" x={x} y={y}>{depth}</text>)}
+		<text class="place" x="18" y="236" transform="rotate(-78 18 236)">Coast of Clare</text>
+	</svg>
+</div>
+
+<style>
+	.chart-decor {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		overflow: hidden;
+		/* Old paper darkens toward its edges. */
+		background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120, 84, 28, 0.16) 100%);
+		pointer-events: none;
+	}
+	.rose {
+		position: absolute;
+		top: -1600px;
+		right: -1600px;
+		width: 3200px;
+		height: 3200px;
+		/* The rose's centre sits 13rem from the top right. */
+		translate: calc(-1 * clamp(6rem, 14vw, 13rem)) clamp(8rem, 16vw, 13rem);
+		opacity: 0.2;
+	}
+	.rhumbs line {
+		stroke: var(--ink);
+		stroke-width: 1;
+		opacity: 0.45;
+	}
+	.rhumbs line.major {
+		opacity: 0.8;
+	}
+	.ring {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 1.5;
+	}
+	.ring.thin {
+		stroke-width: 1;
+	}
+	.tick {
+		stroke: var(--ink);
+		stroke-width: 1;
+	}
+	.dark {
+		fill: var(--ink);
+	}
+	.light {
+		fill: var(--paper);
+		stroke: var(--ink);
+		stroke-width: 1;
+	}
+	.north {
+		fill: var(--chart-red);
+		font-family: var(--font-heading);
+		font-size: 44px;
+		text-anchor: middle;
+	}
+	.coast {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: clamp(14rem, 24vw, 21rem);
+		height: auto;
+		opacity: 0.55;
+	}
+	.land {
+		fill: var(--paper-deep);
+	}
+	.shore {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 1.5;
+		stroke-opacity: 0.6;
+	}
+	.contour {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 1;
+		stroke-dasharray: 6 4;
+		opacity: 0.55;
+	}
+	.contour.dotted {
+		stroke-dasharray: 1 4;
+	}
+	.sounding {
+		fill: var(--ink);
+		font-family: var(--font-heading);
+		font-size: 13px;
+		font-style: italic;
+		opacity: 0.6;
+	}
+	.place {
+		fill: var(--ink);
+		font-family: var(--font-chart);
+		font-size: 14px;
+		letter-spacing: 0.2em;
+		opacity: 0.55;
+	}
+	/* On narrow screens the coast would sit behind text, so leave it out. */
+	@media (max-width: 1100px) {
+		.coast {
+			display: none;
+		}
+	}
+	@media (max-width: 700px) {
+		.rose {
+			opacity: 0.12;
+		}
+	}
+</style>
