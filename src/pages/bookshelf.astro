@@ -4,8 +4,8 @@ import BaseHead from '../components/BaseHead.astro';
 import Bookcase from '../components/Bookcase.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getBookCover } from '../utils/googleBooks';
+import { getProfile } from '../utils/profile';
 import { summariseLog } from '../utils/logStats';
 import { arrangeShelves, DEFAULT_GROUP, DEFAULT_SORT, type ShelfBook, toDateKey } from '../utils/shelving';
 
@@ -29,13 +29,14 @@ const shelfBooks: ShelfBook[] = reviews.map((book) => ({
 	tags: book.data.tags,
 }));
 const shelves = arrangeShelves(shelfBooks, DEFAULT_GROUP, DEFAULT_SORT);
+const { name } = await getProfile();
 const logStats = summariseLog(reviews.map((book) => book.data.readScore));
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`Bookshelf | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Bookshelf | ${name}`} description={`${name}'s book reviews, shelved by genre, rating and tags.`} />
 		<style>
 			main {
 				--content-width: 1180px;

@@ -3,7 +3,7 @@
 // Exits with code 1 if anything needs attention.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { findPlaceholders, missingEvidence, sectionWordCounts, splitFrontmatter } from './portfolio-check-lib.mjs';
+import { findPlaceholders, missingEvidence, sectionWordCounts, splitFrontmatter, totalWordCount } from './portfolio-check-lib.mjs';
 
 const root = process.cwd();
 const contentDir = join(root, 'src', 'content');
@@ -30,13 +30,21 @@ let problems = 0;
 
 // 1. Word counts
 console.log('\nWord counts (brief range)\n');
-for (const row of sectionWordCounts(content)) {
+const rows = sectionWordCounts(content);
+for (const row of rows) {
 	const mark = row.status === 'ok' ? '✓' : '✗';
 	if (row.status !== 'ok') problems++;
 	const label = `${row.order}. ${row.title}`.padEnd(40);
 	const range = `${row.min}–${row.max}`.padStart(9);
 	console.log(`  ${mark} ${label} ${String(row.words).padStart(4)} words  (${range})${row.status === 'ok' ? '' : `  ${row.status}`}`);
 }
+
+const total = totalWordCount(rows);
+if (total.status !== 'ok') problems++;
+console.log(`  ${'─'.repeat(70)}`);
+console.log(
+	`  ${total.status === 'ok' ? '✓' : '✗'} ${'Whole portfolio'.padEnd(40)} ${String(total.words).padStart(4)} words  (${`${total.min}–${total.max}`.padStart(9)})${total.status === 'ok' ? '' : `  ${total.status}`}`,
+);
 
 // 2. Placeholders in the content you edit (book reviews are not part of the brief)
 const filesToScan = [
