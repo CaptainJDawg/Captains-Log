@@ -17,16 +17,16 @@ reviewText: |
   A lot of the book's power depends on everything that came before, so it isn't the place to start, and the history lesson slows the race down in places. For anyone who has made it this far, though, it's the most rewarding book in the series yet and an absolute Must Read.
 
 quotes:
-  - "God dammit donut"
-  - "If we worry about things we can’t control, we start to ruin the things we can control."
-  - “Sometimes we don’t need to know someone’s full life story to understand them.”
-  - “That’s the problem with hitting the elites financially. Every time you hurt one, all it does is make another richer. That won’t stop until the baskets overflow with their godsdamned heads.”
-  - “If you go to war against drugs, drugs will always win. Drugs will win because what you’re really doing is going to war against the biological imperative all living creatures have to find comfort and happiness. And if you’re unwilling or unable to first provide that, artificial alternatives, no matter how destructive, will always prevail”
-  - “Reward; Fuck off.”
-  - “You keep trying to divide us. Don't you realize what you created? We have been tempered in the fires of Hell, and we are now passed the point of being broken. Your downfall has already been written in the stars. You may hurt us. You may kill us all, but it's not going to matter. Don't you realize? Don't. You. Realize?”
-  - “Of all the strippers, he was the best at Mario Kart.”
-  - “This all comes from your inability to commit. Your fear that decisions are the same as shackles.”
-  - “Gargle my unicorn balls, you translucent bitch!”
+  - "God dammit donut -Matt Dinniman"
+  - "If we worry about things we can’t control, we start to ruin the things we can control. -Matt Dinniman"
+  - “Sometimes we don’t need to know someone’s full life story to understand them. -Matt Dinniman”
+  - “That’s the problem with hitting the elites financially. Every time you hurt one, all it does is make another richer. That won’t stop until the baskets overflow with their godsdamned heads. -Matt Dinniman”
+  - “If you go to war against drugs, drugs will always win. Drugs will win because what you’re really doing is going to war against the biological imperative all living creatures have to find comfort and happiness. And if you’re unwilling or unable to first provide that, artificial alternatives, no matter how destructive, will always prevail -Matt Dinniman”
+  - “Reward; Fuck off. -Matt Dinniman”
+  - “You keep trying to divide us. Don't you realize what you created? We have been tempered in the fires of Hell, and we are now passed the point of being broken. Your downfall has already been written in the stars. You may hurt us. You may kill us all, but it's not going to matter. Don't you realize? Don't. You. Realize? -Matt Dinniman”
+  - “Of all the strippers, he was the best at Mario Kart. -Matt Dinniman”
+  - “This all comes from your inability to commit. Your fear that decisions are the same as shackles. -Matt Dinniman”
+  - “Gargle my unicorn balls, you translucent bitch! -Matt Dinniman”
 favouriteCharacter: System AI
 ---
 

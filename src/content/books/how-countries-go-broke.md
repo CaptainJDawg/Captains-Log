@@ -16,7 +16,7 @@ reviewText: |
   It isn't a light read. There are a lot of charts, the main ideas are repeated often, and it leans heavily on Dalio's own way of seeing the world, so it's worth reading other views alongside it. Still, if you've ever wondered how a whole country can run out of money, or want to understand the economic storms that might be coming, this is a Must Read.
 
 quotes:
-  - "because it is more enjoyable to borrow and spend"
+  - "because it is more enjoyable to borrow and spend -Ray Dalio"
 favouriteCharacter: Ray Dalio
 ---
 

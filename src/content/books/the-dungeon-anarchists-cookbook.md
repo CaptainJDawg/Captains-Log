@@ -17,16 +17,16 @@ reviewText: |
   If I had one complaint, it's that the stat boxes and loot lists can still slow things down, and the violence is bloodier than ever. If you're already hooked on Carl and Donut, this is where the story gets its claws into you, and it's a Must Read.
 
 quotes:
-  - "God dammit donut"
-  - “These losers spend most of their days and nights reading. What a bunch of nerds.”
-  - “And if theres one thing this universe doesnt lack, its idiots.”
-  - “There is no shame in wanting to be alone yet also wanting the comfort and the strength of your brethren.”
-  - “Kids aren’t always a product of their parents. But sometimes that doesnt matter. Sometimes parents can cast a shadow so thick, you can drown in it.”
-  - "If you need to borrow a sanitary napkin, just ask."
-  - “I don’t understand a word of what the fuck you just said. The robot sighed. I apologize, Carl. Let me translate it to earth monkey speak.”
-  - “I wasn’t just going to abandon you, Carl, Donut said. Who do you think I am? Miss Beatrice?”
-  - “I hope you said your prayers and brought the lube, because you about to get fucked from here to eternity.”
-  - “I thought of everybody here with me now. They’d all jumped into certain death, just to save me. Me. I couldnt have survived without them. All my life, Id felt alone. And now, at the edge of the apocalypse, I finally realized how much I needed other people.”
+  - "God dammit donut -Matt Dinniman"
+  - “These losers spend most of their days and nights reading. What a bunch of nerds. -Matt Dinniman”
+  - “And if theres one thing this universe doesnt lack, its idiots. -Matt Dinniman”
+  - “There is no shame in wanting to be alone yet also wanting the comfort and the strength of your brethren. -Matt Dinniman”
+  - “Kids aren’t always a product of their parents. But sometimes that doesnt matter. Sometimes parents can cast a shadow so thick, you can drown in it. -Matt Dinniman”
+  - "If you need to borrow a sanitary napkin, just ask. -Matt Dinniman"
+  - “I don’t understand a word of what the fuck you just said. The robot sighed. I apologize, Carl. Let me translate it to earth monkey speak. -Matt Dinniman”
+  - “I wasn’t just going to abandon you, Carl, Donut said. Who do you think I am? Miss Beatrice? -Matt Dinniman”
+  - “I hope you said your prayers and brought the lube, because you about to get fucked from here to eternity. -Matt Dinniman”
+  - “I thought of everybody here with me now. They’d all jumped into certain death, just to save me. Me. I couldnt have survived without them. All my life, Id felt alone. And now, at the edge of the apocalypse, I finally realized how much I needed other people. -Matt Dinniman”
 favouriteCharacter: Carl
 ---
 
