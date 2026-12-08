@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import cartaMarinaShip from '../assets/monsters/carta-marina-ship.webp';
+import hamburgShip from '../assets/monsters/hamburg-ship.webp';
+import lubeckShip from '../assets/monsters/lubeck-ship.webp';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
@@ -9,12 +10,13 @@ const { name, email, linkedin, github } = await getProfile();
 ---
 
 <footer>
-	<!-- Two rows of waves with a ship sailing between them: the ship from Lübeck on Olaus Magnus' Carta Marina
-	     (1539; credit in Declarations). Everything drifts slowly, and stays still for visitors who ask
+	<!-- Two rows of waves with two ships sailing between them: the ships from Lübeck and Hamburg on Olaus Magnus'
+	     Carta Marina (Lafreri's 1572 edition, from the Library of Congress; credit in Declarations). Everything drifts slowly, and stays still for visitors who ask
 	     their device for reduced motion. -->
 	<div class="waves" aria-hidden="true">
 		<span class="back"></span>
-		<div class="voyage"><div class="bob"><Image src={cartaMarinaShip} alt="" widths={[156, 312]} sizes="156px" /></div></div>
+		<div class="voyage lubeck"><div class="bob"><Image src={lubeckShip} alt="" widths={[155, 310]} sizes="155px" /></div></div>
+		<div class="voyage hamburg"><div class="bob"><Image src={hamburgShip} alt="" widths={[130, 260]} sizes="130px" /></div></div>
 		<span class="front"></span>
 	</div>
 	<div class="inner">
@@ -48,14 +50,23 @@ const { name, email, linkedin, github } = await getProfile();
 		background-repeat: repeat-x;
 		background-size: 160px 28px;
 	}
-	/* The ship faces right, so it sails left to right across the whole width in 90 seconds,
-	   then comes round again. With motion turned off it waits at anchor near the right. */
+	/* Both ships face right, so they sail left to right across the whole width in 90 seconds, then come round
+	   again; the Hamburg ship is half a crossing behind. With motion turned off they wait at anchor. */
 	.voyage {
 		position: absolute;
 		bottom: -2px;
 		left: 80%;
-		width: clamp(6.5rem, 12vw, 9.75rem); /* no wider than the scan, so it stays sharp */
+		width: clamp(6.5rem, 12vw, 9.7rem); /* no wider than the scan, so it stays sharp */
 		animation: sail 90s linear infinite;
+	}
+	/* Smaller, as if further off; a negative delay starts it partway through its crossing */
+	.voyage.hamburg {
+		left: 12%;
+		width: clamp(5.5rem, 10vw, 8.1rem);
+		animation-delay: -45s;
+	}
+	.voyage.hamburg .bob {
+		animation-delay: -2s;
 	}
 	.voyage :global(img) {
 		display: block;
