@@ -2,6 +2,7 @@
 // full citations are in the Declarations section (src/content/sections/declarations.md).
 // Each page names the one it shows, so no two pages repeat the same creature.
 import type { ImageMetadata } from 'astro';
+import cartaMarinaLobster from '../assets/monsters/carta-marina-lobster.webp';
 import cartaMarinaManedFish from '../assets/monsters/carta-marina-maned-fish.webp';
 import cartaMarinaSerpent from '../assets/monsters/carta-marina-serpent.webp';
 import cartaMarinaSpoutingWhales from '../assets/monsters/carta-marina-spouting-whales.webp';
@@ -12,7 +13,6 @@ import munsterDragonFish from '../assets/monsters/munster-dragon-fish.webp';
 import munsterSeaPig from '../assets/monsters/munster-sea-pig.webp';
 import munsterSerpent from '../assets/monsters/munster-serpent.webp';
 import munsterShip from '../assets/monsters/munster-ship.webp';
-import munsterSpinyMonster from '../assets/monsters/munster-spiny-monster.webp';
 import munsterWhale from '../assets/monsters/munster-whale.webp';
 import orteliusHornedWhale from '../assets/monsters/ortelius-horned-whale.webp';
 import orteliusRay from '../assets/monsters/ortelius-ray.webp';
@@ -39,7 +39,7 @@ export const monsters = {
 	orteliusWhale: { src: orteliusWhale, width: 380, credit: ORTELIUS, alt: 'A torn scrap of an old map: a boar-headed whale with tusks, spouting two jets of water' },
 	gesnerWhale: { src: gesnerWhale, width: 620, credit: 'Conrad Gessner, Historiae animalium, 1558', alt: 'A woodcut whale-monster with a spout, a spiny back and two smaller monsters at its side' },
 	// The other pages
-	munsterSpinyMonster: { src: munsterSpinyMonster, width: 240, credit: MUNSTER, alt: 'A woodcut sea monster with a whiskered, fish-like face and a ring of long curved spines round its neck' },
+	cartaMarinaLobster: { src: cartaMarinaLobster, width: 200, credit: 'Olaus Magnus, Carta Marina (Lafreri edition, 1572)', alt: 'A torn scrap of an old map: a giant lobster rising from the sea, holding a swimmer up in one claw' },
 	orteliusSeaHorse: { src: orteliusSeaHorse, width: 260, credit: ORTELIUS, alt: 'A torn scrap of an old map: a sea horse with a shaggy red mane, a horse’s front legs and a coiled fish tail' },
 	munsterWhale: { src: munsterWhale, width: 230, credit: MUNSTER, alt: 'A woodcut whale-monster with fangs and long ears, rearing out of the waves with a great plume of water spouting above it' },
 	munsterDragonFish: { src: munsterDragonFish, width: 300, credit: MUNSTER, alt: 'A woodcut monster with webbed, bat-like fins and a whiskered head with a horn and a spiky mane' },
