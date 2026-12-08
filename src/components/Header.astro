@@ -1,13 +1,10 @@
 ---
 import HeaderLink from './HeaderLink.astro';
 import CompassEmblem from './CompassEmblem.astro';
-import Pennant from './Pennant.astro';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
 const { name, linkedin } = await getProfile();
-// TEMPORARY while comparing the two emblems: 'compass' or 'pennant'.
-const EMBLEM = (process.env.EMBLEM ?? 'compass') as 'compass' | 'pennant';
 ---
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -15,7 +12,7 @@ const EMBLEM = (process.env.EMBLEM ?? 'compass') as 'compass' | 'pennant';
 	<div class="neatline" aria-hidden="true"></div>
 	<nav aria-label="Main navigation">
 		<a class="brand" href={withBase('/')}>
-			{EMBLEM === 'pennant' ? <Pennant /> : <CompassEmblem />}
+			<CompassEmblem />
 			<span>{name}</span>
 		</a>
 		<div class="links">
@@ -67,15 +64,9 @@ const EMBLEM = (process.env.EMBLEM ?? 'compass') as 'compass' | 'pennant';
 	.brand:hover {
 		color: var(--brass-text);
 	}
-	/* On hover the pennant flutters, as if catching the wind, and the compass swings a little */
-	.brand :global(.emblem) {
+	/* On hover the compass swings round one point */
+	.brand :global(.compass-emblem) {
 		transition: transform 0.4s ease;
-	}
-	.brand :global(.pennant) {
-		transform-origin: 7% 0;
-	}
-	.brand:hover :global(.pennant) {
-		transform: skewY(-4deg);
 	}
 	.brand:hover :global(.compass-emblem) {
 		transform: rotate(22.5deg);
