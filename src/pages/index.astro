@@ -6,6 +6,8 @@ import { render } from 'astro:content';
 import placeholderPhoto from '../assets/captain-headshot.svg';
 import BaseHead from '../components/BaseHead.astro';
 import CompassRose from '../components/CompassRose.astro';
+import Jormungandr from '../components/Jormungandr.astro';
+import SeaSerpent from '../components/SeaSerpent.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -35,6 +37,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 			<section class="hero" aria-labelledby="page-title">
 				<CompassRose class="hero-rose" />
 				<div class="portrait">
+					<Jormungandr class="world-serpent" />
 					<Image
 						class="photo"
 						src={photo ?? placeholderPhoto}
@@ -81,6 +84,8 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 						<ul class="interests">{careerInterests.map((interest) => <li>{interest}</li>)}</ul>
 					</section>
 				</div>
+
+				<SeaSerpent />
 
 				<section class="block stop" aria-labelledby="projects-heading">
 					<div class="block-heading">
@@ -160,24 +165,26 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 			rotate: 360deg;
 		}
 	}
+	/* Jörmungandr coils round the portrait. His drawing is 210 units across and the photo fills
+	   the middle 148, so the serpent is drawn 210/148 times the photo's size, centred on it. */
 	.portrait {
 		position: relative;
 		width: max-content;
-		padding: 7px;
-		border: 1px solid var(--ink);
-		border-radius: 50%;
-		background: var(--gold);
-		box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--ink), var(--shadow);
+		margin: 2.5rem;
 	}
-	/* A north marker at the top of the ring */
-	.portrait::before {
+	.portrait :global(.world-serpent) {
 		position: absolute;
-		top: -1.15rem;
-		left: 50%;
-		border-inline: 0.45rem solid transparent;
-		border-bottom: 0.8rem solid var(--accent);
-		content: '';
-		translate: -50% 0;
+		inset: calc((210 / 148 - 1) / -2 * 100%);
+		z-index: 1;
+		/* He circles the world very slowly */
+		animation: circle 180s linear infinite;
+		filter: drop-shadow(0 3px 3px rgba(42, 28, 16, 0.35));
+		pointer-events: none;
+	}
+	@keyframes circle {
+		to {
+			rotate: 360deg;
+		}
 	}
 	.photo {
 		display: block;
@@ -185,9 +192,11 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		height: auto;
 		aspect-ratio: 1;
 		object-fit: cover;
-		border: 1px solid var(--ink);
+		border: 2px solid var(--ink);
 		border-radius: 50%;
 		background: var(--tag-bg);
+		/* Sepia toning so the photo sits in the old chart */
+		filter: sepia(0.25) contrast(1.05);
 	}
 	.coordinates {
 		margin-bottom: 0.4rem;

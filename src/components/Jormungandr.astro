@@ -1,0 +1,132 @@
+---
+// Jörmungandr, the Norse world serpent, who circles the whole world and bites his own tail.
+// Here he circles the portrait. Every shape is computed in polar coordinates (an angle round the circle
+// and a distance from its centre), so the body follows the ring exactly and tapers from neck to tail.
+// Decorative only, so it is hidden from screen readers.
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const R = 84; // radius of the body's centre line; the portrait sits inside about 74
+const NECK = 10; // the body starts just behind the head (degrees clockwise from the top)...
+const TAIL = 351; // ...and runs clockwise almost all the way round, ending inside the mouth
+
+type Point = { x: number; y: number };
+/** A point at `degrees` clockwise from the top, `radius` from the centre. */
+const polar = (degrees: number, radius: number): Point => {
+	const radians = ((degrees - 90) * Math.PI) / 180;
+	return { x: +(Math.cos(radians) * radius).toFixed(2), y: +(Math.sin(radians) * radius).toFixed(2) };
+};
+const list = (points: Point[]) => points.map(({ x, y }) => `${x},${y}`).join(' ');
+
+/** How far along the body (0 = neck, 1 = tail tip) an angle is. */
+const along = (degrees: number) => (degrees - NECK) / (TAIL - NECK);
+/** Body thickness: 15 at the neck, tapering to a point at the tail. */
+const width = (degrees: number) => 15 * (1 - along(degrees)) ** 0.85 + 0.6;
+/** The centre line ripples slightly, so he looks like he's swimming rather than a drawn circle. */
+const centre = (degrees: number) => R + 1.6 * Math.sin(along(degrees) * Math.PI * 7);
+
+const angles = Array.from({ length: Math.floor((TAIL - NECK) / 2) + 1 }, (_, i) => NECK + i * 2);
+const outer = angles.map((a) => polar(a, centre(a) + width(a) / 2));
+const inner = angles.map((a) => polar(a, centre(a) - width(a) / 2));
+const body = list([...outer, ...inner.reverse()]);
+
+// Scale bands across the body, closer together as he narrows.
+const scales = angles
+	.filter((a) => a > NECK + 4 && a < TAIL - 12 && a % 8 === 0)
+	.map((a) => ({ from: polar(a + 2, centre(a) - width(a) / 2), to: polar(a, centre(a) + width(a) / 2) }));
+
+// A pale belly stripe along the inside of the coil.
+const belly = list(angles.filter((a) => a < TAIL - 20).map((a) => polar(a, centre(a) - width(a) * 0.28)));
+
+// Spines along his back, shrinking towards the tail.
+const spines = angles
+	.filter((a) => a > NECK + 6 && a < TAIL - 40 && a % 14 === 0)
+	.map((a) => {
+		const base = centre(a) + width(a) / 2 - 0.5;
+		const height = 3 + 6 * (1 - along(a));
+		return list([polar(a - 3, base), polar(a + 3.5, base + height), polar(a + 4, base)]);
+	});
+
+// The head points anticlockwise (towards the tail), jaws open round the tail tip.
+// Each corner is [degrees, distance from the centre line].
+const headShape: [number, number][] = [
+	[NECK + 2, 7.5], // neck, outside
+	[3, 12], // crown
+	[-5, 11], // brow
+	[-14, 6], // tip of the upper jaw
+	[-11, 1.8], // upper lip, back towards the mouth
+	[-4, 0.3], // corner of the mouth
+	[-10, -2], // lower lip
+	[-13, -6], // tip of the lower jaw
+	[-5, -10], // chin
+	[3, -11], // throat
+	[NECK + 2, -7.5], // neck, inside
+];
+const head = list(headShape.map(([a, offset]) => polar(a, R + offset)));
+const horn = list([polar(2, R + 11), polar(15, R + 19), polar(7, R + 9)]);
+const fangs = [list([polar(-9.6, R + 2.2), polar(-9, R - 1.4), polar(-8.2, R + 1.6)]), list([polar(-7, R + 1.4), polar(-6.6, R - 0.8), polar(-6, R + 1)])];
+const eye = polar(-2, R + 5.5);
+const nostril = polar(-11.5, R + 7.5);
+---
+
+<svg class:list={['jormungandr', className]} viewBox="-105 -105 210 210" aria-hidden="true" focusable="false">
+	<polygon class="body" points={body} />
+	<polyline class="belly" points={belly} />
+	{scales.map(({ from, to }) => <line class="scale" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
+	{spines.map((points) => <polygon class="spine" points={points} />)}
+	<polygon class="spine" points={horn} />
+	<polygon class="head" points={head} />
+	{fangs.map((points) => <polygon class="fang" points={points} />)}
+	<circle class="eye" cx={eye.x} cy={eye.y} r="2.1" />
+	<circle class="pupil" cx={eye.x} cy={eye.y} r="0.8" />
+	<circle class="nostril" cx={nostril.x} cy={nostril.y} r="0.7" />
+</svg>
+
+<style>
+	.jormungandr {
+		display: block;
+		overflow: visible;
+	}
+	polygon,
+	line,
+	polyline {
+		stroke-linejoin: round;
+		stroke-linecap: round;
+	}
+	.body,
+	.head {
+		fill: #3d4a2a; /* old verdigris green */
+		stroke: var(--ink);
+		stroke-width: 1;
+	}
+	.belly {
+		fill: none;
+		stroke: var(--gold);
+		stroke-width: 1.4;
+		opacity: 0.8;
+	}
+	.scale {
+		stroke: var(--ink);
+		stroke-width: 0.7;
+		opacity: 0.65;
+	}
+	.spine {
+		fill: var(--accent);
+		stroke: var(--ink);
+		stroke-width: 0.7;
+	}
+	.fang {
+		fill: var(--surface);
+		stroke: var(--ink);
+		stroke-width: 0.4;
+	}
+	.eye {
+		fill: var(--gold);
+		stroke: var(--ink);
+		stroke-width: 0.6;
+	}
+	.pupil,
+	.nostril {
+		fill: var(--ink);
+	}
+</style>
