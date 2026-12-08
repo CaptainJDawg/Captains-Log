@@ -11,6 +11,7 @@ type Props = {
 
 const Heading = `h${Astro.props.level ?? 2}` as 'h2' | 'h3';
 
+// Each step is a run-in head at the start of its paragraph, as an entry in a written log would be.
 const steps = [
 	['situation', 'Situation'],
 	['learning', 'Learning'],
@@ -21,42 +22,17 @@ const steps = [
 
 {
 	Astro.props.activities.map((activity) => (
-		<article class="card" aria-labelledby={`activity-${activity.id}`}>
-			<Heading id={`activity-${activity.id}`}>{activity.data.title}</Heading>
-			{activity.data.date && (
-				<p class="meta">
-					<FormattedDate date={activity.data.date} />
-				</p>
-			)}
-			<dl class="steps">
+		<article class="entry" aria-labelledby={`activity-${activity.id}`}>
+			<p class="entry-mark">{activity.data.date && <FormattedDate date={activity.data.date} />}</p>
+			<div class="entry-body">
+				<Heading id={`activity-${activity.id}`}>{activity.data.title}</Heading>
 				{steps.map(([key, label]) => (
-					<>
-						<dt>{label}</dt>
-						<dd>{activity.data[key]}</dd>
-					</>
+					<p>
+						<span class="runin">{label}.</span> {activity.data[key]}
+					</p>
 				))}
-			</dl>
-			<Evidence items={activity.data.evidence} />
+				<Evidence items={activity.data.evidence} />
+			</div>
 		</article>
 	))
 }
-
-<style>
-	.steps {
-		margin: 0;
-	}
-	.steps dt {
-		margin-top: 1rem;
-		color: var(--eyebrow);
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-	.steps dt:first-child {
-		margin-top: 0;
-	}
-	.steps dd {
-		margin: 0.2rem 0 0;
-	}
-</style>
