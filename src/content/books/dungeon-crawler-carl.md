@@ -17,16 +17,16 @@ reviewText: |
   It isn't perfect. The early chapters lean on a lot of game rules, stat boxes and loot lists, and the humour is crude enough that it won't be for everyone. If you enjoy LitRPG, dark comedy or just a story that's very hard to put down, this is the place to start. It's the beginning of one of the most engaging stories I've read, and it goes straight onto the Must Read shelf.
 
 quotes:
-  - "God dammit donut"
-  - “Mana Toast. This is toast. It refills your mana. That’s it. Nothing more. Fuck you.”
-  - "Reward; you can open doors"
-  - “It took the literal end of the world to finally give me a full night’s rest.”
-  - "Reward; you leveled up, leveling up is your job. You dont get rewards for doing your job"
-  - “If we get to the point where we don’t help each other anymore, that’s when we stop being human.”
-  - “Did we really just start a meth war between the goblins and the llamas?”
-  - “Question; What’s the only thing standing between an innocent child and a happy, fulfilling life? Answer; You. The answer is you.”
-  - “Cats are assholes. I get it. But do you know why people like cats, despite their asshole-ness? It’s because they don’t fucking talk.”
-  - “There are no gods here. Just those who pay for the privilege.”
+  - "God dammit donut -Matt Dinniman"
+  - “Mana Toast. This is toast. It refills your mana. That’s it. Nothing more. Fuck you. -Matt Dinniman”
+  - "Reward; you can open doors -Matt Dinniman"
+  - “It took the literal end of the world to finally give me a full night’s rest. -Matt Dinniman”
+  - "Reward; you leveled up, leveling up is your job. You dont get rewards for doing your job -Matt Dinniman"
+  - “If we get to the point where we don’t help each other anymore, that’s when we stop being human. -Matt Dinniman”
+  - “Did we really just start a meth war between the goblins and the llamas? -Matt Dinniman”
+  - “Question; What’s the only thing standing between an innocent child and a happy, fulfilling life? Answer; You. The answer is you. -Matt Dinniman”
+  - “Cats are assholes. I get it. But do you know why people like cats, despite their asshole-ness? It’s because they don’t fucking talk. -Matt Dinniman”
+  - “There are no gods here. Just those who pay for the privilege. -Matt Dinniman”
 
 favouriteCharacter: System AI 
 ---
