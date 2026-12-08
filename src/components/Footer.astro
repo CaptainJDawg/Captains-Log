@@ -51,17 +51,20 @@ const { name, email, linkedin, github } = await getProfile();
 		background-size: 160px 28px;
 	}
 	/* Both ships face right, so they sail left to right across the whole width in 90 seconds, then come round
-	   again; the Hamburg ship is half a crossing behind. With motion turned off they wait at anchor. */
+	   again, half a crossing apart. With motion turned off they wait at anchor: Lübeck on the left, Hamburg on the right. */
 	.voyage {
 		position: absolute;
 		bottom: -2px;
-		left: 80%;
+		left: 22%; /* where the Lübeck ship waits when motion is off */
 		width: clamp(6.5rem, 12vw, 9.7rem); /* no wider than the scan, so it stays sharp */
 		animation: sail 90s linear infinite;
 	}
 	/* Smaller, as if further off; a negative delay starts it partway through its crossing */
 	.voyage.hamburg {
-		left: 12%;
+		/* Ahead of the Lübeck ship, measured from the right so it never sticks off a narrow screen.
+		   While sailing, the animation sets left, and with left and a width set the browser ignores right. */
+		right: 6%;
+		left: auto;
 		width: clamp(5.5rem, 10vw, 8.1rem);
 		animation-delay: -45s;
 	}
