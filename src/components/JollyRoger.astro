@@ -1,0 +1,95 @@
+---
+// The Jolly Roger: a skull over crossed bones on a black flag, the pirates' flag from the early 1700s.
+// The fly end (the edge away from the pole) is ragged, as a flag gets after months at sea.
+// The skull is drawn with plain shapes; the bones are two rounded bars with knobbly ends.
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+/** One bone: a bar from (x1,y1) to (x2,y2) with a pair of knuckles at each end. */
+const bone = (x1: number, y1: number, x2: number, y2: number) => {
+	const dx = x2 - x1;
+	const dy = y2 - y1;
+	const len = Math.hypot(dx, dy);
+	// A unit vector across the bone, to place the two knuckles side by side.
+	const nx = (-dy / len) * 1.5;
+	const ny = (dx / len) * 1.5;
+	return {
+		bar: { x1, y1, x2, y2 },
+		knuckles: [
+			{ cx: x1 + nx, cy: y1 + ny },
+			{ cx: x1 - nx, cy: y1 - ny },
+			{ cx: x2 + nx, cy: y2 + ny },
+			{ cx: x2 - nx, cy: y2 - ny },
+		],
+	};
+};
+const bones = [bone(11, 22, 29, 34), bone(29, 22, 11, 34)];
+---
+
+<svg class:list={['jolly-roger', className]} viewBox="0 0 44 44" role="img" aria-labelledby="jolly-roger-title">
+	<title id="jolly-roger-title">A Jolly Roger pirate flag</title>
+	<line class="pole" x1="2" y1="1" x2="2" y2="44" />
+	<circle class="finial" cx="2" cy="1.6" r="1.6" />
+	<!-- The flag, with a torn fly end -->
+	<path class="flag" d="M3 4 Q12 2 22 4 T42 4 L40 8 L42.5 11 L39.5 15 L42 19 L40 23 L42.5 27 L39 31 L41 34 Q31 36 22 34 T3 34 Z" />
+	{
+		bones.map(({ bar, knuckles }) => (
+			<g class="bone">
+				<line {...bar} />
+				{knuckles.map((k) => (
+					<circle {...k} r="1.7" />
+				))}
+			</g>
+		))
+	}
+	<!-- Skull: cranium, jaw, two eye sockets, a nose and a row of teeth -->
+	<path class="skull" d="M20 9 C13.5 9 12 13.5 12.5 17 C12.8 19.3 14.5 20 15.5 20.5 L15.5 24 L24.5 24 L24.5 20.5 C25.5 20 27.2 19.3 27.5 17 C28 13.5 26.5 9 20 9 Z" />
+	<ellipse class="hole" cx="16.6" cy="16" rx="2.1" ry="2.4" />
+	<ellipse class="hole" cx="23.4" cy="16" rx="2.1" ry="2.4" />
+	<path class="hole" d="M20 18.6 L18.9 20.6 L21.1 20.6 Z" />
+	<path class="teeth" d="M17.5 21.8 V24 M20 21.8 V24 M22.5 21.8 V24" />
+</svg>
+
+<style>
+	.jolly-roger {
+		display: block;
+		width: auto;
+		height: 2.8rem;
+		overflow: visible;
+	}
+	.pole {
+		stroke: var(--gold);
+		stroke-width: 1.4;
+	}
+	.finial {
+		fill: var(--gold);
+	}
+	.flag {
+		fill: #0b0806;
+		stroke: #3a2c1c;
+		stroke-width: 0.6;
+		stroke-linejoin: round;
+	}
+	.skull,
+	.bone {
+		fill: #e6d2a6;
+		stroke: #e6d2a6;
+	}
+	.skull {
+		stroke-width: 0.3;
+	}
+	.bone line {
+		stroke-width: 2.4;
+		stroke-linecap: round;
+	}
+	.bone circle {
+		stroke: none;
+	}
+	.hole {
+		fill: #0b0806;
+	}
+	.teeth {
+		stroke: #0b0806;
+		stroke-width: 0.7;
+	}
+</style>

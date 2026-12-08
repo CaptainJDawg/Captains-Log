@@ -22,15 +22,16 @@ const { title, summary, tech, image, imageAlt } = project.data;
 	.project {
 		display: flex;
 		flex-direction: column;
-		padding: 1.35rem;
-		border: 1px solid var(--ink);
-		border-radius: var(--radius);
+		padding: 1.6rem;
 		background: var(--surface);
-		box-shadow: var(--double-rule);
-		transition: box-shadow 0.15s ease, translate 0.15s ease;
+		box-shadow: var(--burn);
+		/* Torn, scorched edges, shared with .card in global.css */
+		mask: var(--torn-edges);
+		clip-path: var(--torn-corners);
+		transition: translate 0.15s ease, rotate 0.15s ease;
 	}
 	.project:hover {
-		box-shadow: var(--double-rule), var(--shadow);
+		rotate: -0.6deg;
 		translate: 0 -2px;
 	}
 	img {

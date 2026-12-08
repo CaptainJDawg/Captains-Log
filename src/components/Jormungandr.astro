@@ -35,8 +35,10 @@ const scales = angles
 	.filter((a) => a > NECK + 4 && a < TAIL - 12 && a % 8 === 0)
 	.map((a) => ({ from: polar(a + 2, centre(a) - width(a) / 2), to: polar(a, centre(a) + width(a) / 2) }));
 
-// A pale belly stripe along the inside of the coil.
-const belly = list(angles.filter((a) => a < TAIL - 20).map((a) => polar(a, centre(a) - width(a) * 0.28)));
+// A row of rings along the inside of the coil, like the serpent on Olaus Magnus' Carta Marina.
+const rings = angles
+	.filter((a) => a > NECK + 4 && a < TAIL - 18 && a % 4 === 0)
+	.map((a) => ({ ...polar(a, centre(a) - width(a) * 0.22), r: Math.max(0.6, width(a) * 0.17) }));
 
 // Spines along his back, shrinking towards the tail.
 const spines = angles
@@ -70,12 +72,24 @@ const nostril = polar(-11.5, R + 7.5);
 ---
 
 <svg class:list={['jormungandr', className]} viewBox="-105 -105 210 210" aria-hidden="true" focusable="false">
+	<defs>
+		<!-- Engraved fish scales: rows of small arcs, offset row to row, as on Münster's woodcut serpent -->
+		<pattern id="jormungandr-scales" width="5" height="3.4" patternUnits="userSpaceOnUse">
+			<path d="M0 3.4 A2.5 2.5 0 0 1 5 3.4 M-2.5 1.7 A2.5 2.5 0 0 1 2.5 1.7 M2.5 1.7 A2.5 2.5 0 0 1 7.5 1.7" class="scale-arc" />
+		</pattern>
+		<!-- Fine diagonal hatching for shading the head, as a woodcutter would -->
+		<pattern id="jormungandr-hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+			<line x1="0" y1="0" x2="0" y2="2.2" class="hatch" />
+		</pattern>
+	</defs>
 	<polygon class="body" points={body} />
-	<polyline class="belly" points={belly} />
+	<polygon class="texture" points={body} fill="url(#jormungandr-scales)" />
+	{rings.map(({ x, y, r }) => <circle class="ring" cx={x} cy={y} r={r} />)}
 	{scales.map(({ from, to }) => <line class="scale" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
 	{spines.map((points) => <polygon class="spine" points={points} />)}
 	<polygon class="spine" points={horn} />
 	<polygon class="head" points={head} />
+	<polygon class="texture" points={head} fill="url(#jormungandr-hatch)" />
 	{fangs.map((points) => <polygon class="fang" points={points} />)}
 	<circle class="eye" cx={eye.x} cy={eye.y} r="2.1" />
 	<circle class="pupil" cx={eye.x} cy={eye.y} r="0.8" />
@@ -83,47 +97,61 @@ const nostril = polar(-11.5, R + 7.5);
 </svg>
 
 <style>
+	/* Inked like a woodcut: pale ochre, the same as the Carta Marina serpent, with black linework */
 	.jormungandr {
 		display: block;
 		overflow: visible;
 	}
 	polygon,
 	line,
-	polyline {
+	path,
+	circle {
 		stroke-linejoin: round;
 		stroke-linecap: round;
 	}
 	.body,
 	.head {
-		fill: #3d4a2a; /* old verdigris green */
+		fill: #e2cd93;
 		stroke: var(--ink);
-		stroke-width: 1;
+		stroke-width: 1.2;
 	}
-	.belly {
+	.texture {
+		stroke: none;
+		opacity: 0.55;
+	}
+	.scale-arc {
 		fill: none;
-		stroke: var(--gold);
-		stroke-width: 1.4;
-		opacity: 0.8;
+		stroke: var(--ink);
+		stroke-width: 0.35;
+	}
+	.hatch {
+		stroke: var(--ink);
+		stroke-width: 0.35;
+	}
+	.ring {
+		fill: #efe0bb;
+		stroke: var(--ink);
+		stroke-width: 0.5;
 	}
 	.scale {
 		stroke: var(--ink);
-		stroke-width: 0.7;
-		opacity: 0.65;
+		stroke-width: 0.5;
+		opacity: 0.5;
 	}
 	.spine {
-		fill: var(--accent);
+		fill: #efe0bb;
 		stroke: var(--ink);
 		stroke-width: 0.7;
 	}
 	.fang {
-		fill: var(--surface);
+		fill: #f5e8c8;
 		stroke: var(--ink);
 		stroke-width: 0.4;
 	}
 	.eye {
-		fill: var(--gold);
+		fill: #f5e8c8;
 		stroke: var(--ink);
-		stroke-width: 0.6;
+		stroke-width: 0.7;
 	}
 	.pupil,
 	.nostril {

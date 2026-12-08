@@ -32,6 +32,22 @@
 
 	/* Shape: charts have crisp corners and inked double rules, not soft rounded cards */
 	--radius: 2px;
+	/* Torn paper: a mask made of four ragged strips (one per edge) plus a solid middle.
+	   Each strip tiles at a different length so the tears don't visibly repeat. */
+	--torn-edges:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='138' height='12'%3E%3Cpath d='M0 12L0 5.5L2 4L4 3.6L6 3.7L8 4.1L10 5L12 5.3L14 5.9L16 7.4L18 7.8L20 7L22 6.4L24 6.3L26 6.8L28 5.3L30 5.5L32 6.2L34 6.3L36 6L38 5.6L40 5.3L42 4.9L44 5.6L46 5.5L48 6.6L50 6.1L52 5.5L54 6.2L56 5.4L58 4.8L60 4.4L62 4.7L64 6.3L66 7.2L68 5.5L70 4.5L72 5.1L74 4.7L76 4.4L78 3.6L80 7.7L82 5.2L84 5.7L86 4.6L88 3.9L90 7.3L92 3.7L94 7.2L96 5.2L98 6.3L100 5.6L102 4.9L104 6.2L106 6.7L108 7L110 7L112 7.2L114 6.2L116 6.2L118 7.3L120 6.9L122 7.2L124 7.8L126 6.5L128 6L130 5.3L132 4.3L134 5.5L136 6L138 5.5L138 12Z'/%3E%3C/svg%3E") top left / 138px 12px repeat-x,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='114' height='12'%3E%3Cpath d='M0 0L0 6.5L2 5.7L4 7.7L6 8.8L8 8.6L10 8.5L12 8.7L14 8.4L16 8.3L18 8.8L20 8.9L22 8.2L24 7.3L26 4.8L28 8L30 6.3L32 6.4L34 5.8L36 6.4L38 6.3L40 5.8L42 4.6L44 5.1L46 3.9000000000000004L48 3.9000000000000004L50 3.3000000000000007L52 4.6L54 5.1L56 4.9L58 4.9L60 4.4L62 4.5L64 4.4L66 3.5L68 2.9000000000000004L70 3L72 3.1999999999999993L74 2.9000000000000004L76 2.4000000000000004L78 1.5L80 2.6999999999999993L82 3.9000000000000004L84 2.5999999999999996L86 2.4000000000000004L88 2.9000000000000004L90 2.8000000000000007L92 3.5L94 2.6999999999999993L96 3L98 2.5999999999999996L100 2.9000000000000004L102 2.3000000000000007L104 2.4000000000000004L106 2.3000000000000007L108 2.9000000000000004L110 2.1999999999999993L112 3.9000000000000004L114 6.5L114 0Z'/%3E%3C/svg%3E") bottom left / 114px 12px repeat-x,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='98'%3E%3Cpath d='M12 0L5.5 0L5 2L5 4L3.7 6L4.2 8L4.1 10L4.6 12L5.6 14L6 16L7 18L6.9 20L5.6 22L5.5 24L5.7 26L4.9 28L3.7 30L3.7 32L3.8 34L6.7 36L3.6 38L3.7 40L3.4 42L3.7 44L3.9 46L4.9 48L6.1 50L6.3 52L5.9 54L6.4 56L6.9 58L6.1 60L7.4 62L8.5 64L8.4 66L8.7 68L8.2 70L8.9 72L8.2 74L9.3 76L9.5 78L9.1 80L8.3 82L9.5 84L8.9 86L7.7 88L7.4 90L7.5 92L8.2 94L7.2 96L5.5 98L12 98Z'/%3E%3C/svg%3E") top left / 12px 98px repeat-y,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='152'%3E%3Cpath d='M0 0L6.5 0L4.3 2L4 4L3.5999999999999996 6L3 8L2.9000000000000004 10L2.5999999999999996 12L2.4000000000000004 14L2.5 16L1.5 18L2.5999999999999996 20L2.5 22L2.1999999999999993 24L2.5 26L2.5 28L3.5999999999999996 30L2.8000000000000007 32L2.5 34L3.5999999999999996 36L3.9000000000000004 38L2.5999999999999996 40L3.1999999999999993 42L4 44L4.2 46L4.1 48L3.5 50L3.6999999999999993 52L3.5999999999999996 54L1.9000000000000004 56L4.1 58L3.5999999999999996 60L4.1 62L1.5 64L2.8000000000000007 66L2.9000000000000004 68L3.4000000000000004 70L4.4 72L1.5 74L4.7 76L6.1 78L5.1 80L5.8 82L5.6 84L5.1 86L4.3 88L3.0999999999999996 90L2.9000000000000004 92L3.1999999999999993 94L2.5999999999999996 96L1.5 98L2.3000000000000007 100L3.6999999999999993 102L3.8000000000000007 104L4.4 106L3.5999999999999996 108L3 110L3.4000000000000004 112L4.4 114L5.2 116L4.8 118L3.8000000000000007 120L3.4000000000000004 122L3.0999999999999996 124L3.1999999999999993 126L2.6999999999999993 128L2.4000000000000004 130L2.9000000000000004 132L2.6999999999999993 134L2.9000000000000004 136L2.5 138L1.5 140L2.9000000000000004 142L4.3 144L5.2 146L5.2 148L4.8 150L6.5 152L0 152Z'/%3E%3C/svg%3E") top right / 12px 152px repeat-y,
+			linear-gradient(#000 0 0) center / calc(100% - 22px) calc(100% - 22px) no-repeat;
+	/* Where two strips meet they overlap, leaving a square tab; clipping the corners off removes it,
+	   and paper corners are usually the first part to tear away anyway */
+	--torn-corners: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+	/* Scorch marks: darkening that creeps in from the torn edge, as if the page was rescued from a fire */
+	--burn: inset 0 0 6px 4px rgba(48, 22, 6, 0.6), inset 0 0 18px 6px rgba(92, 46, 12, 0.35), inset 0 0 40px rgba(120, 70, 20, 0.18);
+	/* Wax seals, drawn as SVG: a lumpy pool of wax with a compass star pressed into it */
+	--seal-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3CradialGradient id='w' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23d0483a'/%3E%3Cstop offset='.55' stop-color='%239b1c12'/%3E%3Cstop offset='1' stop-color='%234e0a05'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpolygon points='43.0 24.0 43.2 31.0 39.3 36.9 33.6 40.6 27.8 45.4 20.5 44.0 13.7 41.9 8.3 37.2 4.7 31.0 4.1 24.0 5.5 17.3 7.7 10.3 14.3 7.2 20.5 4.1 27.6 3.4 34.8 5.3 39.5 11.0 42.1 17.4' fill='url(%23w)' stroke='%234e0a05' stroke-width='.8' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%234e0a05' stroke-width='2' opacity='.75'/%3E%3Ccircle cx='24.6' cy='24.6' r='14' fill='none' stroke='%23d0483a' stroke-width='.8' opacity='.5'/%3E%3Cpolygon points='24.0 14.0 25.0 21.6 28.2 19.8 26.4 23.0 34.0 24.0 26.4 25.0 28.2 28.2 25.0 26.4 24.0 34.0 23.0 26.4 19.8 28.2 21.6 25.0 14.0 24.0 21.6 23.0 19.8 19.8 23.0 21.6' fill='%234e0a05' opacity='.8'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%23d0483a' opacity='.6'/%3E%3C/svg%3E");
+	--seal-black: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3CradialGradient id='w' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%236a6058'/%3E%3Cstop offset='.55' stop-color='%2324201c'/%3E%3Cstop offset='1' stop-color='%230a0806'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpolygon points='43.0 24.0 41.9 30.5 39.5 37.0 34.4 42.0 27.4 43.5 20.7 42.8 14.4 40.7 7.9 37.5 4.3 31.2 3.4 24.0 3.7 16.6 7.1 9.8 14.3 7.2 20.3 2.8 27.4 4.6 33.8 7.0 39.6 10.9 42.4 17.3' fill='url(%23w)' stroke='%230a0806' stroke-width='.8' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%230a0806' stroke-width='2' opacity='.75'/%3E%3Ccircle cx='24.6' cy='24.6' r='14' fill='none' stroke='%236a6058' stroke-width='.8' opacity='.5'/%3E%3Cpolygon points='24.0 14.0 25.0 21.6 28.2 19.8 26.4 23.0 34.0 24.0 26.4 25.0 28.2 28.2 25.0 26.4 24.0 34.0 23.0 26.4 19.8 28.2 21.6 25.0 14.0 24.0 21.6 23.0 19.8 19.8 23.0 21.6' fill='%230a0806' opacity='.8'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%236a6058' opacity='.6'/%3E%3C/svg%3E");
 	--shadow: 0 1px 0 rgba(42, 28, 16, 0.1), 0 8px 20px -8px rgba(42, 28, 16, 0.4);
 	--content-width: 860px;
 	/* An inked double frame: a thin rule set just inside the edge */
@@ -162,11 +178,11 @@ hr {
 /* A note on the chart: lighter parchment inside an inked double rule */
 .card {
 	margin-top: 1.5rem;
-	padding: clamp(1.4rem, 3vw, 2.1rem);
-	border: 1px solid var(--ink);
-	border-radius: var(--radius);
+	padding: clamp(1.6rem, 3vw, 2.3rem);
 	background: var(--surface);
-	box-shadow: var(--double-rule), var(--shadow);
+	box-shadow: var(--burn);
+	mask: var(--torn-edges);
+	clip-path: var(--torn-corners);
 }
 .card > :first-child {
 	margin-top: 0;
@@ -180,15 +196,19 @@ hr {
 
 /* Buttons: chart-red with an inked inner rule */
 .button {
+	/* A strip of parchment sealed with wax, like a letter from the captain's cabin */
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45rem;
-	padding: 0.6rem 1.2rem 0.55rem;
-	border: 1px solid var(--accent);
+	min-height: 2.6rem;
+	margin-left: 1rem;
+	padding: 0.6rem 1.1rem 0.55rem 2.1rem;
+	border: 1px solid var(--ink);
 	border-radius: var(--radius);
-	background: var(--accent);
-	box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(210, 172, 92, 0.6);
-	color: #f5e8c8;
+	background: var(--surface);
+	box-shadow: inset 0 0 10px rgba(92, 46, 12, 0.3), 0 2px 0 rgba(42, 28, 16, 0.25);
+	color: var(--accent);
 	font-family: var(--font-body);
 	font-size: 0.95rem;
 	font-weight: 700;
@@ -197,37 +217,51 @@ hr {
 	text-decoration: none;
 	text-transform: uppercase;
 	cursor: pointer;
-	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+	transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+/* The seal overlaps the strip's left edge, as wax spills over the fold of a letter */
+.button::before {
+	position: absolute;
+	top: 50%;
+	left: -1.25rem;
+	width: 2.9rem;
+	height: 2.9rem;
+	background: var(--seal-red) center / contain no-repeat;
+	filter: drop-shadow(0 2px 1px rgba(28, 20, 13, 0.45));
+	content: '';
+	translate: 0 -50%;
+	transition: rotate 0.3s ease;
 }
 .button:hover {
-	border-color: var(--accent-strong);
-	background: var(--accent-strong);
-	box-shadow: inset 0 0 0 2px var(--accent-strong), inset 0 0 0 3px rgba(210, 172, 92, 0.6);
-	color: #f5e8c8;
+	background: #f5e8c8;
+	color: var(--accent-strong);
 	text-decoration: none;
 	transform: translateY(-1px);
 }
+.button:hover::before {
+	rotate: -12deg;
+}
+/* Secondary buttons are plain, unsealed notes */
 .button.secondary {
-	border-color: var(--ink);
+	margin-left: 0;
+	padding-left: 1.1rem;
 	background: transparent;
 	box-shadow: none;
 	color: var(--ink);
+}
+.button.secondary::before {
+	content: none;
 }
 .button.secondary:hover {
 	background: var(--tag-bg);
 	color: var(--ink);
 }
 .button.linkedin {
-	border-color: var(--sea);
-	background: var(--sea);
-	box-shadow: inset 0 0 0 2px var(--sea), inset 0 0 0 3px rgba(210, 172, 92, 0.6);
+	color: var(--ink);
 }
-.button.linkedin:hover {
-	border-color: var(--brand);
-	background: var(--brand);
-	box-shadow: inset 0 0 0 2px var(--brand), inset 0 0 0 3px rgba(210, 172, 92, 0.6);
+.button.linkedin::before {
+	background-image: var(--seal-black);
 }
-
 /* Skills and tech stacks as cargo tags: a notched end with a punched hole */
 .tags {
 	display: flex;

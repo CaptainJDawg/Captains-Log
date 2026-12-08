@@ -7,7 +7,8 @@ import placeholderPhoto from '../assets/captain-headshot.svg';
 import BaseHead from '../components/BaseHead.astro';
 import CompassRose from '../components/CompassRose.astro';
 import Jormungandr from '../components/Jormungandr.astro';
-import SeaSerpent from '../components/SeaSerpent.astro';
+import Monster from '../components/Monster.astro';
+import Spyglass from '../components/Spyglass.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -15,6 +16,10 @@ import Todo from '../components/Todo.astro';
 import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
+import cartaMarinaSerpent from '../assets/monsters/carta-marina-serpent.webp';
+import gesnerWhale from '../assets/monsters/gesner-whale.webp';
+import munsterSerpent from '../assets/monsters/munster-serpent.webp';
+import orteliusWhale from '../assets/monsters/ortelius-whale.webp';
 
 const { name, headline, email, linkedin, github, photo } = await getProfile();
 const aboutMe = await getSection('about-me');
@@ -85,7 +90,16 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 					</section>
 				</div>
 
-				<SeaSerpent />
+				<!-- Sights along the route: real monsters from 16th-century prints (credits in Declarations) -->
+				<div class="sea-passage">
+					<p class="warning" aria-hidden="true">Hic sunt dracones</p>
+					<Monster
+						src={munsterSerpent}
+						alt="A great scaly sea serpent with a snarling, tusked head, swimming through engraved waves"
+						credit="Sebastian Münster, Cosmographia, c. 1550"
+						width={760}
+					/>
+				</div>
 
 				<section class="block stop" aria-labelledby="projects-heading">
 					<div class="block-heading">
@@ -101,6 +115,23 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 						<Todo>Mark 2–3 projects with <code>featured: true</code> to show them here.</Todo>
 					)}
 				</section>
+
+				<div class="scraps">
+					<Monster
+						class="scrap scrap-left"
+						src={cartaMarinaSerpent}
+						alt="A torn scrap of an old chart: a huge ringed sea serpent coils round a ship and crushes it, while another ship sails past"
+						credit="Olaus Magnus, Carta Marina, 1539"
+						width={420}
+					/>
+					<Monster
+						class="scrap scrap-right"
+						src={orteliusWhale}
+						alt="A torn scrap of an old chart: a boar-headed whale with tusks and scales, spouting water"
+						credit="Abraham Ortelius, Islandia, c. 1590"
+						width={380}
+					/>
+				</div>
 
 				<div class="columns stop">
 					<section class="card" aria-labelledby="contact-heading">
@@ -126,8 +157,18 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 						<a class="button secondary" href={withBase('/bookshelf')}>Browse the bookshelf</a>
 					</section>
 				</div>
+
+				<div class="sea-passage last">
+					<Monster
+						src={gesnerWhale}
+						alt="A woodcut whale-monster with a spout, a spiny back and two smaller monsters at its side"
+						credit="Conrad Gessner, Historiae animalium, 1558"
+						width={620}
+					/>
+				</div>
 			</div>
 		</main>
+		<Spyglass />
 		<Footer />
 	</body>
 </html>
@@ -278,6 +319,49 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 	}
 	.block.stop::before {
 		top: 0.2rem;
+	}
+
+	/* ---------- Monsters along the route ---------- */
+	.sea-passage {
+		position: relative;
+		margin: 2.5rem auto 0;
+		max-width: 760px;
+	}
+	.sea-passage.last {
+		max-width: 620px;
+		margin-top: 3rem;
+	}
+	.warning {
+		position: absolute;
+		top: -0.4rem;
+		left: 0;
+		z-index: 1;
+		margin: 0;
+		color: var(--eyebrow);
+		font-family: var(--font-heading);
+		font-size: 1.3rem;
+		font-style: italic;
+		rotate: -4deg;
+	}
+	/* Two torn scraps pinned to the chart at slightly different angles */
+	.scraps {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 1.5rem 2.5rem;
+		margin-top: 3rem;
+	}
+	.scraps :global(.scrap) {
+		width: min(100%, 420px);
+		filter: drop-shadow(0 6px 8px rgba(42, 28, 16, 0.35));
+	}
+	.scraps :global(.scrap-left) {
+		rotate: -2.5deg;
+	}
+	.scraps :global(.scrap-right) {
+		width: min(100%, 380px);
+		rotate: 2deg;
 	}
 
 	.bio {
