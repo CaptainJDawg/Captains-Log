@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Page from '../layouts/Page.astro';
+import { roman } from '../utils/roman';
 import { inSequence, sectionHref } from '../utils/sections';
 import { withBase } from '../utils/url';
 
@@ -9,65 +10,89 @@ const sections = (await getCollection('sections'))
 	.sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 ---
 
-<Page title="Portfolio" eyebrow="Professional portfolio" description="An overview of my professional portfolio sections." monster="cartaMarinaLobster">
-	<ol class="hub">
-		{
-			sections.map((section) => (
-				<li>
-					<a class="card" href={withBase(sectionHref(section.id))}>
-						<span class="number">Section {section.data.order}</span>
-						<span class="title">{section.data.title}</span>
-						{section.data.summary && <span class="summary">{section.data.summary}</span>}
-					</a>
-				</li>
-			))
-		}
-	</ol>
-	<p class="print-link">
-		<a class="button secondary" href={withBase('/portfolio-print')}>Printable version (all sections, save as PDF)</a>
-	</p>
+<Page title="Portfolio" description="An overview of my professional portfolio sections." monster="cartaMarinaLobster">
+	<!-- The front of the log: a contents page, each section with dotted leaders out to its number -->
+	<div class="leaf leaf-plain contents">
+		<h2 class="contents-heading">Contents</h2>
+		<ol>
+			{
+				sections.map((section) => (
+					<li>
+						<a href={withBase(sectionHref(section.id))}>
+							<span class="title">{section.data.title}</span>
+							<span class="leader" aria-hidden="true" />
+							<span class="number">
+								<span class="sr-only">Section </span>
+								{roman(section.data.order ?? 0)}
+							</span>
+						</a>
+						{section.data.summary && <p class="summary">{section.data.summary}</p>}
+					</li>
+				))
+			}
+		</ol>
+		<p class="print-link">
+			<a href={withBase('/portfolio-print')}>Printable version</a>: every section on one page, ready to save as a PDF.
+		</p>
+	</div>
 </Page>
 
 <style>
-	.hub {
-		display: grid;
-		gap: 1rem;
+	/* No route on the contents page (leaf-plain): it is the inside cover, before the voyage starts */
+	.contents {
+		padding-inline: clamp(1.5rem, 6vw, 4.5rem);
+	}
+	.contents-heading {
+		margin: 0 0 1.75rem;
+		font-size: clamp(1.6rem, 3vw, 2rem);
+		letter-spacing: 0.12em;
+		text-align: center;
+		text-transform: uppercase;
+	}
+	ol {
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
-	.hub .card {
-		display: grid;
-		gap: 0.25rem;
-		margin-top: 0;
-		color: inherit;
-		text-decoration: none;
-		transition: border-color 0.15s ease, transform 0.15s ease;
+	li + li {
+		margin-top: 1.4rem;
 	}
-	.hub .card:hover {
-		border-color: var(--gold);
-		transform: translateY(-2px);
-	}
-	.number {
-		color: var(--eyebrow);
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-	.title {
+	/* Title, then dots running out to the section number, as in the contents of an old book */
+	ol a {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
 		color: var(--ink);
 		font-family: var(--font-heading);
-		font-size: 1.45rem;
-		font-weight: 400; /* IM Fell has no bold; the browser would smear a fake one */
+		font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+		text-decoration: none;
 	}
-	.hub .card:hover .title {
+	.leader {
+		flex: 1;
+		min-width: 2rem;
+		border-bottom: 2px dotted var(--line);
+		translate: 0 -0.3em;
+	}
+	.number {
 		color: var(--accent);
 	}
+	ol a:hover .title,
+	ol a:focus-visible .title {
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
 	.summary {
+		margin: 0.2rem 0 0;
 		color: var(--ink-muted);
+		font-family: var(--font-heading);
+		font-style: italic;
 	}
 	.print-link {
-		margin-top: 2rem;
+		margin: 2.25rem 0 0;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
+		color: var(--ink-muted);
 	}
 </style>

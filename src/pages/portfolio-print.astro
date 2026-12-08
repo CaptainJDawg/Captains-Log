@@ -38,7 +38,7 @@ const sections = await Promise.all(
 					{section.data.order ? `${section.data.order}. ` : ''}
 					{section.data.title}
 				</h2>
-				<div class="card">
+				<div class="leaf leaf-plain">
 					<Content />
 					{section.id === 'about-me' && (
 						<>
@@ -57,10 +57,10 @@ const sections = await Promise.all(
 						</>
 					)}
 					<Evidence items={section.data.evidence} />
+					{section.id === 'learned-from-others' && <TalkList talks={talks} level={3} />}
+					{section.id === 'development' && <ActivityList activities={activities} level={3} />}
+					{section.id === 'next' && <GoalsAndResources goals={goals} resources={resources} level={3} />}
 				</div>
-				{section.id === 'learned-from-others' && <TalkList talks={talks} level={3} />}
-				{section.id === 'development' && <ActivityList activities={activities} level={3} />}
-				{section.id === 'next' && <GoalsAndResources goals={goals} resources={resources} level={3} />}
 			</section>
 		))
 	}
@@ -88,13 +88,13 @@ const sections = await Promise.all(
 		color: var(--ink);
 		font-size: 1.4rem;
 	}
-	.print-section :global(.card h2),
-	.print-section :global(.card h4) {
+	.print-section :global(.leaf h2),
+	.print-section :global(.leaf h4) {
 		margin: 1.1rem 0 0.4rem;
 		font-family: var(--font-heading);
 		font-size: 1.1rem;
 	}
-	.print-section :global(.card h3:not(:first-child)) {
+	.print-section :global(.leaf h3:not(:first-child)) {
 		margin-top: 1.25rem;
 	}
 	@media print {
