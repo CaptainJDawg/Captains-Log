@@ -38,7 +38,7 @@ const sections = (await getCollection('sections'))
 </Page>
 
 <style>
-	/* No route on the contents page (leaf-plain): it is the inside cover, before the voyage starts */
+	/* The table of contents at the front of the book */
 	.contents {
 		padding-inline: clamp(1.5rem, 6vw, 4.5rem);
 	}
@@ -75,6 +75,11 @@ const sections = (await getCollection('sections'))
 	}
 	.number {
 		color: var(--accent);
+		font-variant: small-caps;
+	}
+	/* "Chap. IV" on the page; screen readers already hear "Section 4" */
+	.number::before {
+		content: 'chap. ' / '';
 	}
 	ol a:hover .title,
 	ol a:focus-visible .title {

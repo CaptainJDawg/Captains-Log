@@ -242,20 +242,21 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		gap: 0.6rem;
 	}
 
-	/* ---------- The log leaf ---------- */
-	/* The route (the leaf's red margin line) ends at the foot of the page: X marks the spot */
+	/* ---------- The page ---------- */
+	/* A tailpiece at the foot of the page, as printers ended a book: a centred ornament */
 	.voyage {
 		padding-bottom: calc(var(--pad) + 2.5rem);
 	}
 	.voyage::after {
 		position: absolute;
 		bottom: calc(var(--pad) - 0.25rem);
-		left: calc(var(--pad) + var(--log-col) / 2);
+		left: 50%;
 		color: var(--accent);
 		font-family: var(--font-heading);
-		font-size: 2.4rem;
+		font-size: 2rem;
 		line-height: 1;
-		content: '✕';
+		content: 'FINIS';
+		letter-spacing: 0.3em;
 		translate: -50% 0;
 	}
 	.bio {
@@ -266,6 +267,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 	.skills {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.1rem 0;
 	}
 	.skills li:not(:last-child)::after {
@@ -273,8 +275,11 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		color: var(--accent);
 		content: '·';
 	}
+	/* Interests: centred, a diamond before each */
 	.interests li {
 		position: relative;
+		width: fit-content;
+		margin-inline: auto;
 		padding-left: 1.2rem;
 	}
 	.interests li + li {
