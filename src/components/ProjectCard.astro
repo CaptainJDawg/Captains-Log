@@ -22,15 +22,16 @@ const { title, summary, tech, image, imageAlt } = project.data;
 	.project {
 		display: flex;
 		flex-direction: column;
-		padding: 1.25rem;
-		border: 1px solid var(--line);
+		padding: 1.35rem;
+		border: 1px solid var(--ink);
 		border-radius: var(--radius);
 		background: var(--surface);
-		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+		box-shadow: var(--double-rule);
+		transition: box-shadow 0.15s ease, translate 0.15s ease;
 	}
 	.project:hover {
-		border-color: var(--gold);
-		box-shadow: var(--shadow);
+		box-shadow: var(--double-rule), var(--shadow);
+		translate: 0 -2px;
 	}
 	img {
 		margin-bottom: 0.9rem;

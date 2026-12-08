@@ -1,0 +1,49 @@
+---
+// "JM" hoisted in the International Code of Signals, the flag alphabet ships still use:
+// J is blue, white, blue stripes; M is a white diagonal cross on blue. Flags hang one above the other on a halyard (rope).
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['signal-flags', className]} viewBox="0 0 26 44" role="img" aria-labelledby="signal-flags-title">
+	<title id="signal-flags-title">Signal flags J and M, my initials in the International Code of Signals</title>
+	<line class="halyard" x1="3" y1="0" x2="3" y2="44" />
+	<g transform="translate(4 3)">
+		<rect class="blue" width="20" height="15" />
+		<rect class="white" y="5" width="20" height="5" />
+		<rect class="edge" width="20" height="15" />
+	</g>
+	<g transform="translate(4 23)">
+		<rect class="blue" width="20" height="15" />
+		<path class="cross" d="M0 0 L20 15 M20 0 L0 15" />
+		<rect class="edge" width="20" height="15" />
+	</g>
+</svg>
+
+<style>
+	.signal-flags {
+		display: block;
+		width: auto;
+		height: 2.6rem;
+		overflow: visible;
+	}
+	.halyard {
+		stroke: currentColor;
+		stroke-width: 1;
+	}
+	.blue {
+		fill: #1f4f8f;
+	}
+	.white {
+		fill: #f8f0dc;
+	}
+	.cross {
+		stroke: #f8f0dc;
+		stroke-width: 3.2;
+	}
+	.edge {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 0.8;
+	}
+</style>

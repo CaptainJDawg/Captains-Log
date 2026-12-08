@@ -1,5 +1,6 @@
 ---
 import HeaderLink from './HeaderLink.astro';
+import SignalFlags from './SignalFlags.astro';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
@@ -8,8 +9,12 @@ const { name, linkedin } = await getProfile();
 
 <a class="skip-link" href="#main">Skip to content</a>
 <header>
+	<div class="neatline" aria-hidden="true"></div>
 	<nav aria-label="Main navigation">
-		<a class="brand" href={withBase('/')}>{name}</a>
+		<a class="brand" href={withBase('/')}>
+			<SignalFlags />
+			<span>{name}</span>
+		</a>
 		<div class="links">
 			<HeaderLink href="/">Home</HeaderLink>
 			<HeaderLink href="/learn-more">Learn more</HeaderLink>
@@ -25,65 +30,96 @@ const { name, linkedin } = await getProfile();
 
 <style>
 	header {
-		background: var(--brand);
-		border-bottom: 3px solid var(--gold);
+		border-bottom: 1px solid var(--ink);
+		background: rgba(248, 240, 220, 0.72);
+		box-shadow: 0 3px 0 -2px var(--ink);
+		margin-bottom: 3px;
 	}
 	nav {
 		display: flex;
 		width: min(100% - 2.5rem, 1180px);
 		margin: 0 auto;
-		padding: 0.9rem 0;
+		padding: 0.7rem 0;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem 1.5rem;
 		flex-wrap: wrap;
 	}
 	.brand {
-		color: #ffffff;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--ink);
 		font-family: var(--font-heading);
-		font-size: 1.3rem;
-		font-weight: 700;
-		letter-spacing: 0.01em;
+		font-size: 1.55rem;
+		line-height: 1;
 		text-decoration: none;
+	}
+	.brand:hover {
+		color: var(--accent);
+	}
+	/* The flags give a little flutter on hover, as if catching the wind */
+	.brand :global(.signal-flags) {
+		transform-origin: 10% 0;
+		transition: transform 0.3s ease;
+	}
+	.brand:hover :global(.signal-flags) {
+		transform: skewY(-4deg);
 	}
 	.links {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.25rem 1.25rem;
+		gap: 0.25rem 1.4rem;
 	}
 	.links :global(a:not(.linkedin)) {
-		padding: 0.3rem 0;
-		border-bottom: 2px solid transparent;
-		color: var(--brand-text);
-		font-size: 0.95rem;
+		position: relative;
+		padding: 0.35rem 0;
+		color: var(--ink);
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
 		text-decoration: none;
+		text-transform: uppercase;
 	}
 	.links :global(a:not(.linkedin):hover) {
-		border-bottom-color: var(--brand-text);
-		color: #ffffff;
+		color: var(--accent);
 	}
+	/* The current page is marked like a waypoint: a small chart-red diamond under the name */
 	.links :global(a.active) {
-		border-bottom-color: var(--gold);
-		color: #ffffff;
-		font-weight: 700;
+		color: var(--accent);
+	}
+	.links :global(a.active)::after {
+		position: absolute;
+		bottom: -0.3rem;
+		left: 50%;
+		width: 0.45rem;
+		height: 0.45rem;
+		border: 1px solid var(--ink);
+		background: var(--accent);
+		content: '';
+		transform: translateX(-50%) rotate(45deg);
 	}
 	.linkedin {
-		padding: 0.4rem 0.85rem;
+		padding: 0.4rem 0.85rem 0.35rem;
 		border-radius: var(--radius);
-		background: var(--linkedin);
-		color: #ffffff;
-		font-size: 0.9rem;
+		background: var(--sea);
+		box-shadow: inset 0 0 0 2px var(--sea), inset 0 0 0 3px rgba(248, 240, 220, 0.45);
+		color: #fbf4e2;
+		font-size: 0.85rem;
 		font-weight: 700;
+		letter-spacing: 0.1em;
 		text-decoration: none;
+		text-transform: uppercase;
 	}
 	.linkedin:hover {
-		background: #004182;
-		color: #ffffff;
+		background: var(--brand);
+		box-shadow: inset 0 0 0 2px var(--brand), inset 0 0 0 3px rgba(248, 240, 220, 0.45);
+		color: #fbf4e2;
 	}
 	@media (max-width: 720px) {
 		.links {
-			gap: 0.25rem 0.9rem;
+			gap: 0.4rem 1rem;
 		}
 	}
 </style>

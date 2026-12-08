@@ -1,0 +1,99 @@
+---
+// A 16-point compass rose like the ones drawn on old sea charts, computed rather than hand-drawn.
+// Each point is two triangles, one inked and one left as paper, which gives the classic bevelled look.
+// Decorative only, so it is hidden from screen readers.
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const toXY = (degrees: number, radius: number) => {
+	const radians = ((degrees - 90) * Math.PI) / 180; // 0 degrees = north, at the top
+	return { x: +(Math.cos(radians) * radius).toFixed(2), y: +(Math.sin(radians) * radius).toFixed(2) };
+};
+const pointList = (...corners: { x: number; y: number }[]) => corners.map(({ x, y }) => `${x},${y}`).join(' ');
+const centre = { x: 0, y: 0 };
+
+// Three tiers, drawn smallest first so the bigger points sit on top: angles, tip length, how far round the base reaches, base radius.
+const tiers = [
+	{ angles: [11.25, 33.75, 56.25, 78.75, 101.25, 123.75, 146.25, 168.75, 191.25, 213.75, 236.25, 258.75, 281.25, 303.75, 326.25, 348.75], tip: 44, spread: 11.25, base: 9 },
+	{ angles: [45, 135, 225, 315], tip: 60, spread: 22.5, base: 13 },
+	{ angles: [0, 90, 180, 270], tip: 82, spread: 45, base: 15 },
+];
+const points = tiers.flatMap(({ angles, tip, spread, base }) =>
+	angles.map((angle) => ({
+		north: angle === 0,
+		dark: pointList(centre, toXY(angle, tip), toXY(angle - spread, base)),
+		light: pointList(centre, toXY(angle, tip), toXY(angle + spread, base)),
+	})),
+);
+
+// Degree ticks round the outer ring: long every 30 degrees, short every 10.
+const ticks = Array.from({ length: 36 }, (_, i) => ({ from: toXY(i * 10, 66), to: toXY(i * 10, i % 3 === 0 ? 74 : 70) }));
+const labels = [
+	{ text: 'N', at: toXY(0, 89) },
+	{ text: 'E', at: toXY(90, 89) },
+	{ text: 'S', at: toXY(180, 89) },
+	{ text: 'W', at: toXY(270, 89) },
+];
+---
+
+<svg class:list={['compass-rose', className]} viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+	<circle r="74" class="ring" />
+	<circle r="66" class="ring" />
+	<circle r="30" class="ring faint" />
+	{ticks.map(({ from, to }) => <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} class="tick" />)}
+	{
+		points.map(({ dark, light, north }) => (
+			<>
+				<polygon points={dark} class:list={['dark', { north }]} />
+				<polygon points={light} class="light" />
+			</>
+		))
+	}
+	<circle r="3.5" class="hub" />
+	{labels.map(({ text, at }) => <text x={at.x} y={at.y} class="label">{text}</text>)}
+</svg>
+
+<style>
+	.compass-rose {
+		display: block;
+		overflow: visible;
+	}
+	.ring {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 0.8;
+	}
+	.faint {
+		stroke-dasharray: 2 2;
+	}
+	.tick {
+		stroke: var(--ink);
+		stroke-width: 0.8;
+	}
+	polygon {
+		stroke: var(--ink);
+		stroke-width: 0.7;
+		stroke-linejoin: round;
+	}
+	.dark {
+		fill: var(--ink);
+	}
+	.dark.north {
+		fill: var(--accent);
+	}
+	.light {
+		fill: var(--surface);
+	}
+	.hub {
+		fill: var(--gold);
+		stroke: var(--ink);
+		stroke-width: 0.8;
+	}
+	.label {
+		fill: var(--ink);
+		font-family: var(--font-heading);
+		font-size: 15px;
+		text-anchor: middle;
+		dominant-baseline: central;
+	}
+</style>
