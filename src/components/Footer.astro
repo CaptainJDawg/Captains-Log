@@ -50,8 +50,9 @@ const { name, email, linkedin, github } = await getProfile();
 		background-repeat: repeat-x;
 		background-size: 160px 28px;
 	}
-	/* Both ships face right, so they sail left to right across the whole width in 90 seconds, then come round
-	   again, half a crossing apart. With motion turned off they wait at anchor: Lübeck on the left, Hamburg on the right. */
+	/* Both ships sail right to left across the whole width in 90 seconds, then come round again, half a crossing
+	   apart. The Hamburg ship is mirrored to face the way it sails. With motion turned off they wait at anchor:
+	   Lübeck on the left, Hamburg on the right. */
 	.voyage {
 		position: absolute;
 		bottom: -2px;
@@ -68,6 +69,10 @@ const { name, email, linkedin, github } = await getProfile();
 		width: clamp(5.5rem, 10vw, 8.1rem);
 		animation-delay: -45s;
 	}
+	/* Mirror the picture so the Hamburg ship faces left */
+	.voyage.hamburg :global(img) {
+		scale: -1 1;
+	}
 	.voyage.hamburg .bob {
 		animation-delay: -2s;
 	}
@@ -78,10 +83,10 @@ const { name, email, linkedin, github } = await getProfile();
 	}
 	@keyframes sail {
 		from {
-			left: -12rem;
+			left: 100%;
 		}
 		to {
-			left: 100%;
+			left: -12rem;
 		}
 	}
 	/* Rocking on the swell: a gentle tilt and rise, out of step with the crossing */
