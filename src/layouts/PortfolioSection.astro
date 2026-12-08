@@ -3,7 +3,6 @@ import { type CollectionEntry, render } from 'astro:content';
 import Evidence from '../components/Evidence.astro';
 import { sectionMonsters } from '../data/monsters';
 import { getSection } from '../utils/portfolio';
-import { roman } from '../utils/roman';
 import { neighbours, sectionHref } from '../utils/sections';
 import { withBase } from '../utils/url';
 import Page from './Page.astro';
@@ -25,6 +24,7 @@ const [previousSection, nextSection] = await Promise.all([
 ---
 
 <Page title={title} description={description ?? summary} monster={sectionMonsters[section.id]}>
+	{order && <a slot="eyebrow" href={withBase('/portfolio')}>Portfolio · Section {order} of 7</a>}
 	{
 		import.meta.env.DEV && recommendedWords && (
 			<p class="word-hint">
@@ -32,46 +32,27 @@ const [previousSection, nextSection] = await Promise.all([
 			</p>
 		)
 	}
-	<!-- One leaf of the log: the section's own words first, numbered on the route, then any dated entries -->
-	<div class="leaf">
-		<article class="entry">
-			<p class="entry-mark">
-				{
-					order && (
-						<span class="number">
-							<span class="sr-only">Section {order} of 7</span>
-							<span aria-hidden="true">{roman(order)}</span>
-						</span>
-					)
-				}
-			</p>
-			<div class="entry-body">
-				<Content />
-				<Evidence items={evidence} />
-			</div>
-		</article>
-		<slot />
-		<!-- The foot of the page, as a log turns over: where the voyage came from and where it goes next -->
-		<nav class="turn" aria-label="Portfolio sections">
-			{
-				previousSection && (
-					<a class="previous" href={withBase(sectionHref(previousSection.id))}>
-						<span class="direction">← Previous</span>
-						{previousSection.data.title}
+	<article class="card">
+		<Content />
+		<Evidence items={evidence} />
+	</article>
+	<slot />
+	{
+		(previousSection || nextSection) && (
+			<nav class="pager" aria-label="Portfolio sections">
+				{previousSection && (
+					<a class="button secondary previous" href={withBase(sectionHref(previousSection.id))}>
+						← {previousSection.data.title}
 					</a>
-				)
-			}
-			<a class="to-contents" href={withBase('/portfolio')}>Contents</a>
-			{
-				nextSection && (
-					<a class="next" href={withBase(sectionHref(nextSection.id))}>
-						<span class="direction">Next →</span>
-						{nextSection.data.title}
+				)}
+				{nextSection && (
+					<a class="button secondary next" href={withBase(sectionHref(nextSection.id))}>
+						{nextSection.data.title} →
 					</a>
-				)
-			}
-		</nav>
-	</div>
+				)}
+			</nav>
+		)
+	}
 </Page>
 
 <style>
@@ -81,60 +62,16 @@ const [previousSection, nextSection] = await Promise.all([
 		font-size: 0.85rem;
 		font-style: italic;
 	}
-	.turn {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: end;
+	.pager {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
 		gap: 1rem;
-		/* Starts at the text column, clear of the route in the log column */
-		margin: 2.5rem 0 0 calc(var(--log-col) + var(--log-gap));
-		padding-top: 1.25rem;
+		margin-top: 2.5rem;
+		padding-top: 1.5rem;
 		border-top: 1px solid var(--line);
-		font-family: var(--font-heading);
-		font-size: 1.15rem;
 	}
-	.turn a {
-		display: grid;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.turn a:hover {
-		color: var(--accent);
-	}
-	.direction {
-		color: var(--accent);
-		font-size: 0.95rem;
-		font-style: italic;
-	}
-	.previous {
-		grid-column: 1;
-	}
-	.to-contents {
-		grid-column: 2;
-		font-style: italic;
-		text-decoration: underline !important;
-		text-underline-offset: 0.2em;
-	}
-	.next {
-		grid-column: 3;
-		text-align: right;
-	}
-	@media (max-width: 700px) {
-		.turn {
-			margin-left: 0;
-		}
-	}
-	@media (max-width: 560px) {
-		.turn {
-			grid-template-columns: 1fr 1fr;
-		}
-		.to-contents {
-			grid-column: 1 / -1;
-			grid-row: 2;
-			justify-self: center;
-		}
-		.next {
-			grid-column: 2;
-		}
+	.pager .next {
+		margin-left: auto;
 	}
 </style>

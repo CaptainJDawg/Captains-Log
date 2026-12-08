@@ -14,89 +14,76 @@ const Heading = `h${level}` as 'h2' | 'h3';
 const GoalHeading = `h${level + 1}` as 'h3' | 'h4';
 ---
 
-<!-- Each goal is an entry in the log, dated by when I mean to reach it -->
-<section class="entry goals-head" aria-labelledby="goals-heading">
-	<p class="entry-mark"></p>
-	<div class="entry-body">
-		<Heading id="goals-heading">My goals</Heading>
-	</div>
+<section class="card" aria-labelledby="goals-heading">
+	<Heading id="goals-heading">My goals</Heading>
+	<ol class="goals">
+		{
+			goals.map((goal) => (
+				<li>
+					<GoalHeading class="goal-title">{goal.data.title}</GoalHeading>
+					<p class="target">
+						Target: <FormattedDate date={goal.data.targetDate} />
+					</p>
+					<p>
+						<strong>Why:</strong> {goal.data.why}
+					</p>
+					<p>
+						<strong>Actions:</strong>
+					</p>
+					<ul>
+						{goal.data.actions.map((action) => (
+							<li>{action}</li>
+						))}
+					</ul>
+				</li>
+			))
+		}
+	</ol>
 </section>
-{
-	goals.map((goal) => (
-		<article class="entry goal">
-			<p class="entry-mark">
-				<span class="place">by</span>
-				<FormattedDate date={goal.data.targetDate} />
-			</p>
-			<div class="entry-body">
-				<GoalHeading class="goal-title">{goal.data.title}</GoalHeading>
-				<p>
-					<span class="runin">Why.</span> {goal.data.why}
-				</p>
-				<p class="actions-head">
-					<span class="runin">Actions.</span>
-				</p>
-				<ul>
-					{goal.data.actions.map((action) => (
-						<li>{action}</li>
-					))}
-				</ul>
-			</div>
-		</article>
-	))
-}
 
-<section class="entry" aria-labelledby="resources-heading">
-	<p class="entry-mark"></p>
-	<div class="entry-body">
-		<Heading id="resources-heading">Resources</Heading>
-		<ul class="resources">
-			{
-				resources.map((resource) => (
-					<li>
-						<a href={resource.data.url} rel="noopener">
-							{resource.data.title}
-						</a>{' '}
-						<span class="type">({resource.data.type})</span>
-						<p>{resource.data.annotation}</p>
-					</li>
-				))
-			}
-		</ul>
-	</div>
+<section class="card" aria-labelledby="resources-heading">
+	<Heading id="resources-heading">Resources</Heading>
+	<ul class="resources">
+		{
+			resources.map((resource) => (
+				<li>
+					<a href={resource.data.url} rel="noopener">
+						{resource.data.title}
+					</a>{' '}
+					<span class="type">({resource.data.type})</span>
+					<p>{resource.data.annotation}</p>
+				</li>
+			))
+		}
+	</ul>
 </section>
 
 <style>
-	/* "My goals" heads the goal entries below it, so no rule between them */
-	.goals-head + .goal > :not(.entry-mark) {
-		border-top: none;
-	}
-	.goals-head + .goal > * {
-		padding-top: 0;
-	}
-	.goals-head + .goal {
-		margin-top: 1rem;
-		padding-top: 0; /* on phones the ruled line sits on the entry itself */
-		border-top: none;
-	}
-	.goal-title {
-		margin: 0 0 0.4rem;
-	}
-	.actions-head {
-		margin-bottom: 0.2rem;
-	}
-	.goal ul {
-		margin-top: 0;
-	}
+	.goals,
 	.resources {
 		margin: 0;
 		padding-left: 1.25rem;
 	}
+	.goals > li + li,
 	.resources > li + li {
-		margin-top: 1rem;
+		margin-top: 1.25rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
 	}
+	.goals ::marker {
+		color: var(--accent);
+		font-weight: 700;
+	}
+	.goal-title {
+		margin: 0;
+	}
+	.target,
 	.type {
 		color: var(--ink-muted);
+	}
+	.target {
+		margin: 0.15rem 0 0.5rem;
+		font-size: 0.95rem;
 	}
 	.resources p {
 		margin: 0.25rem 0 0;

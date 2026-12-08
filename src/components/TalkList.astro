@@ -18,29 +18,27 @@ const rendered = await Promise.all(
 
 {
 	rendered.map(({ talk, Content }) => (
-		<article class="entry" aria-labelledby={`talk-${talk.id}`}>
-			<p class="entry-mark">
-				<FormattedDate date={talk.data.date} />
+		<article class="card" aria-labelledby={`talk-${talk.id}`}>
+			<Heading id={`talk-${talk.id}`}>{talk.data.event}</Heading>
+			<p class="meta">
+				{talk.data.speaker} · <FormattedDate date={talk.data.date} />
 			</p>
-			<div class="entry-body">
-				<Heading id={`talk-${talk.id}`}>{talk.data.event}</Heading>
-				<p class="meta">{talk.data.speaker}</p>
-				<div class="reflection">
-					<Content />
-				</div>
-				<Evidence items={talk.data.evidence} />
+			<div class="reflection">
+				<Content />
 			</div>
+			<Evidence items={talk.data.evidence} />
 		</article>
 	))
 }
 
 <style>
-	/* Subheadings inside a reflection: small italic heads in red, under the talk's own title */
+	/* Subheadings inside a reflection sit below the talk's own title. */
 	.reflection :global(h2) {
 		margin: 1.25rem 0 0.3rem;
-		color: var(--accent);
-		font-family: var(--font-heading);
-		font-size: 1.15rem;
-		font-style: italic;
+		color: var(--eyebrow);
+		font-family: var(--font-body);
+		font-size: 0.85rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
 	}
 </style>
