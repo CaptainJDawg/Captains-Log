@@ -34,11 +34,6 @@ const { name } = await getProfile();
 	<head>
 		<BaseHead title={`${title} review | ${name}`} description={`${name}'s review of ${title} by ${author}: ${verdict}`} image={cover} />
 		<style>
-			.review-page {
-				background: var(--paper);
-				color: #3c2a20;
-				font-family: Georgia, 'Times New Roman', serif;
-			}
 			.review-page main {
 				width: min(100% - 2rem, 1180px);
 				margin: 0 auto;
@@ -47,12 +42,11 @@ const { name } = await getProfile();
 			.review-page .review {
 				position: relative;
 				padding: clamp(1.5rem, 5vw, 4rem);
-				border: 1px solid #c49a64;
-				border-radius: 0.35rem;
-				background:
-					linear-gradient(135deg, rgba(255, 255, 255, 0.4), transparent 40%),
-					#f8f0df;
-				box-shadow: 0 1rem 2.5rem rgba(91, 55, 29, 0.18);
+				/* A torn, scorched page like the cards elsewhere (tokens in global.css) */
+				background: var(--surface);
+				box-shadow: var(--burn);
+				mask: var(--torn-edges);
+				clip-path: var(--torn-corners);
 			}
 			.review-page .review-top {
 				display: grid;
@@ -68,9 +62,11 @@ const { name } = await getProfile();
 				order: 2;
 				width: min(100%, 20rem);
 				justify-self: center;
-				border: 0.45rem solid #c49a64;
-				background: #d8c09c;
-				box-shadow: 0 0.8rem 1.5rem rgba(91, 55, 29, 0.22);
+				border: 1px solid var(--ink);
+				background: var(--tag-bg);
+				box-shadow: var(--double-rule), 0 0.8rem 1.5rem rgba(42, 28, 16, 0.3);
+				padding: 0.5rem;
+				rotate: 1.5deg;
 			}
 			.review-page .cover img {
 				display: block;
@@ -84,7 +80,7 @@ const { name } = await getProfile();
 				gap: 0.75rem;
 				padding: 1.5rem;
 				box-sizing: border-box;
-				color: #4a2d1d;
+				color: var(--ink);
 				text-align: center;
 			}
 			.review-page .cover-fallback strong {
@@ -92,9 +88,10 @@ const { name } = await getProfile();
 			}
 			.review-page h1,
 			.review-page h2 {
-				color: #70452c;
-				font-family: Georgia, 'Times New Roman', serif;
-				line-height: 1.2;
+				color: var(--ink);
+				font-family: var(--font-heading);
+				font-weight: 400;
+				line-height: 1.15;
 			}
 			.review-page h1 {
 				margin: 0 0 0.4rem;
@@ -103,23 +100,25 @@ const { name } = await getProfile();
 			}
 			.review-page .author {
 				margin: 0 0 0.5rem;
-				color: #795943;
-				font-family: Georgia, serif;
-				font-size: 1.2rem;
+				color: var(--ink-muted);
+				font-family: var(--font-heading);
+				font-size: 1.3rem;
+				font-style: italic;
 			}
 			.review-page .review-date {
 				margin: 0 0 2rem;
-				color: #8b7040;
+				color: var(--ink-muted);
 				font-size: 0.95rem;
 				font-style: italic;
 			}
 			.review-page .verdict {
 				margin: 1.25rem 0 0;
 				padding: 0.75rem 1rem;
-				border-left: 3px solid #c98b45;
-				background: #f1e2c8;
-				color: #5b4030;
-				font-size: 1.05rem;
+				border-left: 3px solid var(--accent);
+				background: rgba(217, 191, 134, 0.45);
+				color: var(--ink);
+				font-family: var(--font-heading);
+				font-size: 1.15rem;
 				font-style: italic;
 			}
 			.review-page .book-tags {
@@ -134,7 +133,7 @@ const { name } = await getProfile();
 			.review-page .book-tags a {
 				display: inline-block;
 				padding: 0.2rem 0.7rem;
-				border-radius: 999px;
+				border-radius: var(--radius);
 				background: var(--tag-bg);
 				color: var(--tag-text);
 				font-size: 0.85rem;
@@ -142,7 +141,7 @@ const { name } = await getProfile();
 				text-decoration: none;
 			}
 			.review-page .book-tags a:hover {
-				background: #e8d3a8;
+				background: var(--gold);
 				text-decoration: underline;
 			}
 			.review-page .scores {
@@ -153,44 +152,44 @@ const { name } = await getProfile();
 			}
 			.review-page .score {
 				padding: 1rem;
-				border: 1px solid #d2b486;
-				border-radius: 0.25rem;
-				background: #f1e2c8;
+				border: 1px solid var(--line);
+				border-radius: var(--radius);
+				background: var(--paper);
 				text-align: center;
 			}
 			.review-page .score-label {
 				display: block;
 				margin-bottom: 0.25rem;
-				color: #795943;
+				color: var(--eyebrow);
 				font-size: 0.75rem;
+				font-weight: 700;
 				letter-spacing: 0.12em;
 				text-transform: uppercase;
 			}
 			.review-page .score-value {
-				color: #a76527;
-				font-size: 1.4rem;
-				font-weight: 700;
+				color: var(--accent);
+				font-family: var(--font-heading);
+				font-size: 1.6rem;
 			}
 			.review-page .read-score {
 				font-size: 1.05rem;
 			}
 			.review-page .read-score[data-score='Skip'] {
-				color: #72594b;
+				color: var(--ink-muted);
 			}
 			.review-page .read-score[data-score='If you have time'] {
-				color: #775f2f;
+				color: var(--eyebrow);
 			}
 			.review-page .read-score[data-score='Worth Reading'] {
-				color: #8a521d;
+				color: var(--accent);
 			}
 			.review-page .read-score[data-score='Must Read'] {
-				color: #8f4b2f;
+				color: var(--accent-strong);
 			}
 			.review-page .review-divider {
 				margin: clamp(2.5rem, 6vw, 4rem) 0;
 				border: 0;
-				border-top: 1px solid #c49a64;
-				opacity: 0.7;
+				border-top: 1px solid var(--line);
 			}
 			.review-page .review-text {
 				width: 100%;
@@ -202,7 +201,7 @@ const { name } = await getProfile();
 			.review-page section {
 				margin-top: 2.5rem;
 				padding-top: 1.5rem;
-				border-top: 1px solid #d2b486;
+				border-top: 1px solid var(--line);
 			}
 			.review-page h2 {
 				margin: 0 0 0.8rem;
@@ -218,33 +217,17 @@ const { name } = await getProfile();
 			.review-page blockquote {
 				margin: 0;
 				padding: 0.75rem 1rem;
-				border-left: 3px solid #c98b45;
-				color: #5b4030;
-				font-family: Georgia, serif;
-				font-size: 1rem;
+				border-left: 3px solid var(--gold);
+				color: var(--ink);
+				font-family: var(--font-heading);
+				font-size: 1.1rem;
 				font-style: italic;
 			}
 			.review-page .favourite {
 				margin: 0;
 			}
 			.review-page .back-to-shelves {
-				display: inline-block;
 				margin-top: clamp(2.5rem, 6vw, 4rem);
-				padding: 0.7rem 1rem;
-				border: 1px solid #b67b3d;
-				border-radius: 0.25rem;
-				background: #f1e2c8;
-				color: #70452c;
-				font-family: Georgia, serif;
-				font-weight: 700;
-				text-decoration: none;
-			}
-			.review-page .back-to-shelves:hover {
-				background: #e8d2ae;
-			}
-			.review-page .back-to-shelves:focus-visible {
-				outline: 3px solid #c98b45;
-				outline-offset: 3px;
 			}
 			@media (max-width: 500px) {
 				.review-page .review-top {
@@ -323,7 +306,7 @@ const { name } = await getProfile();
 						<p class="favourite">{favouriteCharacter}</p>
 					</section>
 				)}
-				<a class="back-to-shelves" href={withBase('/bookshelf/#shelves')}>Back to shelves</a>
+				<a class="button secondary back-to-shelves" href={withBase('/bookshelf/#shelves')}>Back to shelves</a>
 			</article>
 		</main>
 		<Footer />

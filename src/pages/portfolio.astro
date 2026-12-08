@@ -58,8 +58,8 @@ const sections = (await getCollection('sections'))
 	.title {
 		color: var(--ink);
 		font-family: var(--font-heading);
-		font-size: 1.35rem;
-		font-weight: 700;
+		font-size: 1.45rem;
+		font-weight: 400; /* IM Fell has no bold; the browser would smear a fake one */
 	}
 	.hub .card:hover .title {
 		color: var(--accent);

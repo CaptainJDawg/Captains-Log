@@ -19,7 +19,7 @@ ID: **TODO:** your student ID
 
 The sea monsters and ship on this site come from maps and books printed in the 1500s. They are in the public domain: the artists died centuries ago, and a faithful photograph of an old flat artwork does not create a new copyright. I have still credited each one. I cut the pictures out, removed the paper background or tore and scorched the edges, and tinted them to match the site.
 
-- Olaus Magnus, _Carta Marina_ (Venice, 1539). The sea serpent attacking a ship, off the coast of Norway. Scan from the Library of Congress, World Digital Library. **TODO:** the address of the page you downloaded it from.
+- Olaus Magnus, _Carta Marina_ (Venice, 1539). The sea serpent attacking a ship, off the coast of Norway (on the homepage and the "page not found" page). Scan from the Library of Congress, World Digital Library. **TODO:** the address of the page you downloaded it from.
 - Sebastian Münster, _Cosmographia_ (Basel, c. 1550), the "Monstra marina & terrestria" plate, pages 1004–1005. The scaly serpent across the homepage and the ship that sails along the footer. **TODO:** where you found this photo, and the exact edition year if it is given there.
 - Abraham Ortelius, _Islandia_, from _Theatrum Orbis Terrarum_ (Antwerp, c. 1590). The spouting whale. The copy is marked "Ort 161.1 1587F". **TODO:** the library or website you downloaded it from.
 - Conrad Gessner, _Historiae animalium_, book IV (Zürich, 1558). The whale near the end of the homepage. **TODO:** where you downloaded it from.

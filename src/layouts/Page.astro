@@ -1,5 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import CompassRose from '../components/CompassRose.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { getProfile } from '../utils/profile';
@@ -23,14 +24,19 @@ const { name } = await getProfile();
 	<body>
 		<Header />
 		<main id="main">
-			{
-				(eyebrow || Astro.slots.has('eyebrow')) && (
-					<p class="eyebrow">
-						<slot name="eyebrow">{eyebrow}</slot>
-					</p>
-				)
-			}
-			<h1 class="page-title">{title}</h1>
+			<header class="page-head">
+				<CompassRose class="page-rose" />
+				{
+					(eyebrow || Astro.slots.has('eyebrow')) && (
+						<p class="eyebrow">
+							<slot name="eyebrow">{eyebrow}</slot>
+						</p>
+					)
+				}
+				<h1 class="page-title">{title}</h1>
+				<!-- A ruled flourish under the title, like the cartouche on an old chart -->
+				<span class="title-rule" aria-hidden="true"></span>
+			</header>
 			<slot />
 		</main>
 		<Footer />
@@ -38,7 +44,44 @@ const { name } = await getProfile();
 </html>
 
 <style>
+	/* isolation keeps the faint compass rose behind the title but in front of the paper */
+	.page-head {
+		position: relative;
+		isolation: isolate;
+		margin-bottom: 2rem;
+	}
+	.page-head :global(.page-rose) {
+		position: absolute;
+		top: 50%;
+		right: -1rem;
+		z-index: -1;
+		width: clamp(8rem, 18vw, 12rem);
+		opacity: 0.16;
+		translate: 0 -50%;
+	}
 	.page-title {
-		margin-bottom: 1.75rem;
+		margin-bottom: 0.6rem;
+	}
+	/* Two thin inked rules with a red diamond between them */
+	.title-rule {
+		position: relative;
+		display: block;
+		width: 16rem;
+		max-width: 100%;
+		height: 0.7rem;
+		background:
+			linear-gradient(var(--ink), var(--ink)) left center / calc(50% - 0.8rem) 1px no-repeat,
+			linear-gradient(var(--ink), var(--ink)) right center / calc(50% - 0.8rem) 1px no-repeat;
+	}
+	.title-rule::before {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 0.5rem;
+		height: 0.5rem;
+		background: var(--accent);
+		content: '';
+		rotate: 45deg;
+		translate: -50% -50%;
 	}
 </style>

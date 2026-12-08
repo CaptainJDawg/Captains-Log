@@ -1,5 +1,8 @@
 ---
 // GitHub Pages shows this page (built as 404.html) for any address on the site that does not exist.
+import cartaMarinaSerpent from '../assets/monsters/carta-marina-serpent.webp';
+import Monster from '../components/Monster.astro';
+import Spyglass from '../components/Spyglass.astro';
 import Page from '../layouts/Page.astro';
 import { withBase } from '../utils/url';
 
@@ -14,6 +17,15 @@ const destinations = [
 <Page title="Off the charts" eyebrow="Error 404" description="This page could not be found.">
 	<p class="lead">There’s nothing at this address. The link may be out of date, or the address may have a typo.</p>
 
+	<!-- Off the edge of the known map, where the old chart-makers drew their monsters -->
+	<Monster
+		class="lost"
+		src={cartaMarinaSerpent}
+		alt="A torn scrap of an old map: a huge sea serpent coiled round a sailing ship, dragging a sailor from the deck"
+		credit="Olaus Magnus, Carta Marina, 1539"
+		width={360}
+	/>
+
 	<nav class="card" aria-labelledby="destinations-heading">
 		<h2 id="destinations-heading">Set a new course</h2>
 		<ul class="destinations">
@@ -27,9 +39,28 @@ const destinations = [
 			}
 		</ul>
 	</nav>
+	<Spyglass />
 </Page>
 
 <style>
+	/* The scrap sits beside the list of destinations on wide screens and above it on phones */
+	:global(.lost) {
+		float: right;
+		width: min(100%, 22rem);
+		margin: 0 0 1.5rem 2rem;
+		rotate: 2deg;
+		filter: drop-shadow(0 6px 8px rgba(28, 20, 13, 0.35));
+	}
+	@media (max-width: 720px) {
+		:global(.lost) {
+			float: none;
+			margin: 0 auto 2rem;
+		}
+	}
+	/* flow-root makes the card its own layout box, so it sits beside the floated scrap instead of underneath it */
+	.card {
+		display: flow-root;
+	}
 	.lead {
 		color: var(--ink-muted);
 		font-size: 1.15rem;
