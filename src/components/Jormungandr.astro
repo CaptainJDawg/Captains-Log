@@ -8,7 +8,7 @@ const { class: className } = Astro.props;
 
 const R = 84; // radius of the body's centre line; the portrait sits inside about 74
 const NECK = 10; // the body starts just behind the head (degrees clockwise from the top)...
-const TAIL = 351; // ...and runs clockwise almost all the way round, ending inside the mouth
+const TAIL = 358; // ...and runs clockwise right round, a good length of tail disappearing down his throat
 
 type Point = { x: number; y: number };
 /** A point at `degrees` clockwise from the top, `radius` from the centre. */
@@ -37,10 +37,12 @@ const smooth = (points: (Point & { sharp?: boolean })[]) => {
 
 /** How far along the body (0 = neck, 1 = tail tip) an angle is. */
 const along = (degrees: number) => (degrees - NECK) / (TAIL - NECK);
-/** Body thickness: 15 at the neck, tapering to a point at the tail. */
-const width = (degrees: number) => 15 * (1 - along(degrees)) ** 0.85 + 0.6;
-/** The centre line ripples slightly, so he looks like he's swimming rather than a drawn circle. */
-const centre = (degrees: number) => R + 1.6 * Math.sin(along(degrees) * Math.PI * 7);
+/** Body thickness: 15 at the neck, narrowing steadily. He has swallowed the thin end of his tail, so where it
+ *  enters his mouth it is still about a third as thick as his neck: an ouroboros, eating himself. */
+const width = (degrees: number) => 15 - 10 * along(degrees);
+/** The centre line ripples slightly, so he looks like he's swimming rather than a drawn circle. The ripple fades
+ *  out towards both ends so the tail goes straight into the middle of his mouth. */
+const centre = (degrees: number) => R + 1.6 * Math.sin(along(degrees) * Math.PI * 7) * Math.sin(Math.PI * along(degrees)) ** 0.5;
 
 const angles = Array.from({ length: Math.floor((TAIL - NECK) / 2) + 1 }, (_, i) => NECK + i * 2);
 const outer = angles.map((a) => polar(a, centre(a) + width(a) / 2));
@@ -66,7 +68,7 @@ const angleAt = (stretch: number) => {
 	const [lo, hi] = [table[i - 1], table[i]];
 	return lo.a + ((stretch - lo.stretch) / (hi.stretch - lo.stretch)) * (hi.a - lo.a);
 };
-const scaleEnd = table.find((row) => width(row.a) < 3.2)?.stretch ?? 0; // past here he is too thin for scales
+const scaleEnd = table.at(-1)?.stretch ?? 0; // scales all the way to the mouth
 
 // Scales: a net of diagonal lines crossing each other, like the Münster serpent. Each line crosses the body at a
 // slant; one family leans forwards, the other backwards, and where they cross they make diamond-shaped scales.
@@ -106,11 +108,11 @@ const innerEdge = path([inner.slice().reverse()]);
 
 // A row of rings along the stripe
 const rings = angles
-	.filter((a) => a > NECK + 4 && a < TAIL - 30 && a % 6 === 0)
+	.filter((a) => a > NECK + 4 && a < TAIL - 16 && a % 6 === 0)
 	.map((a) => ({ ...onBody(a, 0.41), r: Math.max(0.5, width(a) * 0.11) }));
 
 // Spines along his back, each a little different, curving back towards the tail, with a ray down the middle
-const finAngles = angles.filter((a) => a > NECK + 6 && a < TAIL - 40 && a % 10 === 0);
+const finAngles = angles.filter((a) => a > NECK + 6 && a < TAIL - 24 && a % 10 === 0);
 const finShapes = finAngles.map((a) => {
 	const base = centre(a) + width(a) / 2 - 0.5;
 	const height = (2.5 + 6.5 * (1 - along(a))) * (0.75 + rand() * 0.5);
@@ -132,14 +134,14 @@ const headShape: [number, number, boolean?][] = [
 	[1, 12.5], // crown
 	[-4, 11.6], // brow, over the eye
 	[-7, 10.6],
-	[-10.5, 8.6], // top of the snout
-	[-13.5, 8.2], // nose
-	[-15.5, 5.5, true], // tip of the upper jaw
-	[-12, 2.2], // upper lip, back towards the mouth
-	[-4, 0.3, true], // corner of the mouth
-	[-10.5, -2.2], // lower lip
-	[-13.5, -5.5, true], // tip of the lower jaw
-	[-8, -8.6], // chin
+	[-10.5, 9.6], // top of the snout
+	[-14, 9.2], // nose
+	[-16.5, 6.5, true], // tip of the upper jaw
+	[-12.5, 2.4], // upper lip, closing on the tail
+	[-5, 0.3, true], // corner of the mouth
+	[-12, -2.4], // lower lip
+	[-15.5, -6.5, true], // tip of the lower jaw
+	[-8.5, -9.6], // chin
 	[-1, -10.5], // throat
 	[5, -10],
 	[12, -7.5, true], // neck, inside
@@ -158,22 +160,22 @@ const headLines = path([
 ]);
 // Rows of teeth along both lips, pointing in towards the mouth
 const lip = (from: [number, number], to: [number, number], a: number) => from[1] + ((a - from[0]) / (to[0] - from[0])) * (to[1] - from[1]);
-const teeth = [-11, -9.7, -8.4, -7.1, -5.8].flatMap((a) => {
-	const up = lip([-4, 0.3], [-12, 2.2], a);
-	const down = lip([-4, 0.3], [-10.5, -2.2], a);
+const teeth = [-12, -10.7, -9.4, -8.1, -6.8].flatMap((a) => {
+	const up = lip([-5, 0.3], [-12.5, 2.4], a);
+	const down = lip([-5, 0.3], [-12, -2.4], a);
 	return [
 		list([polar(a - 0.5, R + up), polar(a, R + up - 1.5), polar(a + 0.5, R + up)]),
-		...(a > -10 ? [list([polar(a - 0.45, R + down), polar(a, R + down + 1.3), polar(a + 0.45, R + down)])] : []),
+		...(a > -11.5 ? [list([polar(a - 0.45, R + down), polar(a, R + down + 1.3), polar(a + 0.45, R + down)])] : []),
 	];
 });
 // Shading only where the shadow falls: under the jaw and down the throat
 const throat = list(
-	([[-4, 0.3], [-10.5, -2.2], [-13.5, -5.5], [-8, -8.6], [-1, -10.5], [5, -10], [12, -7.5], [12, -2], [4, -3.5]] as const).map(([a, offset]) =>
+	([[-5, 0.3], [-12, -2.4], [-15.5, -6.5], [-8.5, -9.6], [-1, -10.5], [5, -10], [12, -7.5], [12, -2], [4, -3.5]] as const).map(([a, offset]) =>
 		polar(a, R + offset),
 	),
 );
 const eye = polar(-2, R + 5.5);
-const nostril = polar(-12.5, R + 6.8);
+const nostril = polar(-13.5, R + 7.6);
 ---
 
 <svg class:list={['jormungandr', className]} viewBox="-105 -105 210 210" aria-hidden="true" focusable="false">
