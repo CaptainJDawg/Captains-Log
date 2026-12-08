@@ -16,10 +16,7 @@ import Todo from '../components/Todo.astro';
 import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
-import cartaMarinaSerpent from '../assets/monsters/carta-marina-serpent.webp';
-import gesnerWhale from '../assets/monsters/gesner-whale.webp';
-import munsterSerpent from '../assets/monsters/munster-serpent.webp';
-import orteliusWhale from '../assets/monsters/ortelius-whale.webp';
+import { monsters } from '../data/monsters';
 
 const { name, headline, email, linkedin, github, photo } = await getProfile();
 const aboutMe = await getSection('about-me');
@@ -93,12 +90,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 				<!-- Sights along the route: real monsters from 16th-century prints (credits in Declarations) -->
 				<div class="sea-passage">
 					<p class="warning" aria-hidden="true">Hic sunt dracones</p>
-					<Monster
-						src={munsterSerpent}
-						alt="A great scaly sea serpent with a snarling, tusked head, swimming through engraved waves"
-						credit="Sebastian Münster, Cosmographia, c. 1550"
-						width={760}
-					/>
+					<Monster {...monsters.munsterSerpent} />
 				</div>
 
 				<section class="block stop" aria-labelledby="projects-heading">
@@ -119,17 +111,11 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 				<div class="scraps">
 					<Monster
 						class="scrap scrap-left"
-						src={cartaMarinaSerpent}
-						alt="A torn scrap of an old chart: a huge ringed sea serpent coils round a ship and crushes it, while another ship sails past"
-						credit="Olaus Magnus, Carta Marina, 1539"
-						width={420}
+						{...monsters.cartaMarinaSerpent}
 					/>
 					<Monster
 						class="scrap scrap-right"
-						src={orteliusWhale}
-						alt="A torn scrap of an old chart: a boar-headed whale with tusks and scales, spouting water"
-						credit="Abraham Ortelius, Islandia, c. 1590"
-						width={380}
+						{...monsters.orteliusWhale}
 					/>
 				</div>
 
@@ -159,12 +145,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 				</div>
 
 				<div class="sea-passage last">
-					<Monster
-						src={gesnerWhale}
-						alt="A woodcut whale-monster with a spout, a spiny back and two smaller monsters at its side"
-						credit="Conrad Gessner, Historiae animalium, 1558"
-						width={620}
-					/>
+					<Monster {...monsters.gesnerWhale} />
 				</div>
 			</div>
 		</main>
@@ -357,6 +338,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		filter: drop-shadow(0 6px 8px rgba(42, 28, 16, 0.35));
 	}
 	.scraps :global(.scrap-left) {
+		width: min(100%, 320px); /* about the scan's own size, so it isn't blown up and blurred */
 		rotate: -2.5deg;
 	}
 	.scraps :global(.scrap-right) {

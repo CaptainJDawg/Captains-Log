@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import munsterShip from '../assets/monsters/munster-ship.webp';
+import cartaMarinaShip from '../assets/monsters/carta-marina-ship.webp';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
 
@@ -9,12 +9,12 @@ const { name, email, linkedin, github } = await getProfile();
 ---
 
 <footer>
-	<!-- Two rows of waves with a ship sailing between them: a woodcut from Sebastian Münster's Cosmographia
-	     (c. 1550; credit in Declarations). Everything drifts slowly, and stays still for visitors who ask
+	<!-- Two rows of waves with a ship sailing between them: the ship from Lübeck on Olaus Magnus' Carta Marina
+	     (1539; credit in Declarations). Everything drifts slowly, and stays still for visitors who ask
 	     their device for reduced motion. -->
 	<div class="waves" aria-hidden="true">
 		<span class="back"></span>
-		<div class="voyage"><div class="bob"><Image src={munsterShip} alt="" widths={[170, 328]} sizes="170px" /></div></div>
+		<div class="voyage"><div class="bob"><Image src={cartaMarinaShip} alt="" widths={[156, 312]} sizes="156px" /></div></div>
 		<span class="front"></span>
 	</div>
 	<div class="inner">
@@ -48,13 +48,13 @@ const { name, email, linkedin, github } = await getProfile();
 		background-repeat: repeat-x;
 		background-size: 160px 28px;
 	}
-	/* The woodcut ship faces left, so it sails right to left across the whole width in 90 seconds,
+	/* The ship faces right, so it sails left to right across the whole width in 90 seconds,
 	   then comes round again. With motion turned off it waits at anchor near the right. */
 	.voyage {
 		position: absolute;
 		bottom: -2px;
 		left: 80%;
-		width: clamp(7.5rem, 14vw, 10.5rem);
+		width: clamp(6.5rem, 12vw, 9.75rem); /* no wider than the scan, so it stays sharp */
 		animation: sail 90s linear infinite;
 	}
 	.voyage :global(img) {
@@ -64,10 +64,10 @@ const { name, email, linkedin, github } = await getProfile();
 	}
 	@keyframes sail {
 		from {
-			left: 100%;
+			left: -12rem;
 		}
 		to {
-			left: -12rem;
+			left: 100%;
 		}
 	}
 	/* Rocking on the swell: a gentle tilt and rise, out of step with the crossing */

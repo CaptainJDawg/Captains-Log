@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, render } from 'astro:content';
 import Evidence from '../components/Evidence.astro';
+import { sectionMonsters } from '../data/monsters';
 import { getSection } from '../utils/portfolio';
 import { neighbours, sectionHref } from '../utils/sections';
 import { withBase } from '../utils/url';
@@ -22,7 +23,7 @@ const [previousSection, nextSection] = await Promise.all([
 ]);
 ---
 
-<Page title={title} description={description ?? summary}>
+<Page title={title} description={description ?? summary} monster={sectionMonsters[section.id]}>
 	{order && <a slot="eyebrow" href={withBase('/portfolio')}>Portfolio · Section {order} of 7</a>}
 	{
 		import.meta.env.DEV && recommendedWords && (

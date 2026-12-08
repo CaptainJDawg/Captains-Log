@@ -19,9 +19,9 @@ ID: **TODO:** your student ID
 
 The sea monsters and ship on this site come from maps and books printed in the 1500s. They are in the public domain: the artists died centuries ago, and a faithful photograph of an old flat artwork does not create a new copyright. I have still credited each one. I cut the pictures out, removed the paper background or tore and scorched the edges, and tinted them to match the site.
 
-- Olaus Magnus, _Carta Marina_ (Venice, 1539). The sea serpent attacking a ship, off the coast of Norway (on the homepage and the "page not found" page). Scan from the Library of Congress, World Digital Library. **TODO:** the address of the page you downloaded it from.
-- Sebastian Münster, _Cosmographia_ (Basel, c. 1550), the "Monstra marina & terrestria" plate, pages 1004–1005. The scaly serpent across the homepage and the ship that sails along the footer. **TODO:** where you found this photo, and the exact edition year if it is given there.
-- Abraham Ortelius, _Islandia_, from _Theatrum Orbis Terrarum_ (Antwerp, c. 1590). The spouting whale. The copy is marked "Ort 161.1 1587F". **TODO:** the library or website you downloaded it from.
+- Olaus Magnus, _Carta Marina_ (Venice, 1539), via Wikimedia Commons. The red sea serpent and the whale swallowing a ship are from a close-up of the map; the striped whale, the maned fish, the two spouting whales and the ship from Lübeck that sails along the footer are from a high-resolution copy of its northern half. **TODO:** the address of each Wikimedia Commons file page you downloaded.
+- Sebastian Münster, _Cosmographia_ (Basel, c. 1550), the "Monstra marina & terrestria" plate, pages 1004–1005. The scaly serpent across the homepage, the ship on the "Where am I going next" page, and the whale, dragon-fish, spiny monster and sea pig on other pages. **TODO:** where you found this photo, and the exact edition year if it is given there.
+- Abraham Ortelius, _Islandia_, from _Theatrum Orbis Terrarum_ (Antwerp, c. 1590). The spouting boar-headed whale on the homepage, and the sea horse, red whale, ray and horned whale on other pages. The copy is marked "Ort 161.1 1587F". **TODO:** the library or website you downloaded it from.
 - Conrad Gessner, _Historiae animalium_, book IV (Zürich, 1558). The whale near the end of the homepage. **TODO:** where you downloaded it from.
 
 The world serpent around my photo, the compass rose and the Jolly Roger were drawn in code for this site.

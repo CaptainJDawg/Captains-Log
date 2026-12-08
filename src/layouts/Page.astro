@@ -3,6 +3,9 @@ import BaseHead from '../components/BaseHead.astro';
 import CompassRose from '../components/CompassRose.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Monster from '../components/Monster.astro';
+import Spyglass from '../components/Spyglass.astro';
+import { type MonsterName, monsters } from '../data/monsters';
 import { getProfile } from '../utils/profile';
 
 type Props = {
@@ -10,9 +13,11 @@ type Props = {
 	description?: string;
 	// Small label above the heading; pass HTML via the `eyebrow` slot instead for a link.
 	eyebrow?: string;
+	/** A sea monster to show at the foot of the page (see src/data/monsters.ts). */
+	monster?: MonsterName;
 };
 
-const { title, description, eyebrow } = Astro.props;
+const { title, description, eyebrow, monster } = Astro.props;
 const { name } = await getProfile();
 ---
 
@@ -38,7 +43,15 @@ const { name } = await getProfile();
 				<span class="title-rule" aria-hidden="true"></span>
 			</header>
 			<slot />
+			{
+				monster && (
+					<div class="sea-passage">
+						<Monster {...monsters[monster]} />
+					</div>
+				)
+			}
 		</main>
+		{monster && <Spyglass />}
 		<Footer />
 	</body>
 </html>
@@ -58,6 +71,16 @@ const { name } = await getProfile();
 		width: clamp(8rem, 18vw, 12rem);
 		opacity: 0.16;
 		translate: 0 -50%;
+	}
+	/* The page's monster swims in the open sea below the content, tilted a little as if pinned on by hand */
+	.sea-passage {
+		display: flex;
+		justify-content: center;
+		margin-top: 3rem;
+	}
+	.sea-passage :global(.monster) {
+		rotate: -1.5deg;
+		filter: drop-shadow(0 6px 8px rgba(28, 20, 13, 0.3));
 	}
 	.page-title {
 		margin-bottom: 0.6rem;

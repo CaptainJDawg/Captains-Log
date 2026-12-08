@@ -17,7 +17,7 @@ const { title, summary, tech, repoUrl, liveUrl, date, image, imageAlt } = projec
 const { Content } = await render(project);
 ---
 
-<Page title={title} description={summary}>
+<Page title={title} description={summary} monster="orteliusRay">
 	<a slot="eyebrow" href={withBase('/projects')}>← All projects</a>
 	<article class="card">
 		{image && <Image src={image} alt={imageAlt ?? ''} widths={[800, 1600]} sizes="(max-width: 820px) 100vw, 820px" />}
