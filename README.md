@@ -39,6 +39,10 @@ Books can use any tags: tick existing ones or type new ones in `npm run new`, or
 
 The build fails with a clear message if a rule from the brief is broken: no LinkedIn link, fewer than 4 talks, goals outside 3–5, resources outside 5–10, or a missing Library Skills / Assignment Toolkit activity.
 
+### GitHub contribution graph
+
+The Projects page shows the same contribution graph as the `CaptainJDawg` GitHub profile (set in `GITHUB_USERNAME`, `src/consts.ts`): commits, pull requests, issues and reviews over the past year, plus private contributions if the profile shows them. It is fetched when the site builds, and the deploy workflow rebuilds every morning so it stays current. GitHub's API needs a token for this; the deploy workflow passes its built-in `GITHUB_TOKEN`. Local builds have no token, so the graph is left out there (nothing breaks). To see it locally, set `GITHUB_TOKEN` to a [personal access token](https://github.com/settings/tokens) with no scopes ticked before `npm run dev`. A fetched copy is cached in `node_modules/.cache/` for 6 hours.
+
 ## Commands
 
 Run from the project root (PowerShell or any terminal):
