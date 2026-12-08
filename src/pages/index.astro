@@ -198,14 +198,15 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		position: absolute;
 		inset: calc((210 / 148 - 1) / -2 * 100%);
 		z-index: 1;
-		/* He circles the world very slowly */
+		/* He circles the world very slowly, anticlockwise: head first, chasing his own tail into his mouth.
+		   (In CSS a positive angle turns clockwise, so anticlockwise is negative.) */
 		animation: circle 180s linear infinite;
 		filter: drop-shadow(0 3px 3px rgba(42, 28, 16, 0.35));
 		pointer-events: none;
 	}
 	@keyframes circle {
 		to {
-			rotate: 360deg;
+			rotate: -360deg;
 		}
 	}
 	.photo {
