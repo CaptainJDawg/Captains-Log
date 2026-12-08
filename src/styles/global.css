@@ -196,53 +196,51 @@ hr {
 	margin-top: 0;
 }
 
-/* ---------- The log: a leaf from a ship's logbook ---------- */
-/* One sheet of parchment per page, torn and scorched at the edge. Inside it, text is written straight onto the
-   paper, ruled like a real log: a narrow log column on the left (entry number, date), the remarks in the middle,
-   and notes in the right-hand margin. Down the middle of the log column runs the voyage route, dashed and weaving,
-   so each entry's number sits on it like a waypoint. */
+/* ---------- The chart: a voyage drawn on the sea chart itself ---------- */
+/* No sheet of paper here: the page is the chart. A dashed route runs down it, and each part of the page is a port of
+   call on that route, its number in a ring on the line and its text in a small cartouche (a framed label, as old
+   maps had) moored beside it, alternately to port and starboard. Notes sit across the route from their port.
+   On a phone there is no room to alternate, so the route runs down the left and the ports follow it.
+   The class names are the logbook's (leaf, entry, entry-mark…): same structure, a different drawing. */
+main:has(> .leaf:not(.leaf-plain)) {
+	--content-width: 1060px;
+}
 .leaf {
-	--pad: clamp(1.5rem, 4vw, 3rem);
-	--log-col: 4rem;
-	--log-gap: clamp(1.25rem, 3vw, 2.25rem);
+	--log-col: 3rem;
+	--log-gap: clamp(1rem, 3vw, 2.5rem);
+	--route: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='120' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 C 24 30, 0 90, 12 120' fill='none' stroke='%238c2a19' stroke-width='2' stroke-dasharray='6 6' opacity='.75'/%3E%3C/svg%3E");
 	position: relative;
 	margin-top: 1.5rem;
+	padding: 1rem 0 2rem;
+	background: var(--route) calc(var(--log-col) / 2 - 12px) 0 / 24px 120px repeat-y;
+}
+/* A sheet of paper laid on the chart, for pages that are not a voyage (the contents, the printable copy) */
+.leaf-plain {
+	--pad: clamp(1.5rem, 4vw, 3rem);
 	padding: var(--pad);
-	background:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='120' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 C 24 30, 0 90, 12 120' fill='none' stroke='%238c2a19' stroke-width='2' stroke-dasharray='6 6' opacity='.7'/%3E%3C/svg%3E")
-			calc(var(--pad) + var(--log-col) / 2 - 12px) 0 / 24px 120px repeat-y,
-		var(--surface);
+	background: var(--surface);
 	box-shadow: var(--burn);
 	mask: var(--torn-edges);
 }
-/* A leaf with no route: for pages that are not a voyage (the contents, the printable copy) */
-.leaf-plain {
-	background: var(--surface);
-}
-/* One entry: [log column] [remarks] and, when it has them, [margin notes] */
+/* A port: [ring on the route] [cartouche], with any notes below the cartouche */
 .entry {
 	display: grid;
 	grid-template-columns: var(--log-col) minmax(0, 1fr);
 	column-gap: var(--log-gap);
+	row-gap: 1rem;
 	align-items: start;
 }
-.entry:has(> .entry-notes) {
-	grid-template-columns: var(--log-col) minmax(0, 1fr) minmax(10rem, 14rem);
-}
-/* Between entries, a ruled line across the remarks and notes (not the log column, so the route runs on unbroken) */
-.entry + .entry > * {
-	padding-top: 2.25rem;
-}
-.entry + .entry > :not(.entry-mark) {
-	border-top: 1px solid var(--line);
+.entry > :not(.entry-mark) {
+	grid-column: 2;
 }
 .leaf > * + .entry,
 .entry + .passage {
-	margin-top: 2.25rem;
+	margin-top: 3rem;
 }
-/* The log column: the entry's number in a ring, like a waypoint on the route, or its date */
+/* On the route: the port's number in a ring, and its date on a patch of chart below */
 .entry-mark {
 	display: grid;
+	grid-row: 1 / span 2;
 	justify-items: center;
 	gap: 0.3rem;
 	margin: 0;
@@ -261,16 +259,32 @@ hr {
 	border: 1px solid var(--ink);
 	border-radius: 50%;
 	background: var(--surface);
-	box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--ink);
+	box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--ink), 0 0 0 4px rgba(139, 26, 16, 0.18);
 	color: var(--ink);
 	font-size: 1.05rem;
 	font-style: normal;
 }
-/* A date in the log column sits on a patch of paper, so the route passes behind it rather than through it */
 .entry-mark time,
 .entry-mark .place {
-	padding: 0.15rem 0;
+	padding: 0.2rem 0.3rem;
+	border-radius: 2px;
 	background: var(--surface);
+}
+/* No number and no date (a heading for the parts below it): a plain dot on the route */
+.entry-mark:empty {
+	width: 0.7rem;
+	height: 0.7rem;
+	margin: 0.6rem auto 0;
+	border: 1px solid var(--ink);
+	border-radius: 50%;
+	background: var(--accent);
+}
+/* The cartouche: a framed label on the chart, double-ruled like the ones round a map's title */
+.entry-body {
+	padding: clamp(1.25rem, 3vw, 2rem);
+	border: 1px solid var(--ink);
+	background: var(--surface);
+	box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px rgba(46, 33, 20, 0.45), 0 6px 18px rgba(46, 33, 20, 0.18);
 }
 .entry-body > :first-child {
 	margin-top: 0;
@@ -278,37 +292,36 @@ hr {
 .entry-body > :last-child {
 	margin-bottom: 0;
 }
-/* Notes in the margin: written smaller, in the italic, set off by a faint ruled line */
+/* Notes: written straight onto the chart in the italic, as a map-maker annotated the sea */
 .entry-notes {
-	padding-left: 1.25rem;
-	border-left: 1px solid rgba(139, 26, 16, 0.35);
-	color: var(--ink-muted);
+	color: var(--ink);
 	font-family: var(--font-heading);
-	font-size: 1.05rem;
+	font-size: 1.1rem;
 	font-style: italic;
 }
 .entry-notes .note-heading {
-	margin: 0 0 0.4rem;
-	color: var(--ink);
+	margin: 0 0 0.3rem;
+	color: var(--accent);
 	font-family: var(--font-heading);
-	font-size: 1.2rem;
+	font-size: 1rem;
 	font-style: normal;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
 }
 .entry-notes > * + .note-heading {
-	margin-top: 1.5rem;
+	margin-top: 1.25rem;
 }
 .entry-notes ul {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
-/* A run-in head: the label starts the paragraph, as in a handwritten log ("Situation. We went to…") */
 .runin {
 	color: var(--accent);
 	font-family: var(--font-heading);
 	font-style: italic;
 }
-/* Something pasted into the log between entries: a woodcut, a torn scrap */
+/* A woodcut or scrap on the chart between ports: the route runs on behind it */
 .passage {
 	display: flex;
 	flex-wrap: wrap;
@@ -317,36 +330,55 @@ hr {
 	gap: 1.5rem 2.5rem;
 }
 
-@media (max-width: 700px) {
+/* On a wide screen the route runs down the middle and the ports alternate either side of it */
+@media (min-width: 860px) {
 	.leaf {
-		background: var(--surface);
+		background-position: 50% 0;
 	}
-	.entry,
-	.entry:has(> .entry-notes) {
-		grid-template-columns: minmax(0, 1fr);
-		row-gap: 0.75rem;
+	.entry {
+		grid-template-columns: minmax(0, 1fr) var(--log-col) minmax(0, 1fr);
 	}
-	/* The log column becomes a line above the entry: number, then date */
 	.entry-mark {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
+		grid-column: 2;
 	}
-	.entry-mark:empty {
-		display: none;
+	/* Odd ports to the left of the route, notes across from them on the right; even ports the other way round */
+	.entry > .entry-body {
+		grid-row: 1 / span 2;
+		grid-column: 1;
 	}
-	.entry + .entry > * {
-		padding-top: 0;
+	.entry > .entry-notes {
+		grid-row: 1;
+		grid-column: 3;
+		padding-top: 0.5rem;
 	}
+	.entry:nth-child(even of .entry) > .entry-body {
+		grid-column: 3;
+	}
+	.entry:nth-child(even of .entry) > .entry-notes {
+		grid-column: 1;
+		text-align: right;
+	}
+	/* Ports overlap the one before by a little, so the route zig-zags between them rather than leaving gaps */
 	.entry + .entry {
-		padding-top: 2rem;
-		border-top: 1px solid var(--line);
+		margin-top: -2rem;
 	}
-	.entry + .entry > :not(.entry-mark) {
-		border-top: none;
+	.entry + .entry > .entry-mark {
+		margin-top: 2rem;
 	}
-	.entry-notes {
-		margin-top: 0.5rem;
+	.entry + .entry > :is(.entry-body, .entry-notes) {
+		margin-top: 4rem;
+	}
+}
+
+@media print {
+	.leaf {
+		background: none;
+	}
+	.entry-body {
+		box-shadow: none;
+	}
+	.entry {
+		break-inside: avoid;
 	}
 }
 

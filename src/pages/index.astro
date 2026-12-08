@@ -150,7 +150,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 
 <style>
 	main {
-		/* Wider than other pages: the leaf has a log column and a margin as well as the text */
+		/* Wider than other pages: the ports alternate either side of the route */
 		--content-width: 1060px;
 	}
 
@@ -242,21 +242,26 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		gap: 0.6rem;
 	}
 
-	/* ---------- The log leaf ---------- */
-	/* The route (the leaf's red margin line) ends at the foot of the page: X marks the spot */
+	/* ---------- The voyage ---------- */
+	/* The route ends at the foot of the chart: X marks the spot */
 	.voyage {
-		padding-bottom: calc(var(--pad) + 2.5rem);
+		padding-bottom: 4.5rem;
 	}
 	.voyage::after {
 		position: absolute;
-		bottom: calc(var(--pad) - 0.25rem);
-		left: calc(var(--pad) + var(--log-col) / 2);
+		bottom: 0.5rem;
+		left: calc(var(--log-col) / 2);
 		color: var(--accent);
 		font-family: var(--font-heading);
 		font-size: 2.4rem;
 		line-height: 1;
 		content: '✕';
 		translate: -50% 0;
+	}
+	@media (min-width: 860px) {
+		.voyage::after {
+			left: 50%;
+		}
 	}
 	.bio {
 		font-size: 1.15rem;

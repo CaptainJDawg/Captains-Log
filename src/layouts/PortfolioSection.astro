@@ -86,10 +86,12 @@ const [previousSection, nextSection] = await Promise.all([
 		grid-template-columns: 1fr auto 1fr;
 		align-items: end;
 		gap: 1rem;
-		/* Starts at the text column, clear of the route in the log column */
-		margin: 2.5rem 0 0 calc(var(--log-col) + var(--log-gap));
-		padding-top: 1.25rem;
-		border-top: 1px solid var(--line);
+		/* The way on to the next port: a strip of paper laid across the route */
+		position: relative;
+		margin: 3rem 0 0;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--line);
+		background: var(--surface);
 		font-family: var(--font-heading);
 		font-size: 1.15rem;
 	}
@@ -118,11 +120,6 @@ const [previousSection, nextSection] = await Promise.all([
 	.next {
 		grid-column: 3;
 		text-align: right;
-	}
-	@media (max-width: 700px) {
-		.turn {
-			margin-left: 0;
-		}
 	}
 	@media (max-width: 560px) {
 		.turn {

@@ -67,18 +67,6 @@ const GoalHeading = `h${level + 1}` as 'h3' | 'h4';
 </section>
 
 <style>
-	/* "My goals" heads the goal entries below it, so no rule between them */
-	.goals-head + .goal > :not(.entry-mark) {
-		border-top: none;
-	}
-	.goals-head + .goal > * {
-		padding-top: 0;
-	}
-	.goals-head + .goal {
-		margin-top: 1rem;
-		padding-top: 0; /* on phones the ruled line sits on the entry itself */
-		border-top: none;
-	}
 	.goal-title {
 		margin: 0 0 0.4rem;
 	}
