@@ -9,7 +9,9 @@ readScore: 'Worth Reading'
 verdict: 'A gripping fairytale about a girl sailing a sea made opf solid materials on a planet with 12 moons'
 reviewDate: 2026-12-07
 reviewText: |
-  TODO: write your review
+  I would recommend this as a great entry into Brandon Sandersans cosmere. Unlike many of his books, it is not dauntingly long or a part of a series. Tress of the Emerald Sea keeps itself contained to Tress's world throughout the book, while still giving hints at the wider cosmere it is found within. While reading you will pick up on mysterious elements and characters that feel out of place in this world, but are know to be not of this world in origin, and if you are any sort of book nerd, this will whet your appetite to find out what their origins are.
+
+  Back to focusing on this book, I think it would be perfectly described as a fairly tale for adults. Nothing to complex, or deep motivations, choosing to go for the more classic tones and themes. This is not a bad thing, in fact I may even say it is refreshing, because many stories nowadays want to make the mechanisms working behind the scenes of the book to be as complex as possible
 quotes:
   - 'Enjoy memories, yes, but don''t be a slave to who you wish you once had been. -Brandon Sanderson'
   - 'We want to imagine that people are consistent, steady, stable. We define who they are, create descriptions to lock them on a page, divide them up by their likes, talents, beliefs. Then we pretend some—perhaps most—are better than we are, because they stick to their definitions, while we never quite fit ours. Truth is, people are as fluid as time is. We adapt to our situation like water in a strangely shaped jug, though it might take us a little while to ooze into all the little nooks. Because we adapt, we sometimes don’t recognize how twisted, uncomfortable, or downright wrong the container is that we’ve been told to inhabit. -Brandon Sanderson'
