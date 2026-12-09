@@ -1,0 +1,402 @@
+---
+// The homepage's landing chart: an old sea chart where each island is a page of the site.
+// Click (or tab to) an island to sail there. Underneath it is an ordinary list of links, so it works
+// with a keyboard, a screen reader and on a phone; the map is how the list is drawn.
+//
+// To move an island, change its x and y (percent across and down the chart; `phone` is the tall layout
+// used on narrow screens). The route is drawn through the islands in the order they are listed.
+import { Image } from 'astro:assets';
+import CompassRose from './CompassRose.astro';
+import { monsters } from '../data/monsters';
+import { islandPath, smoothPath, type Point } from '../utils/chart';
+import { withBase } from '../utils/url';
+
+type Props = { linkedin: string; hasCv: boolean };
+const { linkedin, hasCv } = Astro.props;
+
+type Destination = {
+	/** The page's real name: the big label on the island. */
+	page: string;
+	/** The island's name on the chart, written small under the page name. */
+	place: string;
+	/** One line saying what is there, shown when the island is pointed at. */
+	note: string;
+	href: string;
+	external?: boolean;
+	/** Where the island sits: percent across and down the chart, on a wide screen and on a phone. */
+	wide: Point;
+	phone: Point;
+	/** Island size (1 = normal) and its shape: a different seed draws a different coastline. */
+	size?: number;
+	seed: number;
+};
+
+const destinations: Destination[] = [
+	{ page: 'About me', place: 'Port of Limerick', note: 'Who I am, my skills and how to reach me', href: '#about-heading', wide: { x: 12, y: 72 }, phone: { x: 27, y: 8 }, size: 1.15, seed: 11 },
+	{ page: 'Portfolio', place: 'The Seven Isles', note: 'Every section of my professional portfolio', href: withBase('/portfolio'), wide: { x: 33, y: 56 }, phone: { x: 72, y: 24 }, size: 1.2, seed: 4 },
+	{ page: 'Projects', place: "Shipwright's Cove", note: 'Things I have built', href: withBase('/projects'), wide: { x: 50, y: 80 }, phone: { x: 28, y: 40 }, seed: 23 },
+	{ page: 'Learn more', place: 'Lighthouse Point', note: 'Further reading and where to find me', href: withBase('/learn-more'), wide: { x: 55, y: 34 }, phone: { x: 72, y: 56 }, size: 0.85, seed: 8 },
+	{ page: 'Bookshelf', place: "The Captain's Log", note: 'Books I have read, with my reviews', href: withBase('/bookshelf'), wide: { x: 74, y: 66 }, phone: { x: 28, y: 72 }, seed: 31 },
+	{ page: 'LinkedIn', place: 'Signal Station', note: 'Send word: connect with me on LinkedIn', href: linkedin, external: true, wide: { x: 88, y: 32 }, phone: { x: 72, y: 88 }, size: 0.9, seed: 2 },
+];
+if (hasCv) {
+	destinations.push({ page: 'My CV', place: 'Chart Room', note: 'Download my CV as a PDF', href: withBase('/cv.pdf'), wide: { x: 90, y: 84 }, phone: { x: 30, y: 97 }, size: 0.7, seed: 17 });
+}
+
+// The two drawings the chart can have: wide (16 by 9) and tall for phones (5 by 8). Their viewBox is the same
+// shape as the chart, so one unit across is the same length as one unit down and nothing is stretched.
+const layouts = [
+	{ name: 'wide', width: 1600, height: 900, rose: { x: 66, y: 14 } },
+	{ name: 'phone', width: 500, height: 800, rose: { x: 50, y: 48 } },
+] as const;
+
+const drawn = layouts.map((layout) => {
+	const toUnits = ({ x, y }: Point) => ({ x: (x / 100) * layout.width, y: (y / 100) * layout.height });
+	const ports = destinations.map((destination) => toUnits(destination[layout.name]));
+	// Rhumb lines, as on a portolan chart: 32 straight lines out from the compass rose, one per point of
+	// the compass. Every fourth is a main wind (inked black), the ones between are half winds (green),
+	// and the rest quarter winds (red), the colours the chart makers used.
+	const hub = toUnits(layout.rose);
+	const reach = Math.hypot(layout.width, layout.height);
+	const rhumbs = Array.from({ length: 32 }, (_, i) => {
+		const angle = (i / 32) * Math.PI * 2;
+		return { x2: Math.round(hub.x + Math.cos(angle) * reach), y2: Math.round(hub.y + Math.sin(angle) * reach), wind: i % 4 === 0 ? 'main' : i % 2 === 0 ? 'half' : 'quarter' };
+	});
+	return { ...layout, route: smoothPath(ports), hub, rhumbs };
+});
+
+const style = (destination: Destination) =>
+	[`--x: ${destination.wide.x}`, `--y: ${destination.wide.y}`, `--px: ${destination.phone.x}`, `--py: ${destination.phone.y}`, `--size: ${destination.size ?? 1}`].join('; ');
+---
+
+<div class="chart">
+	<div class="sea" aria-hidden="true">
+		{
+			drawn.map(({ name, width, height, route, hub, rhumbs }) => (
+				<svg class:list={['lines', name]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
+					{rhumbs.map(({ x2, y2, wind }) => (
+						<line class={wind} x1={hub.x} y1={hub.y} x2={x2} y2={y2} />
+					))}
+					<path class="route" d={route} />
+				</svg>
+			))
+		}
+		<CompassRose class="rose" />
+		<Image class="sight ship" src={monsters.munsterShip.src} alt="" widths={[150, 300]} sizes="150px" />
+		<Image class="sight whale" src={monsters.munsterWhale.src} alt="" widths={[170, 340]} sizes="170px" />
+		<Image class="sight sea-pig" src={monsters.munsterSeaPig.src} alt="" widths={[140, 280]} sizes="140px" />
+		<p class="warning">Hic sunt dracones</p>
+	</div>
+
+	<slot />
+
+	<nav class="ports" aria-label="Chart of the site">
+		<ul>
+			{
+				destinations.map((destination) => (
+					<li style={style(destination)}>
+						<a href={destination.href} rel={destination.external ? 'me noopener' : undefined} download={destination.href.endsWith('.pdf') ? '' : undefined}>
+							<svg class="island" viewBox="-80 -60 160 120" aria-hidden="true">
+								<path class="shallows" d={islandPath(destination.seed, 40)} />
+								<path class="land" d={islandPath(destination.seed, 40)} />
+								<path class="hills" d="M-18 -6 l6 -9 l6 9 M2 -12 l5 -8 l5 8 M-6 6 l5 -7 l5 7" />
+								<circle class="port" r="6" />
+								<circle class="port-dot" r="2" />
+							</svg>
+							<span class="label">
+								<span class="page">{destination.page}</span>
+								<span class="place">{destination.place}</span>
+								<span class="note">{destination.note}</span>
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+</div>
+
+<style>
+	/* The chart is wider than the page's text column: it breaks out to the edges of the window, up to 1240px */
+	.chart {
+		position: relative;
+		width: min(1240px, 100vw - 2rem);
+		margin-left: 50%;
+		aspect-ratio: 16 / 9;
+		border: 1px solid var(--ink);
+		background:
+			radial-gradient(ellipse at center, transparent 55%, rgba(92, 52, 14, 0.25) 100%),
+			var(--surface);
+		/* An inked double border, as round the edge of a printed map, and the burn of the torn sheets */
+		box-shadow:
+			inset 0 0 0 6px var(--surface),
+			inset 0 0 0 7px var(--ink),
+			var(--burn),
+			var(--shadow);
+		translate: -50% 0;
+	}
+
+	/* ---------- The sea: rhumb lines, route, compass rose and monsters (all decoration) ---------- */
+	.sea {
+		position: absolute;
+		inset: 8px;
+		overflow: hidden;
+	}
+	.lines {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.lines.phone {
+		display: none;
+	}
+	line {
+		stroke-width: 1;
+	}
+	.main {
+		stroke: rgba(42, 28, 16, 0.32);
+	}
+	.half {
+		stroke: rgba(46, 92, 60, 0.3);
+	}
+	.quarter {
+		stroke: rgba(139, 26, 16, 0.22);
+	}
+	/* The route: dashes that slowly march from port to port */
+	.route {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 3;
+		stroke-dasharray: 10 9;
+		stroke-linecap: round;
+		animation: sail 3s linear infinite;
+	}
+	@keyframes sail {
+		to {
+			stroke-dashoffset: -19;
+		}
+	}
+	.sea :global(.rose) {
+		position: absolute;
+		top: 14%;
+		left: 66%;
+		width: 15%;
+		opacity: 0.55;
+		translate: -50% -50%;
+	}
+	.sight {
+		position: absolute;
+		height: auto;
+		mix-blend-mode: multiply;
+		opacity: 0.85;
+	}
+	.ship {
+		top: 74%;
+		left: 19%;
+		width: 9%;
+		animation: bob 6s ease-in-out infinite alternate;
+	}
+	@keyframes bob {
+		from {
+			rotate: -3deg;
+		}
+		to {
+			rotate: 3deg;
+		}
+	}
+	.whale {
+		top: 42%;
+		left: 80%;
+		width: 11%;
+	}
+	.sea-pig {
+		top: 80%;
+		left: 60%;
+		width: 9%;
+		scale: -1 1;
+	}
+	.warning {
+		position: absolute;
+		top: 56%;
+		left: 80%;
+		margin: 0;
+		color: var(--eyebrow);
+		font-family: var(--font-heading);
+		font-size: 1.15rem;
+		font-style: italic;
+		rotate: -6deg;
+	}
+
+	/* ---------- The islands: each one a link ---------- */
+	.ports {
+		position: absolute;
+		inset: 0;
+	}
+	.ports ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	/* Each list item is a point on the chart; its link is centred on that point */
+	.ports li {
+		position: absolute;
+		top: calc(var(--y) * 1%);
+		left: calc(var(--x) * 1%);
+	}
+	.ports a {
+		position: absolute;
+		display: block;
+		width: calc(var(--size) * clamp(5.5rem, 10vw, 8.5rem));
+		color: var(--ink);
+		text-decoration: none;
+		translate: -50% -50%;
+	}
+	.island {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+		transition: translate 0.2s, filter 0.2s;
+	}
+	/* Shallow water round the coast: a pale wash, as chart makers tinted the sea along a shore */
+	.shallows {
+		fill: none;
+		stroke: rgba(70, 110, 100, 0.28);
+		stroke-width: 14;
+		stroke-linejoin: round;
+	}
+	.land {
+		fill: var(--tag-bg);
+		stroke: var(--ink);
+		stroke-width: 2;
+	}
+	.hills {
+		fill: none;
+		stroke: var(--ink-muted);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+	/* The port: a red waypoint ring where the route calls */
+	.port {
+		fill: var(--surface);
+		stroke: var(--accent);
+		stroke-width: 2;
+		translate: 8px 14px;
+	}
+	.port-dot {
+		fill: var(--accent);
+		translate: 8px 14px;
+	}
+	/* The label hangs below the island: the page's name, the island's name, and a note when pointed at */
+	.label {
+		position: absolute;
+		top: 88%;
+		left: 50%;
+		display: grid;
+		justify-items: center;
+		width: max-content;
+		max-width: 13rem;
+		text-align: center;
+		translate: -50% 0;
+	}
+	.page {
+		padding: 0 0.35rem;
+		background: var(--surface);
+		font-family: var(--font-heading);
+		font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+		line-height: 1.2;
+	}
+	.place {
+		color: var(--eyebrow);
+		font-family: var(--font-heading);
+		font-size: 0.95rem;
+		font-style: italic;
+		line-height: 1.2;
+	}
+	/* The note is always there for screen readers; on screen it appears when the island is pointed at or focused */
+	.note {
+		margin-top: 0.3rem;
+		padding: 0.25rem 0.55rem;
+		border: 1px solid var(--ink);
+		background: var(--surface);
+		box-shadow: var(--shadow);
+		color: var(--ink);
+		font-size: 0.9rem;
+		line-height: 1.3;
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+	.ports a:is(:hover, :focus-visible) {
+		z-index: 2;
+	}
+	.ports a:is(:hover, :focus-visible) .island {
+		filter: drop-shadow(0 6px 6px rgba(42, 28, 16, 0.35));
+		translate: 0 -4px;
+	}
+	.ports a:is(:hover, :focus-visible) .page {
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+	.ports a:is(:hover, :focus-visible) .note {
+		opacity: 1;
+	}
+	.ports a:focus-visible {
+		outline: none;
+	}
+	.ports a:focus-visible .page {
+		outline: 3px solid var(--gold);
+		outline-offset: 2px;
+	}
+
+	/* ---------- Phones: a tall chart, the title above it, fewer monsters ---------- */
+	@media (max-width: 700px) {
+		.chart {
+			aspect-ratio: auto;
+			padding-bottom: calc((100vw - 2rem) * 8 / 5);
+		}
+		.lines.wide {
+			display: none;
+		}
+		.lines.phone {
+			display: block;
+		}
+		.ports {
+			position: absolute;
+			inset: auto 0 0;
+			height: calc((100vw - 2rem) * 8 / 5);
+		}
+		.ports li {
+			top: calc(var(--py) * 1%);
+			left: calc(var(--px) * 1%);
+		}
+		.ports a {
+			width: calc(var(--size) * 5.5rem);
+		}
+		.sea :global(.rose) {
+			top: auto;
+			bottom: calc((100vw - 2rem) * 8 / 5 * 0.52);
+			left: 50%;
+			width: 30%;
+			opacity: 0.4;
+			translate: -50% 50%;
+		}
+		.lines {
+			inset: auto 0 0;
+			height: calc((100vw - 2rem) * 8 / 5);
+		}
+		.whale,
+		.sea-pig,
+		.warning {
+			display: none;
+		}
+		.ship {
+			top: auto;
+			bottom: 2%;
+			left: 42%;
+			width: 18%;
+		}
+	}
+</style>

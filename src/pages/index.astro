@@ -5,7 +5,6 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import placeholderPhoto from '../assets/captain-headshot.svg';
 import BaseHead from '../components/BaseHead.astro';
-import CompassRose from '../components/CompassRose.astro';
 import Jormungandr from '../components/Jormungandr.astro';
 import Monster from '../components/Monster.astro';
 import Spyglass from '../components/Spyglass.astro';
@@ -13,6 +12,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Todo from '../components/Todo.astro';
+import VoyageChart from '../components/VoyageChart.astro';
 import { getProjects, getSection } from '../utils/portfolio';
 import { getProfile } from '../utils/profile';
 import { withBase } from '../utils/url';
@@ -36,35 +36,31 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 	<body>
 		<Header />
 		<main id="main">
-			<section class="hero" aria-labelledby="page-title">
-				<CompassRose class="hero-rose" />
-				<div class="portrait">
-					<Jormungandr class="world-serpent" />
-					<Image
-						class="photo"
-						src={photo ?? placeholderPhoto}
-						alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
-						widths={[220, 440]}
-						sizes="13rem"
-					/>
-				</div>
-				<div class="intro">
-					<p class="coordinates">52°40′ N · 8°34′ W · Limerick</p>
-					<h1 id="page-title">{name}</h1>
-					<p class="headline">{headline}</p>
-					<div class="actions">
-						<a class="button" href={withBase('/portfolio')}>View portfolio</a>
-						<a class="button linkedin" href={linkedin} rel="me noopener">Connect on LinkedIn</a>
-						{hasCv && (
-							<a class="button secondary" href={withBase('/cv.pdf')} download>
-								Download CV
-							</a>
-						)}
+			<!-- The landing chart: each island is a page of the site (see VoyageChart.astro) -->
+			<VoyageChart linkedin={linkedin} hasCv={hasCv}>
+				<section class="cartouche" aria-labelledby="page-title">
+					<div class="portrait">
+						<Jormungandr class="world-serpent" />
+						<Image
+							class="photo"
+							src={photo ?? placeholderPhoto}
+							alt={photo ? `Photo of ${name}` : `Placeholder profile image for ${name}`}
+							widths={[120, 240]}
+							sizes="7.5rem"
+						/>
 					</div>
-					{!photo && <Todo>Add a professional photo: set <code>photo</code> in <code>src/content/authors/jonathan-murphy.md</code>.</Todo>}
-					{!hasCv && <Todo>Add your CV as <code>public/cv.pdf</code> and a download button will appear.</Todo>}
-				</div>
-			</section>
+					<div class="intro">
+						<p class="coordinates">52°40′ N · 8°34′ W · Limerick</p>
+						<h1 id="page-title">{name}</h1>
+						<p class="headline">{headline}</p>
+						<p class="set-course">Set a course: choose a destination on the chart.</p>
+					</div>
+				</section>
+			</VoyageChart>
+			<div class="todos">
+				{!photo && <Todo>Add a professional photo: set <code>photo</code> in <code>src/content/authors/jonathan-murphy.md</code>.</Todo>}
+				{!hasCv && <Todo>Add your CV as <code>public/cv.pdf</code> and a "Chart Room" island will appear on the chart.</Todo>}
+			</div>
 
 			<!-- The voyage: a dotted route down the page with a numbered waypoint at each stop. -->
 			<div class="voyage">
@@ -159,40 +155,32 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		--content-width: 980px;
 	}
 
-	/* ---------- Hero: portrait in a brass ring, with a compass rose behind ---------- */
-	.hero {
-		position: relative;
-		/* Its own layer, so the compass rose (z-index -1) sits behind the hero but in front of the paper */
-		isolation: isolate;
+	/* ---------- The cartouche: the chart's title box, with the portrait in a brass ring ---------- */
+	/* On a wide screen it sits in the top-left corner of the chart; on a phone, above the map */
+	.cartouche {
+		position: absolute;
+		top: 4.5%;
+		left: 3%;
+		z-index: 1;
 		display: grid;
 		grid-template-columns: auto 1fr;
 		align-items: center;
-		gap: clamp(1.5rem, 5vw, 3rem);
-		margin-bottom: clamp(2.5rem, 6vw, 4rem);
-	}
-	/* :global because the svg belongs to CompassRose, whose elements don't carry this page's style scope */
-	.hero :global(.hero-rose) {
-		position: absolute;
-		top: 50%;
-		right: -2rem;
-		z-index: -1;
-		width: clamp(16rem, 34vw, 22rem);
-		opacity: 0.22;
-		/* A very slow turn, like a compass card settling */
-		animation: turn 240s linear infinite;
-		translate: 0 -50%;
-	}
-	@keyframes turn {
-		to {
-			rotate: 360deg;
-		}
+		gap: 1.25rem;
+		max-width: 33rem;
+		padding: 1.1rem 1.5rem 1.1rem 1.1rem;
+		border: 1px solid var(--ink);
+		background: var(--surface);
+		box-shadow:
+			inset 0 0 0 4px var(--surface),
+			inset 0 0 0 5px var(--ink),
+			var(--shadow);
 	}
 	/* Jörmungandr coils round the portrait. His drawing is 210 units across and the photo fills
 	   the middle 148, so the serpent is drawn 210/148 times the photo's size, centred on it. */
 	.portrait {
 		position: relative;
 		width: max-content;
-		margin: 2.5rem;
+		margin: 1.4rem;
 	}
 	.portrait :global(.world-serpent) {
 		position: absolute;
@@ -211,7 +199,7 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 	}
 	.photo {
 		display: block;
-		width: clamp(9rem, 24vw, 13rem);
+		width: clamp(5.5rem, 9vw, 7.5rem);
 		height: auto;
 		aspect-ratio: 1;
 		object-fit: cover;
@@ -222,29 +210,52 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 		filter: sepia(0.25) contrast(1.05);
 	}
 	.coordinates {
-		margin-bottom: 0.4rem;
+		margin-bottom: 0.3rem;
 		color: var(--eyebrow);
 		font-family: var(--font-heading);
-		font-size: 1.1rem;
+		font-size: 1rem;
 		font-style: italic;
 		letter-spacing: 0.04em;
 	}
 	h1 {
 		margin-bottom: 0.2rem;
-		font-size: clamp(2.8rem, 7vw, 4.4rem);
+		font-size: clamp(2.1rem, 3.6vw, 3rem);
 		line-height: 1;
 	}
 	.headline {
-		margin-bottom: 1.4rem;
+		margin-bottom: 0.6rem;
 		color: var(--ink-muted);
 		font-family: var(--font-heading);
-		font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+		font-size: clamp(1.05rem, 1.6vw, 1.25rem);
 		font-style: italic;
 	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
+	.set-course {
+		margin: 0;
+		padding-top: 0.5rem;
+		border-top: 1px solid var(--line);
+		color: var(--ink-muted);
+		font-size: 0.95rem;
+	}
+	.todos {
+		margin-top: 1.5rem;
+	}
+	.voyage {
+		margin-top: clamp(2.5rem, 6vw, 4rem);
+	}
+	@media (max-width: 700px) {
+		.cartouche {
+			position: relative;
+			top: auto;
+			left: auto;
+			grid-template-columns: 1fr;
+			justify-items: center;
+			max-width: none;
+			margin: 1.25rem;
+			text-align: center;
+		}
+		.portrait {
+			margin: 1rem 1rem 0.25rem;
+		}
 	}
 
 	/* ---------- The voyage: dotted route, numbered waypoints, X at the end ---------- */
@@ -425,19 +436,6 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 	}
 
 	@media (max-width: 640px) {
-		.hero {
-			grid-template-columns: 1fr;
-			justify-items: center;
-			text-align: center;
-		}
-		.hero :global(.hero-rose) {
-			top: 0;
-			right: 50%;
-			translate: 50% -10%;
-		}
-		.actions {
-			justify-content: center;
-		}
 		.voyage {
 			--gutter: 2.75rem;
 		}
