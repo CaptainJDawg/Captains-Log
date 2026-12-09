@@ -19,14 +19,17 @@ const sections = (await getCollection('sections'))
 				sections.map((section) => (
 					<li>
 						<a href={withBase(sectionHref(section.id))}>
-							<span class="title">{section.data.title}</span>
-							<span class="leader" aria-hidden="true" />
-							<span class="number">
-								<span class="sr-only">Section </span>
-								{roman(section.data.order ?? 0)}
+							<span class="row">
+								<span class="title">{section.data.title}</span>
+								<span class="leader" aria-hidden="true" />
+								<span class="number">
+									<span class="sr-only">Section </span>
+									{roman(section.data.order ?? 0)}
+								</span>
+								<span class="go" aria-hidden="true">→</span>
 							</span>
+							{section.data.summary && <span class="summary">{section.data.summary}</span>}
 						</a>
-						{section.data.summary && <p class="summary">{section.data.summary}</p>}
 					</li>
 				))
 			}
@@ -55,17 +58,35 @@ const sections = (await getCollection('sections'))
 		list-style: none;
 	}
 	li + li {
-		margin-top: 1.4rem;
+		margin-top: 0.6rem;
+	}
+	/* Each entry is one link, title and summary together, so the whole row can be clicked.
+	   It is marked as a link the usual ways: the link colour, an underline and an arrow. */
+	ol a {
+		display: block;
+		padding: 0.75rem 1rem 0.8rem;
+		border-left: 3px solid transparent;
+		border-radius: 2px;
+		color: var(--ink);
+		text-decoration: none;
+		transition:
+			background-color 0.2s,
+			border-color 0.2s;
 	}
 	/* Title, then dots running out to the section number, as in the contents of an old book */
-	ol a {
+	.row {
 		display: flex;
 		align-items: baseline;
 		gap: 0.6rem;
-		color: var(--ink);
 		font-family: var(--font-heading);
 		font-size: clamp(1.25rem, 2.6vw, 1.5rem);
-		text-decoration: none;
+	}
+	.title {
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
 	}
 	.leader {
 		flex: 1;
@@ -76,18 +97,42 @@ const sections = (await getCollection('sections'))
 	.number {
 		color: var(--accent);
 	}
-	ol a:hover .title,
-	ol a:focus-visible .title {
+	.go {
 		color: var(--accent);
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
+		transition: translate 0.2s;
 	}
 	.summary {
-		margin: 0.2rem 0 0;
+		display: block;
+		margin-top: 0.2rem;
 		color: var(--ink-muted);
 		font-family: var(--font-heading);
 		font-style: italic;
+	}
+	/* Pointing at an entry lights the whole row and nudges the arrow on */
+	ol a:hover,
+	ol a:focus-visible {
+		border-left-color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 7%, transparent);
+	}
+	ol a:hover .title,
+	ol a:focus-visible .title {
+		text-decoration-color: currentColor;
+		text-decoration-thickness: 2px;
+	}
+	ol a:hover .go,
+	ol a:focus-visible .go {
+		translate: 0.3rem 0;
+	}
+	/* Phones: no room for dotted leaders, so the number and arrow simply sit at the right */
+	@media (max-width: 560px) {
+		ol a {
+			padding-inline: 0.6rem;
+		}
+		.leader {
+			flex: 1 0 0;
+			min-width: 0;
+			border-bottom: none;
+		}
 	}
 	.print-link {
 		margin: 2.25rem 0 0;
