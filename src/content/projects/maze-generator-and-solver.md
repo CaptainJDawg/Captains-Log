@@ -12,7 +12,10 @@ featured: true
 
 ## What I built
 
-**TODO:** Describe what you built.
+- Creates a grid of cells based on the user's input size, then searches through the grid until every cell has been updated and assigned directions
+- Has 2 modes, one with an exit to the maze and another with treasure within the maze, generating a goal once the maze is built
+- The solver uses a backtracking algorithm to search for the endpoint, updating each cell's display as it passes so its path is shown
+- Uses Coroutines to slow down generation and solving so they are visible instead of instantaneous
 
 ## What I learned
 
