@@ -27,7 +27,7 @@ const sections = await Promise.all(
 		<p><strong>{name}</strong></p>
 		<p>Website: <a href={siteUrl}>{siteUrl}</a></p>
 		<p>LinkedIn: <a href={linkedin}>{linkedin}</a></p>
-		<p>Email: <a href={`mailto:${email}`}>{email}</a></p>
+		{email && <p>Email: <a href={`mailto:${email}`}>{email}</a></p>}
 		<button class="button no-print print-button" type="button" onclick="window.print()">Print / Save as PDF</button>
 	</div>
 
