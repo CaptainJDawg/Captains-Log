@@ -124,8 +124,12 @@ const hasCv = existsSync(join(process.cwd(), 'public', 'cv.pdf'));
 						<p class="eyebrow">Signal station</p>
 						<h2 id="contact-heading">Contact</h2>
 						<dl class="contact">
-							<dt>Email</dt>
-							<dd><a href={`mailto:${email}`}>{email}</a></dd>
+							{email && (
+								<>
+									<dt>Email</dt>
+									<dd><a href={`mailto:${email}`}>{email}</a></dd>
+								</>
+							)}
 							<dt>LinkedIn</dt>
 							<dd><a href={linkedin} rel="me noopener">{linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd>
 							{github && (

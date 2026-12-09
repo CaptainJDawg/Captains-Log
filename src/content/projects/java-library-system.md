@@ -12,7 +12,8 @@ featured: false
 
 ## What I built
 
-**TODO:** Describe what you built.
+- Uses HashMaps to manage books and users in the system
+- Visual GUI for users to interact with the code
 
 ## What I learned
 
