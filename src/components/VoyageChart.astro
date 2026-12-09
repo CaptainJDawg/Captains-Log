@@ -1,6 +1,8 @@
 ---
-// The homepage's landing chart: Olaus Magnus's Carta Marina, the first detailed map of the Nordic countries, in the
-// engraved Lafreri edition of 1572, with each page of the site planted on a real place on it. Click (or tab to) a wax seal to sail there.
+// The homepage's landing: a navigator's chart table filling the first screen. On the dark wooden table lies
+// Olaus Magnus's Carta Marina (the engraved Lafreri edition of 1572), the first detailed map of the Nordic countries,
+// with each page of the site planted on a real place on it. A card with the owner's name (the slot) lies on its
+// corner, and a brass compass and a pair of dividers lie about the table. Click (or tab to) a wax seal to sail there.
 // The destinations are an ordinary list of links, so the chart works with a keyboard and a screen reader.
 // On a wide screen the list is laid over the map, each link beside its seal. On a phone the map is too small for
 // labels, so the seals show numbers and the list appears below the map as the chart's key.
@@ -8,6 +10,7 @@
 // To move a destination, change `at` (percent across and down the map). `stop` is its place on the voyage:
 // the route sets out from stop 1 and calls at each destination in turn, ending at the last.
 import { Image } from 'astro:assets';
+import CompassRose from './CompassRose.astro';
 import map from '../assets/maps/carta-marina-1572.webp';
 import { smoothPath, type Point } from '../utils/chart';
 import { withBase } from '../utils/url';
@@ -31,7 +34,7 @@ type Destination = {
 };
 
 const destinations: Destination[] = [
-	{ page: 'About me', place: 'Scotiae pars', note: 'Who I am, my skills and how to reach me', href: '#about-heading', at: { x: 17.5, y: 71.5 }, stop: 1, side: 'left' },
+	{ page: 'About me', place: 'Scotiae pars', note: 'Who I am, my skills and how to reach me', href: withBase('/about'), at: { x: 17.5, y: 71.5 }, stop: 1, side: 'left' },
 	{ page: 'Portfolio', place: 'Norvegia', note: 'Every section of my professional portfolio', href: withBase('/portfolio'), at: { x: 40, y: 54 }, stop: 2, side: 'left' },
 	{ page: 'Projects', place: 'Dania', note: 'Things I have built', href: withBase('/projects'), at: { x: 43, y: 79 }, stop: 3, side: 'left' },
 	{ page: 'Bookshelf', place: 'Gothia', note: 'Books I have read, with my reviews', href: withBase('/bookshelf'), at: { x: 56.5, y: 79.5 }, stop: 4, side: 'right' },
@@ -56,85 +59,166 @@ const linkProps = ({ href, external }: Destination) => ({
 });
 ---
 
-<figure class="chart" style={`--ratio: ${map.width / map.height}`}>
-	<div class="map">
-		<Image
-			class="map-image"
-			src={map}
-			alt="Olaus Magnus's Carta Marina in the engraved edition of 1572, lightly coloured: Scandinavia, Finland and the Baltic, with Iceland, the Faroes and Scotland to the west, and a sea full of ships and monsters"
-			widths={[640, 960, 1240, 1860, 2480]}
-			sizes="(max-width: 1272px) calc(100vw - 2rem), 1240px"
-			loading="eager"
-		/>
-		<svg class="route" viewBox={`0 0 ${map.width} ${map.height}`} aria-hidden="true">
-			<path class="route-halo" d={route} />
-			<path class="route-line" d={route} />
+<section class="table" style={`--ratio: ${map.width / map.height}`} aria-labelledby="page-title">
+	<div class="spread">
+		<!-- The name card: the page's title, laid on the corner of the map -->
+		<slot />
+		<!-- Navigator's tools lying on the table (decoration) -->
+		<div class="compass" aria-hidden="true"><CompassRose /></div>
+		<svg class="dividers" viewBox="0 0 60 230" aria-hidden="true">
+			<defs>
+				<linearGradient id="brass" x1="0" x2="1">
+					<stop offset="0" stop-color="#7a5418" />
+					<stop offset="0.45" stop-color="#e6c06a" />
+					<stop offset="1" stop-color="#8a6220" />
+				</linearGradient>
+			</defs>
+			<path d="M27 26 L7 206 L11 207 L31 32 Z" fill="url(#brass)" stroke="#3b2608" stroke-width="0.8" />
+			<path d="M33 26 L53 206 L49 207 L29 32 Z" fill="url(#brass)" stroke="#3b2608" stroke-width="0.8" />
+			<path d="M7 206 L5 226 L11 207 Z M53 206 L55 226 L49 207 Z" fill="#9aa3a8" stroke="#2c3134" stroke-width="0.6" />
+			<circle cx="30" cy="20" r="11" fill="url(#brass)" stroke="#3b2608" stroke-width="1" />
+			<circle cx="30" cy="20" r="3" fill="#5a3c10" />
+			<path d="M26 8 Q30 0 34 8" fill="none" stroke="url(#brass)" stroke-width="3" />
 		</svg>
-		<!-- Phones only: numbered seals on the map. They repeat the links in the key below, so screen readers and
-		     the keyboard skip them (aria-hidden, tabindex -1) and meet each link once, in the key. -->
-		<div class="pins" aria-hidden="true">
-			{
-				destinations.map((destination, i) => (
-					<a class="seal" style={position(destination)} tabindex="-1" {...linkProps(destination)}>
-						{numerals[i]}
-					</a>
-				))
-			}
-		</div>
+		<figure class="chart">
+			<div class="map">
+				<Image
+					class="map-image"
+					src={map}
+					alt="Olaus Magnus's Carta Marina in the engraved edition of 1572, lightly coloured: Scandinavia, Finland and the Baltic, with Iceland, the Faroes and Scotland to the west, and a sea full of ships and monsters"
+					widths={[640, 960, 1240, 1860, 2480]}
+					sizes="(max-width: 1272px) calc(100vw - 2rem), 1240px"
+					loading="eager"
+				/>
+				<svg class="route" viewBox={`0 0 ${map.width} ${map.height}`} aria-hidden="true">
+					<path class="route-halo" d={route} />
+					<path class="route-line" d={route} />
+				</svg>
+				<!-- Phones only: numbered seals on the map. They repeat the links in the key below, so screen readers and
+				     the keyboard skip them (aria-hidden, tabindex -1) and meet each link once, in the key. -->
+				<div class="pins" aria-hidden="true">
+					{
+						destinations.map((destination, i) => (
+							<a class="seal" style={position(destination)} tabindex="-1" {...linkProps(destination)}>
+								{numerals[i]}
+							</a>
+						))
+					}
+				</div>
+			</div>
+			<nav class="ports" aria-label="Chart of the site">
+				<ol>
+					{
+						destinations.map((destination, i) => (
+							<li class={destination.side} style={position(destination)}>
+								<a {...linkProps(destination)}>
+									<span class="seal" aria-hidden="true" data-numeral={numerals[i]} />
+									<span class="label">
+										<span class="page">{destination.page}</span>
+										<span class="place">{destination.place}</span>
+										<span class="note">{destination.note}</span>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ol>
+			</nav>
+			<figcaption class="sr-only">Olaus Magnus, Carta Marina (Lafreri edition, 1572)</figcaption>
+		</figure>
 	</div>
-	<nav class="ports" aria-label="Chart of the site">
-		<ol>
-			{
-				destinations.map((destination, i) => (
-					<li class={destination.side} style={position(destination)}>
-						<a {...linkProps(destination)}>
-							<span class="seal" aria-hidden="true" data-numeral={numerals[i]} />
-							<span class="label">
-								<span class="page">{destination.page}</span>
-								<span class="place">{destination.place}</span>
-								<span class="note">{destination.note}</span>
-							</span>
-						</a>
-					</li>
-				))
-			}
-		</ol>
-	</nav>
-	<figcaption>Olaus Magnus, Carta Marina (Lafreri edition, 1572)</figcaption>
-</figure>
+</section>
 
 <style>
-	/* The chart is wider than the page's text column: it breaks out towards the edges of the window, up to 1240px.
-	   It is also kept short enough that nearly all of it is in view on arrival, under the header and the title (15rem):
-	   its width is that height times the map's width-to-height ratio. */
-	.chart {
+	/* ---------- The table: dark oak boards under a lamp, filling the whole window ---------- */
+	/* Layers, top first: lamplight falling on the middle, shadow in the corners, the grain of the wood
+	   (stretched noise: long streaks across, short ones down), the seams between the boards, then the oak itself. */
+	.table {
 		position: relative;
-		width: min(1240px, 100vw - 2rem, (100svh - 15rem) * var(--ratio));
-		min-width: min(640px, 100vw - 2rem);
-		margin: 0 0 0 50%;
-		translate: -50% 0;
+		display: grid;
+		place-items: center;
+		min-height: 100svh;
+		padding: 3rem 2rem 2.5rem;
+		overflow: hidden;
+		background:
+			radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 196, 120, 0.16), transparent 70%),
+			radial-gradient(ellipse at center, transparent 45%, rgba(10, 5, 2, 0.65) 100%),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.11' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+			repeating-linear-gradient(180deg, transparent 0 15.6rem, rgba(12, 6, 2, 0.7) 15.6rem 15.75rem, rgba(255, 220, 170, 0.08) 15.75rem 15.85rem),
+			#5a3720;
+	}
+	/* The map and everything lying on it. As wide as the table allows, and short enough to fit in the window
+	   (its width is the height available times the map's width-to-height ratio). */
+	.spread {
+		position: relative;
+		/* Room is left at the sides for the compass and dividers, which hang over the edges */
+		width: min(1300px, 100% - 5rem, (100svh - 6rem) * var(--ratio));
+		min-width: min(620px, 100%);
+	}
+	.chart {
+		margin: 0;
+		/* Laid down a little off square, as a sheet is */
+		rotate: -0.8deg;
 	}
 	.map {
 		position: relative;
-		/* An inked double frame round the map, drawn outside it so the map's edges stay exactly where the links are */
+		/* A loose sheet lying on the wood: a tight contact shadow and a soft long one */
 		box-shadow:
-			0 0 0 1px var(--ink),
-			0 0 0 6px var(--surface),
-			0 0 0 7px var(--ink),
-			var(--shadow);
+			0 1px 2px rgba(0, 0, 0, 0.6),
+			0 18px 40px -8px rgba(0, 0, 0, 0.75);
+	}
+	/* The sheet is not quite flat: its edges catch the light and the corners lift into shadow */
+	.map::after {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(135deg, rgba(255, 240, 200, 0.18), transparent 25%, transparent 75%, rgba(30, 15, 5, 0.3)),
+			radial-gradient(ellipse at center, transparent 60%, rgba(60, 30, 10, 0.25) 100%);
+		content: '';
+		pointer-events: none;
 	}
 	.map-image {
 		display: block;
 		width: 100%;
 		height: auto;
 	}
-	figcaption {
-		margin-top: 1rem;
-		color: var(--ink-muted);
-		font-family: var(--font-heading);
-		font-size: 0.95rem;
-		font-style: italic;
-		text-align: center;
+
+	/* ---------- Things on the table ---------- */
+	/* A brass compass: the chart's rose under glass, in a brass case, lying over the top right corner */
+	.compass {
+		position: absolute;
+		top: -2.25rem;
+		right: -2.75rem;
+		z-index: 3;
+		width: clamp(7rem, 11vw, 9.5rem);
+		aspect-ratio: 1;
+		/* Not a percentage: padding in % is measured from the parent's width, not the compass's own */
+		padding: clamp(0.7rem, 1.1vw, 0.95rem);
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), transparent 35%),
+			radial-gradient(circle, #efe0bb 0 62%, #6d4a14 63%, #e2bd66 68%, #9c7326 76%, #f0d48a 82%, #7a5418 92%);
+		box-shadow:
+			0 3px 4px rgba(0, 0, 0, 0.6),
+			0 14px 24px -6px rgba(0, 0, 0, 0.7);
+		rotate: 14deg;
+	}
+	/* The rose is drawn at no fixed size, so give it the whole glass */
+	.compass :global(svg) {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1;
+	}
+	/* Dividers, for pricking off distances on the chart, left lying across its bottom right corner */
+	.dividers {
+		position: absolute;
+		right: -1.5rem;
+		bottom: 2.5rem;
+		z-index: 3;
+		width: clamp(2.5rem, 4vw, 3.4rem);
+		height: auto;
+		filter: drop-shadow(4px 8px 5px rgba(0, 0, 0, 0.6));
+		rotate: 32deg;
 	}
 
 	/* ---------- The route: red dashes sailing from one destination to the next ---------- */
@@ -292,6 +376,20 @@ const linkProps = ({ href, external }: Destination) => ({
 
 	/* ---------- Phones: numbered seals on the map, and the list below it as the chart's key ---------- */
 	@media (max-width: 760px) {
+		.table {
+			padding: 1.5rem 0.9rem 2rem;
+		}
+		.spread {
+			width: 100%;
+			min-width: 0;
+		}
+		.chart {
+			rotate: none;
+		}
+		.compass,
+		.dividers {
+			display: none;
+		}
 		.pins {
 			display: block;
 		}
@@ -303,11 +401,15 @@ const linkProps = ({ href, external }: Destination) => ({
 			height: 2.1rem;
 			translate: -50% -50%;
 		}
+		/* The key: a slip of paper on the table below the map */
 		.ports {
 			position: static;
 			aspect-ratio: auto;
 			width: auto;
-			margin-top: 1.75rem;
+			margin-top: 1.5rem;
+			padding: 0.5rem 1rem;
+			background: var(--surface);
+			box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.7);
 		}
 		.ports li {
 			position: static;
@@ -344,9 +446,6 @@ const linkProps = ({ href, external }: Destination) => ({
 			width: auto;
 			max-width: none;
 			max-height: none;
-		}
-		figcaption {
-			margin-top: 1.25rem;
 		}
 	}
 </style>
