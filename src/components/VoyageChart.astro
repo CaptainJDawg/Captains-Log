@@ -1,14 +1,14 @@
 ---
-// The homepage's landing chart: Olaus Magnus's Carta Marina (1539), the first detailed map of the Nordic
-// countries, with each page of the site planted on a real place on it. Click (or tab to) a wax seal to sail there.
+// The homepage's landing chart: Olaus Magnus's Carta Marina, the first detailed map of the Nordic countries, in the
+// engraved Lafreri edition of 1572, with each page of the site planted on a real place on it. Click (or tab to) a wax seal to sail there.
 // The destinations are an ordinary list of links, so the chart works with a keyboard and a screen reader.
 // On a wide screen the list is laid over the map, each link beside its seal. On a phone the map is too small for
 // labels, so the seals show numbers and the list appears below the map as the chart's key.
 //
 // To move a destination, change `at` (percent across and down the map). `stop` is its place on the voyage:
-// the route sails round the destinations in that order and back to the start.
+// the route sets out from stop 1 and calls at each destination in turn, ending at the last.
 import { Image } from 'astro:assets';
-import map from '../assets/maps/carta-marina-1539.webp';
+import map from '../assets/maps/carta-marina-1572.webp';
 import { smoothPath, type Point } from '../utils/chart';
 import { withBase } from '../utils/url';
 
@@ -31,21 +31,21 @@ type Destination = {
 };
 
 const destinations: Destination[] = [
-	{ page: 'About me', place: 'Scocie pars', note: 'Who I am, my skills and how to reach me', href: '#about-heading', at: { x: 19.5, y: 68.5 }, stop: 1, side: 'left' },
-	{ page: 'Portfolio', place: 'Norvegia', note: 'Every section of my professional portfolio', href: withBase('/portfolio'), at: { x: 37.5, y: 53 }, stop: 7, side: 'left' },
-	{ page: 'Projects', place: 'Dania', note: 'Things I have built', href: withBase('/projects'), at: { x: 40, y: 78 }, stop: 6, side: 'left' },
-	{ page: 'Learn more', place: 'Islandia', note: 'Further reading and where to find me', href: withBase('/learn-more'), at: { x: 17, y: 17 }, stop: 2, side: 'right' },
-	{ page: 'Bookshelf', place: 'Gothia', note: 'Books I have read, with my reviews', href: withBase('/bookshelf'), at: { x: 58, y: 74 }, stop: 5, side: 'right' },
-	{ page: 'LinkedIn', place: 'Finlandia', note: 'Connect with me on LinkedIn', href: linkedin, external: true, at: { x: 73, y: 59 }, stop: 4, side: 'right' },
+	{ page: 'About me', place: 'Scotiae pars', note: 'Who I am, my skills and how to reach me', href: '#about-heading', at: { x: 17.5, y: 71.5 }, stop: 1, side: 'left' },
+	{ page: 'Portfolio', place: 'Norvegia', note: 'Every section of my professional portfolio', href: withBase('/portfolio'), at: { x: 40, y: 54 }, stop: 2, side: 'left' },
+	{ page: 'Projects', place: 'Dania', note: 'Things I have built', href: withBase('/projects'), at: { x: 43, y: 79 }, stop: 3, side: 'left' },
+	{ page: 'Bookshelf', place: 'Gothia', note: 'Books I have read, with my reviews', href: withBase('/bookshelf'), at: { x: 56.5, y: 79.5 }, stop: 4, side: 'right' },
+	{ page: 'LinkedIn', place: 'Finlandia', note: 'Connect with me on LinkedIn', href: linkedin, external: true, at: { x: 72, y: 58.5 }, stop: 5, side: 'left' },
+	{ page: 'Learn more', place: 'Moscovie pars', note: 'Further reading and where to find me', href: withBase('/learn-more'), at: { x: 90, y: 60 }, stop: 6, side: 'left' },
 	...(hasCv
-		? [{ page: 'My CV', place: 'Finmarchia', note: 'Download my CV as a PDF', href: withBase('/cv.pdf'), at: { x: 55, y: 17 }, stop: 3, side: 'right' } satisfies Destination]
+		? [{ page: 'My CV', place: 'Biarmia', note: 'Download my CV as a PDF', href: withBase('/cv.pdf'), at: { x: 89.5, y: 15.5 }, stop: 7, side: 'left' } satisfies Destination]
 		: []),
 ];
 
-// The route, drawn in a box the same shape as the map (its width and height in pixels), so nothing is stretched
+// The route, drawn in a box the same shape as the map (its width and height in pixels), so nothing is stretched.
+// It is a voyage, not a round trip: it starts at the first stop and ends at the last.
 const route = smoothPath(
 	[...destinations].sort((a, b) => a.stop - b.stop).map(({ at }) => ({ x: (at.x / 100) * map.width, y: (at.y / 100) * map.height })),
-	true,
 );
 const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const position = ({ at }: Destination) => `--x: ${at.x}; --y: ${at.y}`;
@@ -61,7 +61,7 @@ const linkProps = ({ href, external }: Destination) => ({
 		<Image
 			class="map-image"
 			src={map}
-			alt="Olaus Magnus's Carta Marina of 1539, hand-coloured: Scandinavia, Finland and the Baltic, with Iceland, the Faroes and Scotland to the west, and a sea full of ships and monsters, among them a great red serpent coiled round a ship"
+			alt="Olaus Magnus's Carta Marina in the engraved edition of 1572, lightly coloured: Scandinavia, Finland and the Baltic, with Iceland, the Faroes and Scotland to the west, and a sea full of ships and monsters"
 			widths={[640, 960, 1240, 1860, 2480]}
 			sizes="(max-width: 1272px) calc(100vw - 2rem), 1240px"
 			loading="eager"
@@ -100,7 +100,7 @@ const linkProps = ({ href, external }: Destination) => ({
 			}
 		</ol>
 	</nav>
-	<figcaption>Olaus Magnus, Carta Marina, 1539</figcaption>
+	<figcaption>Olaus Magnus, Carta Marina (Lafreri edition, 1572)</figcaption>
 </figure>
 
 <style>
@@ -137,7 +137,7 @@ const linkProps = ({ href, external }: Destination) => ({
 		text-align: center;
 	}
 
-	/* ---------- The route: red dashes sailing round the destinations ---------- */
+	/* ---------- The route: red dashes sailing from one destination to the next ---------- */
 	.route {
 		position: absolute;
 		inset: 0;
@@ -246,8 +246,10 @@ const linkProps = ({ href, external }: Destination) => ({
 	/* The note is always there for screen readers; on screen it opens out when the label is pointed at or focused */
 	.note {
 		overflow: hidden;
-		/* As wide as its own words need (up to 13rem), not squeezed to the width of the page's name */
-		width: max-content;
+		/* Closed, it takes no room, so the label is only as wide as its name; opened, it is as wide as its own
+		   words need (up to 13rem), not squeezed to the width of the name */
+		width: 0;
+		min-width: 100%;
 		max-width: 13rem;
 		max-height: 0;
 		color: var(--ink);
@@ -272,6 +274,7 @@ const linkProps = ({ href, external }: Destination) => ({
 		text-underline-offset: 0.18em;
 	}
 	.ports a:is(:hover, :focus-visible) .note {
+		width: max-content;
 		max-height: 4.5rem;
 		margin-top: 0.25rem;
 	}
