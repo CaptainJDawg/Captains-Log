@@ -1,108 +1,94 @@
 ---
-// The homepage's landing chart: an old sea chart where each island is a page of the site.
-// Click (or tab to) an island to sail there. Underneath it is an ordinary list of links, so it works
-// with a keyboard, a screen reader and on a phone; the map is how the list is drawn.
+// The homepage's landing chart: the North Atlantic from Olaus Magnus's Carta Marina (1539), with each page of
+// the site planted on a real place on it. Click (or tab to) a wax seal to sail there.
+// The destinations are an ordinary list of links, so the chart works with a keyboard and a screen reader.
+// On a wide screen the list is laid over the map, each link beside its seal. On a phone the map is too small for
+// labels, so the seals show numbers and the list appears below the map as the chart's key.
 //
-// To move an island, change its x and y (percent across and down the chart; `phone` is the tall layout
-// used on narrow screens). The route is drawn through the islands in the order they are listed.
+// To move a destination, change `at` (percent across and down the map). `stop` is its place on the voyage:
+// the route sails round the destinations in that order and back to the start.
 import { Image } from 'astro:assets';
-import CompassRose from './CompassRose.astro';
-import { monsters } from '../data/monsters';
-import { islandPath, smoothPath, type Point } from '../utils/chart';
+import map from '../assets/maps/carta-marina-north-atlantic.webp';
+import { smoothPath, type Point } from '../utils/chart';
 import { withBase } from '../utils/url';
 
 type Props = { linkedin: string; hasCv: boolean };
 const { linkedin, hasCv } = Astro.props;
 
 type Destination = {
-	/** The page's real name: the big label on the island. */
+	/** The page's real name: the big word on the label. */
 	page: string;
-	/** The island's name on the chart, written small under the page name. */
+	/** The place, as it is written on the Carta Marina. */
 	place: string;
-	/** One line saying what is there, shown when the island is pointed at. */
+	/** One line saying what is there, shown when the label is pointed at. */
 	note: string;
 	href: string;
 	external?: boolean;
-	/** Where the island sits: percent across and down the chart, on a wide screen and on a phone. */
-	wide: Point;
-	phone: Point;
-	/** Island size (1 = normal) and its shape: a different seed draws a different coastline. */
-	size?: number;
-	seed: number;
+	at: Point;
+	stop: number;
+	/** Which side of the seal the label hangs, to keep it off the edge of the map and off its neighbours. */
+	side: 'left' | 'right';
 };
 
 const destinations: Destination[] = [
-	{ page: 'About me', place: 'Port of Limerick', note: 'Who I am, my skills and how to reach me', href: '#about-heading', wide: { x: 12, y: 72 }, phone: { x: 27, y: 8 }, size: 1.15, seed: 11 },
-	{ page: 'Portfolio', place: 'The Seven Isles', note: 'Every section of my professional portfolio', href: withBase('/portfolio'), wide: { x: 33, y: 56 }, phone: { x: 72, y: 24 }, size: 1.2, seed: 4 },
-	{ page: 'Projects', place: "Shipwright's Cove", note: 'Things I have built', href: withBase('/projects'), wide: { x: 50, y: 80 }, phone: { x: 28, y: 40 }, seed: 23 },
-	{ page: 'Learn more', place: 'Lighthouse Point', note: 'Further reading and where to find me', href: withBase('/learn-more'), wide: { x: 55, y: 34 }, phone: { x: 72, y: 56 }, size: 0.85, seed: 8 },
-	{ page: 'Bookshelf', place: "The Captain's Log", note: 'Books I have read, with my reviews', href: withBase('/bookshelf'), wide: { x: 74, y: 66 }, phone: { x: 28, y: 72 }, seed: 31 },
-	{ page: 'LinkedIn', place: 'Signal Station', note: 'Send word: connect with me on LinkedIn', href: linkedin, external: true, wide: { x: 88, y: 32 }, phone: { x: 72, y: 88 }, size: 0.9, seed: 2 },
+	{ page: 'About me', place: 'Orcades', note: 'Who I am, my skills and how to reach me', href: '#about-heading', at: { x: 30.5, y: 90 }, stop: 1, side: 'right' },
+	{ page: 'Portfolio', place: 'Islandia', note: 'Every section of my professional portfolio', href: withBase('/portfolio'), at: { x: 22.5, y: 31 }, stop: 4, side: 'right' },
+	{ page: 'Projects', place: 'Helgaland', note: 'Things I have built', href: withBase('/projects'), at: { x: 64, y: 44 }, stop: 6, side: 'right' },
+	{ page: 'Learn more', place: 'Tile', note: 'Further reading and where to find me', href: withBase('/learn-more'), at: { x: 15, y: 76 }, stop: 2, side: 'right' },
+	{ page: 'Bookshelf', place: 'Fare', note: 'Books I have read, with my reviews', href: withBase('/bookshelf'), at: { x: 29, y: 62 }, stop: 3, side: 'right' },
+	{ page: 'LinkedIn', place: 'Scandia', note: 'Connect with me on LinkedIn', href: linkedin, external: true, at: { x: 70, y: 73 }, stop: 7, side: 'left' },
+	...(hasCv
+		? [{ page: 'My CV', place: 'Finmarchia', note: 'Download my CV as a PDF', href: withBase('/cv.pdf'), at: { x: 84, y: 29 }, stop: 5, side: 'left' } satisfies Destination]
+		: []),
 ];
-if (hasCv) {
-	destinations.push({ page: 'My CV', place: 'Chart Room', note: 'Download my CV as a PDF', href: withBase('/cv.pdf'), wide: { x: 90, y: 84 }, phone: { x: 30, y: 97 }, size: 0.7, seed: 17 });
-}
 
-// The two drawings the chart can have: wide (16 by 9) and tall for phones (5 by 8). Their viewBox is the same
-// shape as the chart, so one unit across is the same length as one unit down and nothing is stretched.
-const layouts = [
-	{ name: 'wide', width: 1600, height: 900, rose: { x: 66, y: 14 } },
-	{ name: 'phone', width: 500, height: 800, rose: { x: 50, y: 48 } },
-] as const;
-
-const drawn = layouts.map((layout) => {
-	const toUnits = ({ x, y }: Point) => ({ x: (x / 100) * layout.width, y: (y / 100) * layout.height });
-	const ports = destinations.map((destination) => toUnits(destination[layout.name]));
-	// Rhumb lines, as on a portolan chart: 32 straight lines out from the compass rose, one per point of
-	// the compass. Every fourth is a main wind (inked black), the ones between are half winds (green),
-	// and the rest quarter winds (red), the colours the chart makers used.
-	const hub = toUnits(layout.rose);
-	const reach = Math.hypot(layout.width, layout.height);
-	const rhumbs = Array.from({ length: 32 }, (_, i) => {
-		const angle = (i / 32) * Math.PI * 2;
-		return { x2: Math.round(hub.x + Math.cos(angle) * reach), y2: Math.round(hub.y + Math.sin(angle) * reach), wind: i % 4 === 0 ? 'main' : i % 2 === 0 ? 'half' : 'quarter' };
-	});
-	return { ...layout, route: smoothPath(ports), hub, rhumbs };
+// The route, drawn in a box the same shape as the map (1600 by 1000), so nothing is stretched
+const route = smoothPath(
+	[...destinations].sort((a, b) => a.stop - b.stop).map(({ at }) => ({ x: at.x * 16, y: at.y * 10 })),
+	true,
+);
+const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const position = ({ at }: Destination) => `--x: ${at.x}; --y: ${at.y}`;
+const linkProps = ({ href, external }: Destination) => ({
+	href,
+	rel: external ? 'me noopener' : undefined,
+	download: href.endsWith('.pdf') ? '' : undefined,
 });
-
-const style = (destination: Destination) =>
-	[`--x: ${destination.wide.x}`, `--y: ${destination.wide.y}`, `--px: ${destination.phone.x}`, `--py: ${destination.phone.y}`, `--size: ${destination.size ?? 1}`].join('; ');
 ---
 
-<div class="chart">
-	<div class="sea" aria-hidden="true">
-		{
-			drawn.map(({ name, width, height, route, hub, rhumbs }) => (
-				<svg class:list={['lines', name]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
-					{rhumbs.map(({ x2, y2, wind }) => (
-						<line class={wind} x1={hub.x} y1={hub.y} x2={x2} y2={y2} />
-					))}
-					<path class="route" d={route} />
-				</svg>
-			))
-		}
-		<CompassRose class="rose" />
-		<Image class="sight ship" src={monsters.munsterShip.src} alt="" widths={[150, 300]} sizes="150px" />
-		<Image class="sight whale" src={monsters.munsterWhale.src} alt="" widths={[170, 340]} sizes="170px" />
-		<Image class="sight sea-pig" src={monsters.munsterSeaPig.src} alt="" widths={[140, 280]} sizes="140px" />
-		<p class="warning">Hic sunt dracones</p>
-	</div>
-
-	<slot />
-
-	<nav class="ports" aria-label="Chart of the site">
-		<ul>
+<figure class="chart">
+	<div class="map">
+		<Image
+			class="map-image"
+			src={map}
+			alt="Detail of Olaus Magnus's Carta Marina of 1539: the North Atlantic, with Iceland, the Faroes and Norway, a sea full of ships and monsters, and a great red sea serpent coiled round a ship"
+			widths={[640, 960, 1240, 1860, 2480]}
+			sizes="(max-width: 1272px) calc(100vw - 2rem), 1240px"
+			loading="eager"
+		/>
+		<svg class="route" viewBox="0 0 1600 1000" aria-hidden="true">
+			<path class="route-halo" d={route} />
+			<path class="route-line" d={route} />
+		</svg>
+		<!-- Phones only: numbered seals on the map. They repeat the links in the key below, so screen readers and
+		     the keyboard skip them (aria-hidden, tabindex -1) and meet each link once, in the key. -->
+		<div class="pins" aria-hidden="true">
 			{
-				destinations.map((destination) => (
-					<li style={style(destination)}>
-						<a href={destination.href} rel={destination.external ? 'me noopener' : undefined} download={destination.href.endsWith('.pdf') ? '' : undefined}>
-							<svg class="island" viewBox="-80 -60 160 120" aria-hidden="true">
-								<path class="shallows" d={islandPath(destination.seed, 40)} />
-								<path class="land" d={islandPath(destination.seed, 40)} />
-								<path class="hills" d="M-18 -6 l6 -9 l6 9 M2 -12 l5 -8 l5 8 M-6 6 l5 -7 l5 7" />
-								<circle class="port" r="6" />
-								<circle class="port-dot" r="2" />
-							</svg>
+				destinations.map((destination, i) => (
+					<a class="seal" style={position(destination)} tabindex="-1" {...linkProps(destination)}>
+						{numerals[i]}
+					</a>
+				))
+			}
+		</div>
+	</div>
+	<nav class="ports" aria-label="Chart of the site">
+		<ol>
+			{
+				destinations.map((destination, i) => (
+					<li class={destination.side} style={position(destination)}>
+						<a {...linkProps(destination)}>
+							<span class="seal" aria-hidden="true" data-numeral={numerals[i]} />
 							<span class="label">
 								<span class="page">{destination.page}</span>
 								<span class="place">{destination.place}</span>
@@ -112,133 +98,103 @@ const style = (destination: Destination) =>
 					</li>
 				))
 			}
-		</ul>
+		</ol>
 	</nav>
-</div>
+	<figcaption>Olaus Magnus, Carta Marina, 1539 (detail)</figcaption>
+</figure>
 
 <style>
-	/* The chart is wider than the page's text column: it breaks out to the edges of the window, up to 1240px */
+	/* The chart is wider than the page's text column: it breaks out towards the edges of the window, up to 1240px.
+	   It is also never taller than the screen leaves room for (21rem is the header, the title and the caption),
+	   so on arrival the whole chart is in view: its width is that height times 1.6, the map's shape. */
 	.chart {
 		position: relative;
-		width: min(1240px, 100vw - 2rem);
-		margin-left: 50%;
-		aspect-ratio: 16 / 9;
-		border: 1px solid var(--ink);
-		background:
-			radial-gradient(ellipse at center, transparent 55%, rgba(92, 52, 14, 0.25) 100%),
-			var(--surface);
-		/* An inked double border, as round the edge of a printed map, and the burn of the torn sheets */
-		box-shadow:
-			inset 0 0 0 6px var(--surface),
-			inset 0 0 0 7px var(--ink),
-			var(--burn),
-			var(--shadow);
+		width: min(1240px, 100vw - 2rem, (100svh - 21rem) * 1.6);
+		min-width: min(640px, 100vw - 2rem);
+		margin: 0 0 0 50%;
 		translate: -50% 0;
 	}
-
-	/* ---------- The sea: rhumb lines, route, compass rose and monsters (all decoration) ---------- */
-	.sea {
-		position: absolute;
-		inset: 8px;
-		overflow: hidden;
+	.map {
+		position: relative;
+		/* An inked double frame round the map, drawn outside it so the map's edges stay exactly where the links are */
+		box-shadow:
+			0 0 0 1px var(--ink),
+			0 0 0 6px var(--surface),
+			0 0 0 7px var(--ink),
+			var(--shadow);
 	}
-	.lines {
+	.map-image {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	figcaption {
+		margin-top: 1rem;
+		color: var(--ink-muted);
+		font-family: var(--font-heading);
+		font-size: 0.95rem;
+		font-style: italic;
+		text-align: center;
+	}
+
+	/* ---------- The route: red dashes sailing round the destinations ---------- */
+	.route {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
+		pointer-events: none;
 	}
-	.lines.phone {
-		display: none;
-	}
-	line {
-		stroke-width: 1;
-	}
-	.main {
-		stroke: rgba(42, 28, 16, 0.32);
-	}
-	.half {
-		stroke: rgba(46, 92, 60, 0.3);
-	}
-	.quarter {
-		stroke: rgba(139, 26, 16, 0.22);
-	}
-	/* The route: dashes that slowly march from port to port */
-	.route {
+	.route path {
 		fill: none;
-		stroke: var(--accent);
-		stroke-width: 3;
-		stroke-dasharray: 10 9;
 		stroke-linecap: round;
-		animation: sail 3s linear infinite;
+	}
+	/* A pale line under the dashes, so they read on a busy map */
+	.route-halo {
+		stroke: rgba(239, 224, 187, 0.75);
+		stroke-width: 9;
+	}
+	.route-line {
+		stroke: var(--accent);
+		stroke-width: 4;
+		stroke-dasharray: 14 12;
+		animation: sail 4s linear infinite;
 	}
 	@keyframes sail {
 		to {
-			stroke-dashoffset: -19;
+			stroke-dashoffset: -26;
 		}
-	}
-	.sea :global(.rose) {
-		position: absolute;
-		top: 14%;
-		left: 66%;
-		width: 15%;
-		opacity: 0.55;
-		translate: -50% -50%;
-	}
-	.sight {
-		position: absolute;
-		height: auto;
-		mix-blend-mode: multiply;
-		opacity: 0.85;
-	}
-	.ship {
-		top: 74%;
-		left: 19%;
-		width: 9%;
-		animation: bob 6s ease-in-out infinite alternate;
-	}
-	@keyframes bob {
-		from {
-			rotate: -3deg;
-		}
-		to {
-			rotate: 3deg;
-		}
-	}
-	.whale {
-		top: 42%;
-		left: 80%;
-		width: 11%;
-	}
-	.sea-pig {
-		top: 80%;
-		left: 60%;
-		width: 9%;
-		scale: -1 1;
-	}
-	.warning {
-		position: absolute;
-		top: 56%;
-		left: 80%;
-		margin: 0;
-		color: var(--eyebrow);
-		font-family: var(--font-heading);
-		font-size: 1.15rem;
-		font-style: italic;
-		rotate: -6deg;
 	}
 
-	/* ---------- The islands: each one a link ---------- */
+	/* ---------- A destination: a wax seal on the place, and a slip of parchment beside it ---------- */
+	.seal {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 2.7rem;
+		height: 2.7rem;
+		background: var(--seal-red) center / contain no-repeat;
+		color: #f6e6c4;
+		filter: drop-shadow(0 3px 3px rgba(30, 14, 4, 0.5));
+		font-family: var(--font-heading);
+		font-size: 0.8rem;
+		text-decoration: none;
+		text-shadow: 0 1px 1px rgba(40, 8, 4, 0.9);
+		transition: scale 0.2s;
+	}
+	/* Wide screens: the list is laid over the map, exactly the map's size, and each link is placed on its spot */
 	.ports {
 		position: absolute;
-		inset: 0;
+		top: 0;
+		left: 0;
+		width: 100%;
+		aspect-ratio: 1600 / 1000;
 	}
-	.ports ul {
+	.ports ol {
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
-	/* Each list item is a point on the chart; its link is centred on that point */
 	.ports li {
 		position: absolute;
 		top: calc(var(--y) * 1%);
@@ -246,157 +202,143 @@ const style = (destination: Destination) =>
 	}
 	.ports a {
 		position: absolute;
-		display: block;
-		width: calc(var(--size) * clamp(5.5rem, 10vw, 8.5rem));
+		top: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
 		color: var(--ink);
 		text-decoration: none;
-		translate: -50% -50%;
+		/* The seal's centre sits on the place */
+		translate: -1.35rem -50%;
 	}
-	.island {
-		display: block;
-		width: 100%;
-		height: auto;
-		overflow: visible;
-		transition: translate 0.2s, filter 0.2s;
+	.left a {
+		flex-direction: row-reverse;
+		translate: calc(-100% + 1.35rem) -50%;
 	}
-	/* Shallow water round the coast: a pale wash, as chart makers tinted the sea along a shore */
-	.shallows {
-		fill: none;
-		stroke: rgba(70, 110, 100, 0.28);
-		stroke-width: 14;
-		stroke-linejoin: round;
-	}
-	.land {
-		fill: var(--tag-bg);
-		stroke: var(--ink);
-		stroke-width: 2;
-	}
-	.hills {
-		fill: none;
-		stroke: var(--ink-muted);
-		stroke-width: 1.5;
-		stroke-linejoin: round;
-	}
-	/* The port: a red waypoint ring where the route calls */
-	.port {
-		fill: var(--surface);
-		stroke: var(--accent);
-		stroke-width: 2;
-		translate: 8px 14px;
-	}
-	.port-dot {
-		fill: var(--accent);
-		translate: 8px 14px;
-	}
-	/* The label hangs below the island: the page's name, the island's name, and a note when pointed at */
 	.label {
-		position: absolute;
-		top: 88%;
-		left: 50%;
 		display: grid;
-		justify-items: center;
-		width: max-content;
-		max-width: 13rem;
-		text-align: center;
-		translate: -50% 0;
+		padding: 0.3rem 0.75rem 0.35rem;
+		border: 1px solid var(--ink);
+		background: var(--surface);
+		box-shadow:
+			inset 0 0 0 2px var(--surface),
+			inset 0 0 0 3px var(--line),
+			0 4px 10px rgba(30, 14, 4, 0.35);
+		line-height: 1.15;
+		white-space: nowrap;
+	}
+	.left .label {
+		text-align: right;
 	}
 	.page {
-		padding: 0 0.35rem;
-		background: var(--surface);
 		font-family: var(--font-heading);
-		font-size: clamp(1.15rem, 1.8vw, 1.45rem);
-		line-height: 1.2;
+		font-size: clamp(1.05rem, 1.6vw, 1.35rem);
 	}
 	.place {
 		color: var(--eyebrow);
 		font-family: var(--font-heading);
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 		font-style: italic;
-		line-height: 1.2;
 	}
-	/* The note is always there for screen readers; on screen it appears when the island is pointed at or focused */
+	/* The note is always there for screen readers; on screen it opens out when the label is pointed at or focused */
 	.note {
-		margin-top: 0.3rem;
-		padding: 0.25rem 0.55rem;
-		border: 1px solid var(--ink);
-		background: var(--surface);
-		box-shadow: var(--shadow);
+		overflow: hidden;
+		max-width: 13rem;
+		max-height: 0;
 		color: var(--ink);
 		font-size: 0.9rem;
 		line-height: 1.3;
-		opacity: 0;
-		transition: opacity 0.2s;
+		white-space: normal;
+		transition:
+			max-height 0.25s,
+			margin 0.25s;
 	}
 	.ports a:is(:hover, :focus-visible) {
 		z-index: 2;
 	}
-	.ports a:is(:hover, :focus-visible) .island {
-		filter: drop-shadow(0 6px 6px rgba(42, 28, 16, 0.35));
-		translate: 0 -4px;
+	.ports a:is(:hover, :focus-visible) .seal,
+	.pins .seal:hover {
+		scale: 1.15;
 	}
 	.ports a:is(:hover, :focus-visible) .page {
 		color: var(--accent);
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
+		text-underline-offset: 0.18em;
 	}
 	.ports a:is(:hover, :focus-visible) .note {
-		opacity: 1;
+		max-height: 4.5rem;
+		margin-top: 0.25rem;
 	}
 	.ports a:focus-visible {
 		outline: none;
 	}
-	.ports a:focus-visible .page {
+	.ports a:focus-visible .label {
 		outline: 3px solid var(--gold);
 		outline-offset: 2px;
 	}
+	/* The pins are for phones */
+	.pins {
+		display: none;
+	}
 
-	/* ---------- Phones: a tall chart, the title above it, fewer monsters ---------- */
-	@media (max-width: 700px) {
-		.chart {
-			aspect-ratio: auto;
-			padding-bottom: calc((100vw - 2rem) * 8 / 5);
-		}
-		.lines.wide {
-			display: none;
-		}
-		.lines.phone {
+	/* ---------- Phones: numbered seals on the map, and the list below it as the chart's key ---------- */
+	@media (max-width: 760px) {
+		.pins {
 			display: block;
 		}
-		.ports {
+		.pins .seal {
 			position: absolute;
-			inset: auto 0 0;
-			height: calc((100vw - 2rem) * 8 / 5);
+			top: calc(var(--y) * 1%);
+			left: calc(var(--x) * 1%);
+			width: 2.1rem;
+			height: 2.1rem;
+			translate: -50% -50%;
+		}
+		.ports {
+			position: static;
+			aspect-ratio: auto;
+			width: auto;
+			margin-top: 1.75rem;
 		}
 		.ports li {
-			top: calc(var(--py) * 1%);
-			left: calc(var(--px) * 1%);
+			position: static;
 		}
-		.ports a {
-			width: calc(var(--size) * 5.5rem);
+		.ports li + li {
+			border-top: 1px solid var(--line);
 		}
-		.sea :global(.rose) {
-			top: auto;
-			bottom: calc((100vw - 2rem) * 8 / 5 * 0.52);
-			left: 50%;
-			width: 30%;
-			opacity: 0.4;
-			translate: -50% 50%;
+		.ports a,
+		.left a {
+			position: static;
+			flex-direction: row;
+			gap: 0.9rem;
+			padding: 0.55rem 0.25rem;
+			translate: none;
 		}
-		.lines {
-			inset: auto 0 0;
-			height: calc((100vw - 2rem) * 8 / 5);
+		/* In the key, the seal shows the same numeral as its pin on the map */
+		.ports .seal {
+			width: 2.1rem;
+			height: 2.1rem;
 		}
-		.whale,
-		.sea-pig,
-		.warning {
-			display: none;
+		.ports .seal::after {
+			content: attr(data-numeral);
 		}
-		.ship {
-			top: auto;
-			bottom: 2%;
-			left: 42%;
-			width: 18%;
+		.label,
+		.left .label {
+			padding: 0;
+			border: none;
+			background: none;
+			box-shadow: none;
+			text-align: left;
+			white-space: normal;
+		}
+		.note {
+			max-width: none;
+			max-height: none;
+		}
+		figcaption {
+			margin-top: 1.25rem;
 		}
 	}
 </style>
