@@ -14,7 +14,8 @@ featured: true
 
 ## What I built
 
-**TODO:** Describe what you built.
+- Created the core gameplay loop, player movement, enemy logic, traps, procedural level generation, healing, a score system and basic combat mechanics
+- Created UI systems including a title screen, settings menu, respawn menu and escape menu
 
 ## What I learned
 

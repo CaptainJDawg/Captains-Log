@@ -13,7 +13,9 @@ featured: false
 
 ## What I built
 
-**TODO:** Describe what you built.
+- Both games have 2 modes, one for 2 players or against a CPU, and keep a score for each player
+- RPS has a winners page after a best-of-3 game
+- Tic Tac Toe displays the current player's turn and the winner after 3 in a row, with a resettable board and scores shown below it
 
 ## What I learned
 

@@ -26,7 +26,7 @@ const { name, email, linkedin, github } = await getProfile();
 		<nav class="links" aria-label="Contact and site links">
 			<a href={linkedin} rel="me noopener">LinkedIn</a>
 			{github && <a href={github} rel="me noopener">GitHub</a>}
-			<a href={`mailto:${email}`}>Email</a>
+			{email && <a href={`mailto:${email}`}>Email</a>}
 			<a href={withBase('/declarations')}>Declarations</a>
 		</nav>
 		<p class="copyright">&copy; {today.getFullYear()} {name}</p>

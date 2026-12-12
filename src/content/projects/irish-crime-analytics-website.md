@@ -1,6 +1,6 @@
 ---
 title: 'Irish Crime Analytics Website'
-summary: 'A website that sorted, filtered and alalysed public Irish crime data'
+summary: 'A website that sorted, filtered and analysed public Irish crime data'
 tech:
   - 'HTML'
   - 'Python'
@@ -15,7 +15,9 @@ featured: false
 
 ## What I built
 
-**TODO:** Describe what you built.
+- Ranked total criminal offences per county from most to least
+- Showed the most common category of offence and offered advice on the data analysed
+- Displayed generated graphs of the data
 
 ## What I learned
 
