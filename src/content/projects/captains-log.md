@@ -1,6 +1,6 @@
 ---
 title: "Captain's Log"
-summary: 'TODO: One or two sentences describing the project.'
+summary: 'A personal portfolio project with a nautical flair. Oh wait this is it!'
 tech:
   - Astro
   - TypeScript
