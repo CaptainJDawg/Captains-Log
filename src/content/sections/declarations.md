@@ -9,11 +9,11 @@ I declare that this material, which I now submit for assessment, is entirely my 
 
 Signed: Jonathan Murphy
 
-ID: **TODO:** your student ID
+ID: 26368978
 
 ## Declaration of Generative AI and AI-assisted technologies
 
-**TODO:** Name each AI tool you used and the reason you used it. Say where your prompts and responses are saved: the brief asks you to keep them for the full academic year, as staff may ask to see them.
+The AI tool used was Claude Code Opus 5.5. It was used to make the style and functionality of the website, look through commits to see if they meet the reqs, makes sure there are no typos and put portfolio sections into a priotiy list. The chats are saved in a markdown file saved on my computer and submitted with the prortfolio.
 
 ## Credits
 
