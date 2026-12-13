@@ -15,7 +15,8 @@ export const LIMITS = {
 	resources: { min: 5, max: 10 },
 } as const;
 
-export const REQUIRED_ACTIVITY_KINDS = ['library-skills', 'assignment-toolkit'] as const;
+// UL runs the Assignment Toolkit inside the Library Skills Programme, so one activity covers both.
+export const REQUIRED_ACTIVITY_KINDS = ['library-skills'] as const;
 
 export function checkPortfolioRules({ talks, goals, resources, activityKinds }: PortfolioCounts): string[] {
 	const problems: string[] = [];

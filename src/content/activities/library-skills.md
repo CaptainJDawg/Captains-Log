@@ -1,5 +1,5 @@
 ---
-title: 'Library Skills Programme'
+title: 'Library Skills Programme and Assignment Toolkit'
 kind: 'library-skills'
 # date: 2026-01-01
 situation: 'The activity was the Library skills demo assessment for UL'
