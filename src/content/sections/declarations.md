@@ -13,7 +13,7 @@ ID: 26368978
 
 ## Declaration of Generative AI and AI-assisted technologies
 
-The AI tool used was Claude Code (Claude Opus 5.5). It was used to make the style and functionality of the website, look through commits to see if they meet the requirements, make sure there are no typos, and put the portfolio sections into a priority list. The chats are saved in a Markdown file on my computer and submitted with the portfolio.
+The AI tool used was Claude Code (Claude Opus 5.5). It was used to make the style and functionality of the website, look through commits to see if they meet the requirements, make sure there are no typos, and put the portfolio sections into a priority list. Before submission, it was also used to draft the About me section, the CASSINI Hackathon entry in Section 6 and the reflection at the start of Section 7, based on the rest of my portfolio, and to fix spelling and grammar across the site. The chats are saved in a Markdown file on my computer and submitted with the portfolio.
 
 ## Credits
 
