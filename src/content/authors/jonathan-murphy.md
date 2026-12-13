@@ -4,6 +4,7 @@ name: 'Jonathan Murphy'
 headline: 'Immersive Software Engineering Student'
 bio: 'Jonathan is a first-year Immersive Software Engineering student at the University of Limerick.'
 photo: '../../assets/profile-photo.jpg'
+email: '26368978@studentmail.ul.ie'
 socialLinks:
   - label: 'LinkedIn'
     url: 'https://www.linkedin.com/in/jonathan-ise/'
