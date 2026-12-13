@@ -1,11 +1,11 @@
 ---
 title: 'Roboware'
-summary: 'An open-source project to run engaging Robocode competitions. Flexible competition formats are feasibly configured and ran all from one user''s machine'
+summary: 'An open-source project to run engaging Robocode competitions. Flexible competition formats are easily configured and run, all from one user''s machine.'
 tech:
   - 'HTML'
   - 'Java'
   - 'Gradle'
-  - 'Javascript'
+  - 'JavaScript'
   - 'CSS'
 repoUrl: 'https://github.com/LB2700/Roboware'
 date: 2026-12-11

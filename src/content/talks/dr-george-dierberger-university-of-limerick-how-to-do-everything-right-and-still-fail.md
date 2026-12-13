@@ -10,11 +10,11 @@ evidence:
 
 ## Key message
 
-His father was the chief of police, and he later started his own detective agency. Anyway, the key message of his talk was that you need to find the unarticulated need. This is because people tend to tell you what you already know, so you end up seeking to please and validate your claims. He also said that big companies tend to reward mediocrity.
+His father was the chief of police, and he later started his own detective agency. The key message of his talk was that you need to find the unarticulated need. This is because people tend to tell you what you already know, so you end up seeking to please and validate your claims. He also said that big companies tend to reward mediocrity.
 
 ## What surprised me
 
-What surprised me was how open he was about some of his claims, like his claim that big companies reward mediocrity. That was quite surprising to hear a professional say it without any hesitation. I was also surprised by some of the advice he gave us on business tactics, like how one should use platforms like Alibaba to get warehouse prices.
+What surprised me was how open he was about some of his claims, like his claim that big companies reward mediocrity. It was quite surprising to hear a professional say it without any hesitation. I was also surprised by some of the advice he gave us on business tactics, like how one should use platforms like Alibaba to get warehouse prices.
 
 ## What challenged me
 
@@ -22,4 +22,4 @@ Once again, his openness about big companies rewarding mediocrity surprised me, 
 
 ## How it influenced me
 
-When he spoke about whom to surround yourself with when starting a company, I found the advice he gave very informative and something I plan to take on and use in the future. He spoke about how you should surround yourself with people who believe in you and support you. Those people who complement your own weaknesses. That seemed like quite a profound piece of knowledge that I shall keep at the forefront of my mind for the future.
+When he spoke about whom to surround yourself with when starting a company, I found the advice he gave very informative and something I plan to take on and use in the future. He spoke about how you should surround yourself with people who believe in you and support you: people who complement your own weaknesses. That seemed like quite a profound piece of knowledge that I shall keep at the forefront of my mind for the future.

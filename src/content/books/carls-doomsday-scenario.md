@@ -9,7 +9,7 @@ readScore: Worth Reading
 verdict:  Things are about to go BOOM
 reviewDate: 2026-08-18
 reviewText: |
-  The Apocalypse will be telivised 
+  The Apocalypse will be televised
   The second book picks up with Carl and Donut deeper in the dungeon, with a bit more power, a lot more attention from the viewers, and a growing reputation for blowing things up. As the verdict says, things are about to go BOOM.
 
   Carl is my favourite character here, and this is where he really starts to show what's underneath the jokes: he's holding himself together through sheer stubbornness, and "You will not break me" captures that better than anything I could write. The quieter memories of his childhood, like planting trees with his mum, give the book a surprising amount of heart. Donut is as dramatic as ever ("Mama needs a night off"), and "Mongo is appalled" quickly became one of my favourite running jokes. Carl's growing talent for explosives is the highlight, and when his plans come together, the payoff is huge.

@@ -1,10 +1,10 @@
 ---
 title: 'Webgames'
-summary: 'A website to play Tic Tac Toe or Rock Paper Scissors. Against another person or against a built in cpu'
+summary: 'A website to play Tic Tac Toe or Rock Paper Scissors, against another person or a built-in CPU.'
 tech:
   - 'HTML'
   - 'CSS'
-  - 'Javascript'
+  - 'JavaScript'
 date: 2024-06-30
 featured: false
 # image: ../../assets/projects/webgames.png

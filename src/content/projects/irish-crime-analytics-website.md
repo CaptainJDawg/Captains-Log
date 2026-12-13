@@ -1,6 +1,6 @@
 ---
 title: 'Irish Crime Analytics Website'
-summary: 'A website that sorted, filtered and analysed public Irish crime data'
+summary: 'A website that sorted, filtered and analysed public Irish crime data.'
 tech:
   - 'HTML'
   - 'Python'
