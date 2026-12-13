@@ -18,7 +18,3 @@ featured: true
 
 - Runs a tournament with any number of players with multiple matches at a time
 - Displays score and takes the top 16 participants and runs a bracket to determine the winner
-
-## What I learned
-
-**TODO:** What did you learn building it?

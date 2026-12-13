@@ -14,7 +14,3 @@ featured: false
 
 - Uses HashMaps to manage books and users in the system
 - Visual GUI for users to interact with the code
-
-## What I learned
-
-**TODO:** What did you learn building it?

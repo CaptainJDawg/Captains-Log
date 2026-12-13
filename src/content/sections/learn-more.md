@@ -7,8 +7,6 @@ summary: 'My professional identity, strengths and values.'
 
 Immersive Software Engineering student at UL who learns by building, from Unity games to data-driven websites. Experienced in Java, C#, and Python, with a background in digital marketing and community outreach. Looking for opportunities to grow as an engineer on a collaborative team.
 
-**TODO:** Introduce your professional identity in more depth.
-
 ## My strengths
 
 - Open to trying new things: I have developed a variety of projects across different areas of tech
@@ -29,7 +27,7 @@ Immersive Software Engineering student at UL who learns by building, from Unity 
 
 - Creativity: I value creativity because I feel that products that feature creative approaches to problems or premises are more worthwhile endeavours than ones without, especially in the modern day when we have AI that can do most routine work better than humans and has been documented to make more basic, bland, uncreative decisions when it comes to working on projects. I used creativity in my project SpireFall: I created custom designs for the player characters and enemies, gave them unique attacks, and developed a new take on level generation inspired by a method I had seen in other games.
 
-- Helpfulness: One of my most important values is helpfulness, because I believe that if people help each other to complete tasks or to achieve something, the result of their combined efforts is greater than the sum of their parts. I displayed this myself when I volunteered for an inclusive summer camp. Throughout my time at that summer camp, I helped all kinds of people with their issues around the events and guided them through the events. This was something I really enjoyed doing, and since then I have always tried to offer a helping hand to someone who seemed like they might need it or have the courage to ask for some. That summer camp was one of the most rewarding experiences of my life.
+- Helpfulness: One of my most important values is helpfulness, because I believe that if people help each other to complete tasks or to achieve something, the result of their combined efforts is greater than the sum of their parts. I displayed this myself when I volunteered for an inclusive summer camp. Throughout my time at that summer camp, I helped all kinds of people with their issues around the events and guided them through the events. This was something I really enjoyed doing, and since then I have always tried to offer a helping hand to anyone who seemed like they might need one or who had the courage to ask for it. That summer camp was one of the most rewarding experiences of my life.
 
 ## Education
 

@@ -18,7 +18,3 @@ featured: false
 - Ranked total criminal offences per county from most to least
 - Showed the most common category of offence and offered advice on the data analysed
 - Displayed generated graphs of the data
-
-## What I learned
-
-**TODO:** What did you learn building it?
