@@ -3,9 +3,9 @@ speaker: 'Brian Flynn'
 event: 'ShannonSide Capital Talk'
 date: 2026-12-09
 evidence:
-- image: src\assets\evidence\Screenshot 2026-12-13 140002.jpg
-alt: 'Shannonside Capital showing residency info'
-caption: 'Shannonside Talk'
+  - image: '../../assets/evidence/Screenshot 2026-12-13 140002.jpg'
+    alt: 'Shannonside Capital showing residency info'
+    caption: 'Shannonside Talk'
 ---
 
 ## Key message

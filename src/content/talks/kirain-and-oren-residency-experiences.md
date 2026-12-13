@@ -3,9 +3,9 @@ speaker: 'Kirain and Oren'
 event: 'Residency Experiences'
 date: 2026-11-18
 evidence:
-- image: src\assets\evidence\Screenshot 2026-12-13 135836.jpg
-alt: 'Kirain and  Oren giving a residency talk'
-caption: 'Kirain and Oren'
+  - image: '../../assets/evidence/Screenshot 2026-12-13 135836.jpg'
+    alt: 'Kirain and  Oren giving a residency talk'
+    caption: 'Kirain and Oren'
 ---
 
 ## Key message

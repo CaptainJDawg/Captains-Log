@@ -3,9 +3,9 @@ speaker: 'Tines'
 event: 'Tines Hackathon'
 date: 2026-12-02
 evidence:
-- image: src\assets\evidence\Screenshot 2026-12-13 140606.jpg
-alt: 'The unicorn of Tines'
-caption: 'Tines Hackathon talk'
+  - image: '../../assets/evidence/Screenshot 2026-12-13 140606.jpg'
+    alt: 'The unicorn of Tines'
+    caption: 'Tines Hackathon talk'
 ---
 
 ## Key message
