@@ -1,9 +1,9 @@
 ---
 title: 'I will read 3 non-fiction IT/Business focused books'
-why: 'By reading non-fiction books focused on IT and/or business it will give me a better understanding on the topic and help me when I am working on things related to the topic throughout my own projects and residencies.'
+why: 'Reading non-fiction books focused on IT and business will give me a better understanding of the topic and help me when I am working on things related to the topic throughout my own projects and residencies.'
 actions:
-  - 'Identify 3 books that are non-fiction'
-  - 'Check the quality of the books I, choose to ensure they are worth readingf'
-  - 'Put the first book to be Atomic Habits'
+  - 'Identify 3 non-fiction books'
+  - 'Check the quality of the books I choose to ensure they are worth reading'
+  - 'Make Atomic Habits the first book'
 targetDate: 2027-03-30
 ---

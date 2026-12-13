@@ -2,7 +2,7 @@
 name: 'Jonathan Murphy'
 # Shown under your name on the homepage. Edit to suit.
 headline: 'Immersive Software Engineering Student'
-bio: 'Jonathan is a software development and criminology student in Ireland, bound for Immersive Software Engineering at the University of Limerick.'
+bio: 'Jonathan is a first-year Immersive Software Engineering student at the University of Limerick.'
 photo: '../../assets/profile-photo.jpg'
 socialLinks:
   - label: 'LinkedIn'

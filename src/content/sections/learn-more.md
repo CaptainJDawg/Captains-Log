@@ -7,8 +7,6 @@ summary: 'My professional identity, strengths and values.'
 
 Immersive Software Engineering student at UL who learns by building, from Unity games to data-driven websites. Experienced in Java, C#, and Python, with a background in digital marketing and community outreach. Looking for opportunities to grow as an engineer on a collaborative team.
 
-**TODO:** Introduce your professional identity in more depth.
-
 ## My strengths
 
 - Open to trying new things: I have developed a variety of projects across different areas of tech
