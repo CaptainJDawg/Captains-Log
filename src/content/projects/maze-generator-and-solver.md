@@ -1,6 +1,6 @@
 ---
 title: 'Maze Generator and Solver'
-summary: 'A recursive backtracking algorithm to create a maze and a solver to complete the maze'
+summary: 'A recursive backtracking algorithm to create a maze and a solver to complete the maze.'
 tech:
   - 'Unity'
   - 'C#'

@@ -10,7 +10,7 @@ evidence:
 
 ## Key message
 
-Their key message was about how their company got where it was from a small startup founded by 2 guys. They explained to us how they achieved so much success despite starting from very little. I would say their key message was to pursue projects you can see a use for and that may help others, because if you are passionate enough about them, you can create a product others enjoy using.
+Their key message was about how their company got where it is from a small startup founded by 2 guys. They explained to us how they achieved so much success despite starting from very little. I would say their key message was to pursue projects you can see a use for and that may help others, because if you are passionate enough about them, you can create a product others enjoy using.
 
 ## What surprised me
 
@@ -22,4 +22,4 @@ Their story was really inspiring. Starting as ordinary software devs and becomin
 
 ## How it influenced me
 
-It has inspired me to realize that you don't need a lot of financial backing at the start, or be the most talented or anything extraordinary, to make a profitable company. You need drive, determination, and passion for what you are creating. When you have all that, you can make something so good that others will be more than happy to spend money to use it.
+It has inspired me to realise that you don't need a lot of financial backing at the start, or to be the most talented or anything extraordinary, to make a profitable company. You need drive, determination, and passion for what you are creating. When you have all that, you can make something so good that others will be more than happy to spend money to use it.

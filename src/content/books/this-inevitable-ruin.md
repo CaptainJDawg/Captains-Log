@@ -9,7 +9,7 @@ readScore: Must Read
 verdict: Everyone comes together to commit a horrific amount of war crimes
 reviewDate: 2026-10-3
 reviewText: |
-  The Apocalypse will be telivised 
+  The Apocalypse will be televised
   
   Carl and Donut become warlords in the Faction Wars, leading their own side in a full-scale war, and a crowd of past crawlers joins their team, including some of the authors of the cookbook. True to the verdict, everyone comes together to commit a horrific amount of war crimes.
 

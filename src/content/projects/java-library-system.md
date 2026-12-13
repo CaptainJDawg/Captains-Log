@@ -1,6 +1,6 @@
 ---
 title: 'Java Library System'
-summary: 'A library system in Java that allowed users to create accounts and borrow books and staff to create accounts to manage the library and input new books into the system. All displayed with a GUI system.'
+summary: 'A library system in Java that allowed users to create accounts and borrow books, and staff to create accounts to manage the library and add new books to the system, all through a GUI.'
 tech:
   - 'Java'
   - 'Java GUI'

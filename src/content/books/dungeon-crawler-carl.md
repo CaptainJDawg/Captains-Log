@@ -9,7 +9,7 @@ readScore: Must Read
 verdict: The start of one of the most engaging and enthralling stories you could experience 
 reviewDate: 2026-08-12
 reviewText: |
-  The Apocalypse will be telivised
+  The Apocalypse will be televised
   Dungeon Crawler Carl opens on the worst day in human history: the surface of the Earth is wiped out for an alien game show, and the survivors are dropped into an eighteen-floor dungeon to fight for the cameras. Carl, still in his boxers, goes in with his ex-girlfriend's prize-winning show cat, Princess Donut, who soon has a lot to say for herself.
 
   What hooked me straight away was the voice. Carl is funny, stubborn and decent, and the jokes never stop him caring about the people around him. My favourite character, though, is the System AI, whose achievement messages are so petty and rude that I laughed out loud more than once; "Mana Toast. This is toast. It refills your mana. That's it." sums it up perfectly. Under the crude humour there's a sharper story about entertainment that profits from suffering, and a line like "If we get to the point where we don't help each other anymore, that's when we stop being human" lands harder than you'd expect from a book with a talking cat in it.
