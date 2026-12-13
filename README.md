@@ -18,7 +18,7 @@ All portfolio text is Markdown in `src/content/`. Placeholders start with `TODO:
 | 3. What I learned from others | `src/content/sections/learned-from-others.md` + one file per talk in `src/content/talks/` (at least 4) |
 | 4. Professional & industry | `src/content/sections/professional-industry.md` |
 | 5. Beyond the classroom | `src/content/sections/beyond-the-classroom.md` |
-| 6. How I developed this year | `src/content/sections/development.md` + `src/content/activities/` (must include `library-skills` and `assignment-toolkit`) |
+| 6. How I developed this year | `src/content/sections/development.md` + `src/content/activities/` (must include `library-skills`, which covers the Assignment Toolkit) |
 | 7. Where am I going next | `src/content/sections/next.md` + `src/content/goals/` (3–5) + `src/content/resources/` (5–10) |
 | Projects | `src/content/projects/` (`featured: true` shows a project on the homepage) |
 | Declarations | `src/content/sections/declarations.md` |
@@ -37,7 +37,7 @@ Pick what you're adding and answer the questions: use the arrow keys to choose, 
 
 Books can use any tags: tick existing ones or type new ones in `npm run new`, or edit a book's `tags:` line. Each tag becomes a filter chip on the bookshelf, and capitals don't matter (`pirates` and `Pirates` are the same tag). The tags in `SUGGESTED_TAGS` (`src/utils/shelving.ts`) show as chips even before a book uses them. New activity kinds go in `src/utils/contentOptions.ts`.
 
-The build fails with a clear message if a rule from the brief is broken: no LinkedIn link, fewer than 4 talks, goals outside 3–5, resources outside 5–10, or a missing Library Skills / Assignment Toolkit activity.
+The build fails with a clear message if a rule from the brief is broken: no LinkedIn link, fewer than 4 talks, goals outside 3–5, resources outside 5–10, or a missing Library Skills activity.
 
 ### GitHub contribution graph
 

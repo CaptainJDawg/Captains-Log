@@ -78,11 +78,11 @@ describe('totalWordCount', () => {
 describe('missingEvidence', () => {
 	it('flags required activities and talks without evidence', () => {
 		const problems = missingEvidence({
-			activities: [entry({ kind: 'library-skills', evidence: [{}] }), entry({ kind: 'assignment-toolkit' })],
+			activities: [entry({ kind: 'library-skills' }), entry({ kind: 'certification' })],
 			talks: [entry({ evidence: [] }), entry({ evidence: [{}] })],
 		});
 		expect(problems).toEqual([
-			"Section 6: add evidence (certificate/screenshot) to the 'assignment-toolkit' activity.",
+			"Section 6: add evidence (certificate/screenshot) to the 'library-skills' activity.",
 			'Section 3: 1 talk(s) have no evidence images.',
 		]);
 	});

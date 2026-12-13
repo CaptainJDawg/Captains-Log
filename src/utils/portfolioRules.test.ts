@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assertPortfolioRules, checkPortfolioRules } from './portfolioRules';
 
-const valid = { talks: 4, goals: 3, resources: 5, activityKinds: ['library-skills', 'assignment-toolkit'] };
+const valid = { talks: 4, goals: 3, resources: 5, activityKinds: ['library-skills'] };
 
 describe('checkPortfolioRules', () => {
 	it('accepts content that meets the brief', () => {
@@ -25,9 +25,9 @@ describe('checkPortfolioRules', () => {
 		expect(checkPortfolioRules({ ...valid, resources: 11 })).toHaveLength(1);
 	});
 
-	it('needs both Library Skills and Assignment Toolkit activities', () => {
-		expect(checkPortfolioRules({ ...valid, activityKinds: ['library-skills', 'workshop'] })).toEqual([
-			"Section 6 needs an activity with kind: 'assignment-toolkit' in src/content/activities/.",
+	it('needs a Library Skills activity', () => {
+		expect(checkPortfolioRules({ ...valid, activityKinds: ['certification', 'workshop'] })).toEqual([
+			"Section 6 needs an activity with kind: 'library-skills' in src/content/activities/.",
 		]);
 	});
 });
@@ -35,7 +35,7 @@ describe('checkPortfolioRules', () => {
 describe('assertPortfolioRules', () => {
 	it('throws listing every problem', () => {
 		expect(() => assertPortfolioRules({ talks: 0, goals: 0, resources: 0, activityKinds: [] })).toThrow(
-			/Portfolio rules not met:[\s\S]*talks[\s\S]*goals[\s\S]*resources[\s\S]*library-skills[\s\S]*assignment-toolkit/,
+			/Portfolio rules not met:[\s\S]*talks[\s\S]*goals[\s\S]*resources[\s\S]*library-skills/,
 		);
 	});
 

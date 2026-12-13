@@ -81,7 +81,7 @@ export function totalWordCount(rows) {
 /** Evidence the brief asks for that is still missing. */
 export function missingEvidence({ talks, activities }) {
 	const problems = [];
-	for (const kind of ['library-skills', 'assignment-toolkit']) {
+	for (const kind of ['library-skills']) {
 		const activity = activities.find((a) => a.data.kind === kind);
 		if (activity && !(activity.data.evidence ?? []).length) {
 			problems.push(`Section 6: add evidence (certificate/screenshot) to the '${kind}' activity.`);
