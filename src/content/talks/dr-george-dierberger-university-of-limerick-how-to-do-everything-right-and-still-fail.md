@@ -3,9 +3,9 @@ speaker: 'Dr. George Dierberger'
 event: 'University of Limerick: How to do everything right and still fail'
 date: 2026-11-18
 evidence:
-- image: src\assets\evidence\Screenshot 2026-12-13 135857.jpg
-alt: 'A Dr. Dierberger talk'
-caption: 'Dr. Dierberger talk'
+  - image: '../../assets/evidence/Screenshot 2026-12-13 135857.jpg'
+    alt: 'A Dr. Dierberger talk'
+    caption: 'Dr. Dierberger talk'
 ---
 
 ## Key message
